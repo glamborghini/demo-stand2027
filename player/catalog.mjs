@@ -1,0 +1,51 @@
+export const roles = [
+  {
+    id: 'predp',
+    title: 'Предприниматель',
+    description: 'Быстрый доступ ко всему, что требует внимания',
+    color: '#0cc49c',
+    portrait: 'media/role-entrepreneur-card.webp',
+    hero: 'media/role-entrepreneur.webp',
+    avatar: 'media/role-entrepreneur-avatar.webp',
+    segment: 'Малый бизнес',
+  },
+  {
+    id: 'buh',
+    title: 'Бухгалтер',
+    description: 'Всё для работы с платежами и отчётностью',
+    color: '#0cb5c4',
+    portrait: 'media/role-accountant-card.webp',
+    hero: 'media/accountant.webp',
+    avatar: 'media/accountant.webp',
+    segment: 'Малый бизнес',
+  },
+  {
+    id: 'fin',
+    title: 'Финансовый эксперт',
+    description: 'Управление финансами в холдинге и ежедневные задачи',
+    color: '#486be9',
+    portrait: 'media/role-financial-expert-card.webp',
+    hero: 'media/role-financial-expert.webp',
+    avatar: 'media/role-financial-expert-avatar.webp',
+    segment: 'Крупный бизнес',
+  },
+  {
+    id: 'boss',
+    title: 'Альфа-Босс',
+    description: 'Финансы группы компаний и чат с менеджером',
+    color: '#ef3124',
+    portrait: 'media/role-boss-card.webp',
+    hero: 'media/role-boss.webp',
+    avatar: 'media/role-boss-avatar.webp',
+    segment: 'Крупный бизнес',
+  },
+];
+
+export const vocSteps = [
+  'Оставить отзыв',
+  'Главная',
+  'Опрос VoC',
+  'Оценка',
+  'Комментарий',
+  'Ответ агента',
+];

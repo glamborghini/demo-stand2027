@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1957" height="972" viewBox="0 0 1957 972" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ambient wash &#194;&#183; &#208;&#188;&#208;&#189;&#208;&#190;&#208;&#179;&#208;&#190;&#209;&#130;&#208;&#190;&#208;&#189;&#208;&#190;&#208;&#178;&#209;&#139;&#208;&#185;" filter="url(#filter0_f_0_4)">
+<rect x="300" y="300" width="1357" height="372" rx="186" fill="white"/>
+</g>
+<defs>
+<filter id="filter0_f_0_4" x="0" y="0" width="1957" height="972" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="150" result="effect1_foregroundBlur_0_4"/>
+</filter>
+</defs>
+</svg>

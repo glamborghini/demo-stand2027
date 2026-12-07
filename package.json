@@ -1,0 +1,20 @@
+{
+  "name": "board-prototype",
+  "private": true,
+  "scripts": {
+    "build": "node player/build.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@alfalab/core-components-button": "13.2.2",
+    "@alfalab/core-components-vars": "11.2.1",
+    "motion": "12.38.0",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

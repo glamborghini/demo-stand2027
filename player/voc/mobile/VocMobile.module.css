@@ -1,0 +1,20 @@
+.mobileHome {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-voc-layout='mobile'] [data-voc-stage] {
+  background: var(--color-light-base-bg-secondary);
+  border-radius: 40px;
+}
+
+.mobileTabBar {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}

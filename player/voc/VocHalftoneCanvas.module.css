@@ -1,0 +1,25 @@
+.root {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fallback {
+  visibility: hidden;
+}
+
+.root[data-fallback] .webgl {
+  visibility: hidden;
+}
+
+.root[data-fallback] .fallback {
+  visibility: visible;
+}

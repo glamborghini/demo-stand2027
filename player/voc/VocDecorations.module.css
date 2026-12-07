@@ -1,0 +1,268 @@
+.halftone {
+  --halftone-bubble-left: 260px;
+  --halftone-bubble-width: 1113px;
+  position: absolute;
+  left: calc(
+    var(--halftone-bubble-left) + var(--halftone-bubble-width) / 2 -
+      var(--halftone-center-x)
+  );
+  bottom: -4px;
+  width: 1361px;
+  height: 950px;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Group 2131329378 — anchored to .notif-bubble (same left/width/bottom). */
+.glow {
+  --glow-size: 0.9; /* −10%, anchored to bottom */
+  --glow-opacity: 1.07; /* +7% wash strength */
+  --glow-bubble-width: 1113px;
+  --glow-width: calc(var(--glow-bubble-width) * 1.15); /* +15% width */
+  --glow-scale-y: calc(0.333333 * 0.8); /* −20% height */
+  --glow-scale-x: calc(var(--glow-width) / (1357px * var(--glow-size)));
+  position: absolute;
+  left: calc(260px + (var(--glow-bubble-width) - var(--glow-width)) / 2);
+  bottom: -160px; /* ~190px below .notif-bubble (30px) */
+  width: var(--glow-width);
+  height: calc(372px * var(--glow-scale-y) * var(--glow-size));
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.glow__frame {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1357px;
+  height: 372px;
+  transform: scale(
+    calc(var(--glow-scale-x) * var(--glow-size)),
+    calc(var(--glow-scale-y) * var(--glow-size))
+  );
+  transform-origin: bottom center;
+  overflow: visible;
+}
+
+/* Original multitone ambient wash: Figma 198:5447. */
+.glow__wash {
+  position: absolute;
+  inset: 0;
+  border-radius: 186px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.glow__wash img {
+  position: absolute;
+  inset: -80.65% -22.11%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Group 2131329376 blob rig — Figma 198:5448 at −876/38 within the 1357×372 group. */
+.glow__blobs {
+  position: absolute;
+  left: -876px;
+  top: 38px;
+  width: 3108px;
+  height: 513px;
+  overflow: visible;
+}
+
+/* Cancels −876px offset so home-gradient blob math aligns with the wash rect. */
+.glow__rig {
+  position: absolute;
+  left: 876px;
+  bottom: 0;
+  width: 1352px;
+  height: 830px;
+  overflow: visible;
+}
+
+.glow__blobs i {
+  display: block;
+  transform: rotate(60deg);
+  background:
+    linear-gradient(0deg, #a7a7f7 34.762%, rgba(255, 20, 24, 0) 100%),
+    linear-gradient(90deg, #ff1418, #ff1418);
+}
+
+.glow__large {
+  position: absolute;
+  left: calc(50% + 0.28px);
+  top: -591px;
+  width: 1572.569px;
+  height: 1421.188px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  animation: glow-swap-large var(--glow-swap-duration) var(--glow-easing) infinite alternate;
+}
+
+.glow__large i {
+  width: 889.002px;
+  height: 1302.581px;
+  filter: blur(369.516px);
+  border-radius: 2244.054px;
+  /* Rotating the gradient's own `<i>` (not just its wrapper) is what makes
+     lavender/coral actually re-blend into each other — a wrapper drift
+     alone only slides an already-mixed color, it doesn't remix it. */
+  animation:
+    glow-hue-large var(--glow-large-hue-duration) var(--glow-easing) infinite alternate,
+    glow-pulse-large var(--glow-large-pulse-duration) var(--glow-easing) infinite alternate;
+}
+
+.glow__mini {
+  position: absolute;
+  left: 573px;
+  top: -285px;
+  width: 323px;
+  height: 345px;
+  /* Mini rig sits right by default (coral reads right). Slide it left on the
+     slow cycle while the large blob drifts right — lavender/coral swap sides. */
+  animation: glow-swap-mini var(--glow-swap-duration) var(--glow-easing) infinite alternate;
+  animation-delay: var(--glow-mini-swap-delay);
+}
+
+.glow__mini > div {
+  position: absolute;
+  left: calc(50% - 6.59px);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  animation: glow-drift-mini var(--glow-mini-drift-duration) var(--glow-easing) infinite alternate;
+}
+
+.glow__a {
+  top: 74px;
+  width: 283px;
+  height: 257px;
+}
+
+.glow__a i {
+  width: 163px;
+  height: 233px;
+  filter: blur(117px);
+  border-radius: 855px;
+  animation: glow-hue-mini var(--glow-a-hue-duration) var(--glow-easing) infinite alternate;
+}
+
+.glow__b {
+  top: 0;
+  width: 539px;
+  height: 405px;
+  animation-duration: var(--glow-b-drift-duration);
+  animation-delay: var(--glow-b-drift-delay);
+}
+
+.glow__b i {
+  width: 163px;
+  height: 529px;
+  filter: blur(185px);
+  border-radius: 855px;
+  animation: glow-hue-mini-rev var(--glow-b-hue-duration) var(--glow-easing) infinite alternate;
+  animation-delay: var(--glow-b-hue-delay);
+}
+
+.glow__c {
+  top: 106px;
+  width: 222px;
+  height: 193px;
+  animation-duration: var(--glow-c-drift-duration);
+  animation-delay: var(--glow-c-drift-delay);
+}
+
+.glow__c i {
+  width: 113px;
+  height: 191px;
+  filter: blur(58px);
+  border-radius: 577px;
+  animation: glow-hue-mini var(--glow-c-hue-duration) var(--glow-easing) infinite alternate;
+  animation-delay: var(--glow-c-hue-delay);
+}
+
+/* Rotating the linear-gradient direction on each blob's own paint layer is
+   the color flow — lavender/coral continuously re-blend, not just slide. */
+@keyframes glow-hue-large {
+  from {
+    transform: rotate(-8deg) scale(0.94);
+  }
+
+  to {
+    transform: rotate(128deg) scale(1.12);
+  }
+}
+
+@keyframes glow-hue-mini {
+  from {
+    transform: rotate(8deg) scale(0.9);
+  }
+
+  to {
+    transform: rotate(122deg) scale(1.14);
+  }
+}
+
+@keyframes glow-hue-mini-rev {
+  from {
+    transform: rotate(122deg) scale(1.12);
+  }
+
+  to {
+    transform: rotate(8deg) scale(0.9);
+  }
+}
+
+@keyframes glow-pulse-large {
+  from {
+    opacity: calc(0.12 * var(--glow-opacity));
+  }
+
+  to {
+    opacity: calc(0.58 * var(--glow-opacity));
+  }
+}
+
+/* Slow horizontal swap — large blob (lavender bias) vs mini rig (coral bias). */
+@keyframes glow-swap-large {
+  from {
+    transform: translateX(-50%) translate3d(-180px, -48px, 0) scale(1.04);
+  }
+
+  to {
+    transform: translateX(-50%) translate3d(180px, -48px, 0) scale(1.18);
+  }
+}
+
+@keyframes glow-swap-mini {
+  from {
+    transform: translateX(40px);
+  }
+
+  to {
+    transform: translateX(-560px);
+  }
+}
+
+/* Small-blob drift keeps the original supplied rig. */
+@keyframes glow-drift-mini {
+  from {
+    transform: translateX(-50%) translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translateX(-50%) translate3d(-120px, 72px, 0) scale(1.34);
+  }
+}
+
+
+.decorations { position:absolute; inset:0; pointer-events:none; }
+.decorations[data-paused] * { animation-play-state: paused; }
+.decorations[data-reduced] * { animation:none; }
+.decorations[data-reduced] .glow__blobs { display:none; }
+@media (prefers-reduced-motion: reduce) { .decorations * { animation:none; } .glow__blobs { display:none; } }

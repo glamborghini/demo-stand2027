@@ -1,0 +1,59 @@
+.surface {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  outline: none;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--color-light-base-bg-primary);
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 24px var(--color-light-neutral-translucent-300);
+  pointer-events: none;
+}
+
+.decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.source {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+}
+
+.sourceLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 20px 0 12px;
+  color: var(--color-light-text-secondary);
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+}
+
+.sourceLabel img {
+  flex: none;
+}
+
+.expandIcon {
+  margin-left: auto;
+}
