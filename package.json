@@ -2,7 +2,8 @@
   "name": "board-prototype",
   "private": true,
   "scripts": {
-    "build": "node player/build.mjs"
+    "build": "node mobile-build.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=22.13"

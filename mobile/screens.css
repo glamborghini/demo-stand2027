@@ -1,0 +1,208 @@
+#screens { container-type: size; pointer-events: none; }
+
+.segment-screen, .finish-screen {
+  --art-unit: min(.22727273cqw, .11682243cqh);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.segment-screen {
+  background: #070808;
+}
+
+.segment-screen img, .finish-screen img {
+  display: block;
+  pointer-events: none;
+}
+
+.segment-status { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+
+.segment-sheet {
+  position: absolute;
+  inset: min(12.272727cqw, 12cqh) 0 0;
+  border-radius: 9.09091cqw;
+  overflow: hidden;
+  background: #00191e;
+}
+
+.segment-color {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 380ms ease-in-out;
+}
+
+.segment-color.is-selected { opacity: 1; }
+
+.segment-layout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(440 * var(--art-unit));
+  height: calc(856 * var(--art-unit));
+  transform: translate(-50%, -50%);
+}
+
+#segment-heading {
+  position: absolute;
+  z-index: 1;
+  top: 15.77103%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font: 500 calc(36 * var(--art-unit))/1 Styrene, sans-serif;
+  letter-spacing: calc(-1.08 * var(--art-unit));
+}
+
+.segment-portrait {
+  position: absolute;
+  height: auto;
+  transform-origin: center bottom;
+  opacity: 0;
+  transform: scale(.95);
+  filter: blur(4px);
+  transition: opacity 300ms ease-in-out, filter 320ms ease-out;
+}
+
+.segment-portrait[data-role="mmb"] { width: 96.25%; left: 2.73216%; top: 22.58483%; }
+.segment-portrait[data-role="ksb"] { width: 91.36364%; left: 3.63636%; top: 26.0514%; }
+.segment-portrait.is-selected { opacity: 1; transform: scale(1); filter: blur(0); }
+
+.segment-cards {
+  position: absolute;
+  inset: 68.22430% 5.45455% auto;
+  height: 28.50467%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(20 * var(--art-unit));
+}
+
+.segment-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: calc(42 * var(--art-unit));
+  background: transparent;
+  touch-action: manipulation;
+}
+.segment-card-surface, .segment-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.segment-card-surface { position: relative; background: #071718; }
+.segment-card-art { position: relative; }
+.segment-card-fallback {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10.65574%;
+  text-align: center;
+  font: 500 calc(14 * var(--art-unit))/1 Styrene, sans-serif;
+  color: #fff;
+}
+.segment-edge {
+  position: absolute;
+  height: auto;
+  opacity: 0;
+  transition: opacity 340ms ease-in-out;
+}
+.segment-card[data-role="mmb"] .segment-edge { width: 100%; left: 0; top: 0; }
+.segment-card[data-role="ksb"] .segment-edge { width: 104.30108%; left: -2.15054%; top: -1.63934%; }
+
+/* Figma clips raster exports at the reference sheet. Paint the three shadows on
+   the live card, so the halo also fills the side margins on shorter screens. */
+.segment-card {
+  --halo-inset: 0px;
+  --halo-near: #40fbd2;
+  --halo-mid: #67ffde;
+  --halo-far: #40fb8e;
+}
+.segment-card[data-role="ksb"] {
+  --halo-inset: calc(-4 * var(--art-unit));
+  --halo-near: #67f3ff;
+  --halo-mid: #67f3ff;
+  --halo-far: #00d9ff;
+}
+.segment-card-surface::before {
+  content: "";
+  position: absolute;
+  inset: var(--halo-inset);
+  border-radius: calc(42 * var(--art-unit) - var(--halo-inset));
+  box-shadow: 0 0 calc(22 * var(--art-unit)) var(--halo-near),
+    0 0 calc(46 * var(--art-unit)) var(--halo-mid),
+    0 calc(4 * var(--art-unit)) calc(49 * var(--art-unit)) var(--halo-far);
+  opacity: 0;
+  transition: opacity 340ms ease-in-out;
+  pointer-events: none;
+}
+.segment-card[aria-pressed="true"] .segment-card-surface::before,
+.segment-card[aria-pressed="true"] .segment-edge { opacity: 1; }
+.segment-viewed { position: absolute; width: 39.78495%; height: auto; right: .53763%; top: 3.68852%; }
+
+.finish-screen {
+  border-radius: 9.09091cqw;
+  background: #101534;
+  animation: screen-fade 420ms ease-out both;
+}
+.finish-color, .finish-sphere { position: absolute; left: 0; width: 100%; }
+.finish-color { top: 0; height: 100%; }
+.finish-sphere {
+  bottom: 0;
+  height: 30.66589%;
+  animation: sphere-enter 820ms cubic-bezier(.16, 1, .3, 1) both;
+}
+#finish-heading {
+  position: absolute;
+  left: 50%;
+  top: 47.31308%;
+  width: 90%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font: 500 calc(34 * var(--art-unit))/1.07 Styrene, sans-serif;
+  letter-spacing: calc(-3 * var(--art-unit));
+}
+.title-line { display: block; white-space: nowrap; }
+.segment-portraits { position: absolute; inset: 0; pointer-events: none; }
+.segment-screen { z-index: 1; }
+
+.finish-screen .title-line,
+.is-returning .title-line {
+  animation: line-enter 400ms var(--line-ease, ease-out) both;
+}
+.finish-screen .title-line:nth-child(2) { animation-delay: 150ms; }
+.finish-screen .title-line:nth-child(3) { animation-delay: 300ms; }
+
+.is-returning { animation: screen-fade 420ms ease-out both; }
+.is-returning .title-line:first-child { animation-delay: 150ms; }
+.is-returning .title-line:nth-child(2) { animation-delay: 300ms; }
+.is-returning .segment-portraits { animation: art-enter 380ms ease-out 450ms both; }
+.is-returning .segment-card { animation: art-enter 340ms ease-out 600ms both; }
+.is-returning .segment-card:nth-child(2) { animation-delay: 750ms; }
+
+@keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sphere-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes line-enter {
+  from { transform: translateY(8px); opacity: 0; filter: blur(4px); }
+  to { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+@keyframes art-enter {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-color, .segment-portrait, .segment-edge, .segment-card-surface::before { transition: none; }
+  .finish-screen, .finish-sphere, .finish-screen .title-line,
+  .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
+  .is-returning .segment-card { animation: none; }
+}

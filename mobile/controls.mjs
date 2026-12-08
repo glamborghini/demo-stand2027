@@ -1,0 +1,408 @@
+import { spring } from './vendor/motion-spring.mjs';
+
+// ButtonView Web press, with a lightly underdamped release (damping ratio 0.65).
+const PRESS = { stiffness: 3789.1521967606654, damping: 123.11217968601913 };
+const RELEASE = { stiffness: 1364.0947908338392, damping: 48.013750077547456 };
+const PRESSED_SCALE = 1.05;
+const MORPH_MS = 650 / 1.5;
+const morphSpring = spring({ keyframes: [0, 1], duration: MORPH_MS, bounce: .18 });
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const icons = new URL('./media/controls/', import.meta.url);
+
+const clamp = value => Math.max(0, Math.min(1, value));
+const mix = (start, end, amount) => start + (end - start) * amount;
+
+function smooth(value) {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+}
+
+function svg(tag, attributes = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+
+function gradient(defs, id, attributes, colors) {
+  const node = svg('linearGradient', { id, ...attributes });
+  colors.forEach(([offset, color, opacity]) => {
+    node.append(svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }));
+  });
+  defs.append(node);
+  return node;
+}
+
+function makeIcon(name) {
+  const image = new Image();
+  image.src = new URL(name + '.svg', icons).href;
+  image.alt = '';
+  image.draggable = false;
+  return image;
+}
+
+function capsule(left, right, radius) {
+  return { left: left + radius, right: right - radius, radius };
+}
+
+function distance(shape, x, y) {
+  const dx = Math.max(shape.left - x, 0, x - shape.right);
+  return Math.sqrt(dx * dx + y * y) - shape.radius;
+}
+
+// A polynomial smooth union keeps the glass neck attached as either surface scales.
+// Every shape is symmetric around the same horizontal axis, so its vertical section
+// needs only the upper boundary. Disjoint groups become separate closed subpaths.
+function outline(primary, drops, rowWidth) {
+  const shapes = [primary, ...drops];
+  const field = (x, y) => {
+    let d = distance(primary, x, y);
+    for (const drop of drops) {
+      const other = distance(drop, x, y);
+      const join = Math.max(drop.softness - Math.abs(d - other), 0);
+      d = Math.min(d, other) - join * join / (4 * drop.softness);
+    }
+    return d;
+  };
+  const path = [];
+  let top = [];
+  let bottom = [];
+  const close = () => {
+    if (top.length) path.push('M' + top.join('L') + 'L' + bottom.reverse().join('L') + 'Z');
+    top = [];
+    bottom = [];
+  };
+
+  // Include exact extrema and extra samples close to the round ends.
+  const positions = new Set();
+  for (let x = 0; x <= rowWidth; x += 2) positions.add(x);
+  for (const shape of shapes) {
+    for (const inset of [0, .04, .2, .5, 1]) {
+      positions.add(shape.left - shape.radius + inset);
+      positions.add(shape.right + shape.radius - inset);
+    }
+  }
+  for (const x of [...positions].sort((a, b) => a - b)) {
+    if (field(x, 0) > .00001) {
+      close();
+      continue;
+    }
+    let low = 0;
+    let high = 32;
+    for (let i = 0; i < 10; i++) {
+      const middle = (low + high) / 2;
+      if (field(x, middle) > 0) high = middle;
+      else low = middle;
+    }
+    const px = x.toFixed(2);
+    top.push(px + ',' + (31.9 - low).toFixed(2));
+    bottom.push(px + ',' + (31.9 + low).toFixed(2));
+  }
+  close();
+  return path.join('');
+}
+
+function rect(button, left, width, rowWidth) {
+  button.style.left = (100 * left / rowWidth) + '%';
+  button.style.width = (100 * width / rowWidth) + '%';
+}
+
+// Toolbar springs use its shared frame clock; standalone buttons own their clock.
+export function bindPress(button, onScale = value => {
+  if (button.firstElementChild) button.firstElementChild.style.scale = String(value);
+}, wakeToolbar) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let targetScale = 1;
+  let active = null;
+  let startTime = 0;
+  let frame = 0;
+  let pointer = null;
+  let key = null;
+  let cancelledKey = null;
+  let cancelledPointer = null;
+  const blocked = () => button.disabled || button.getAttribute('aria-disabled') === 'true';
+
+  function advance(now) {
+    if (!active) return false;
+    const state = active.next(Math.max(0, now - startTime));
+    if (reduced.matches || state.done) {
+      active = null;
+      onScale(targetScale);
+      return false;
+    }
+    onScale(state.value);
+    return true;
+  }
+  function tick(now) {
+    frame = advance(now) ? requestAnimationFrame(tick) : 0;
+  }
+  function target(held) {
+    const next = held ? PRESSED_SCALE : 1;
+    if (next === targetScale) return;
+    const now = performance.now();
+    const elapsed = Math.max(0, now - startTime);
+    const current = active?.next(elapsed);
+    const velocity = current && !current.done ? active.velocity(elapsed) : 0;
+    const from = current?.value ?? targetScale;
+    targetScale = next;
+
+    if (reduced.matches) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      active = null;
+      onScale(next);
+      wakeToolbar?.();
+      return;
+    }
+    active = spring({
+      ...(held ? PRESS : RELEASE), keyframes: [from, next], velocity,
+      restDelta: .00001, restSpeed: .0001,
+    });
+    startTime = now;
+    if (wakeToolbar) wakeToolbar();
+    else if (!frame) frame = requestAnimationFrame(tick);
+  }
+  function begin() {
+    window.addEventListener('blur', cancel);
+    document.addEventListener('visibilitychange', checkVisibility);
+    target(true);
+  }
+  function release() {
+    pointer = null;
+    key = null;
+    target(false);
+    window.removeEventListener('blur', cancel);
+    document.removeEventListener('visibilitychange', checkVisibility);
+  }
+  function cancel() {
+    if (pointer !== null) cancelledPointer = pointer;
+    if (key !== null) cancelledKey = key;
+    release();
+  }
+  function checkVisibility() {
+    if (document.hidden) cancel();
+  }
+  function contains(event) {
+    const bounds = button.getBoundingClientRect();
+    return event.clientX >= bounds.left && event.clientX < bounds.right &&
+      event.clientY >= bounds.top && event.clientY < bounds.bottom;
+  }
+  function cancelPointer(event) {
+    if (pointer === event.pointerId) cancel();
+  }
+
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
+    cancelledPointer = blocked() || key !== null ? event.pointerId : null;
+    if (cancelledPointer !== null) return;
+    pointer = event.pointerId;
+    button.setPointerCapture(pointer);
+    begin();
+  });
+  button.addEventListener('pointermove', event => {
+    if (pointer === event.pointerId) target(contains(event));
+  });
+  button.addEventListener('pointerup', event => {
+    if (pointer !== event.pointerId) return;
+    if (!contains(event)) cancelledPointer = pointer;
+    release();
+  });
+  button.addEventListener('lostpointercapture', cancelPointer);
+  button.addEventListener('pointercancel', cancelPointer);
+  button.addEventListener('blur', cancel);
+  button.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.repeat || key !== null || pointer !== null || blocked()) {
+      if (!event.repeat && key === null) cancelledKey = event.key;
+      event.preventDefault();
+      return;
+    }
+    key = event.key;
+    cancelledKey = null;
+    begin();
+  });
+  button.addEventListener('keyup', event => {
+    if (cancelledKey === event.key) {
+      event.preventDefault();
+      cancelledKey = null;
+    }
+    if (key === event.key) release();
+  });
+  button.addEventListener('click', event => {
+    // Older browsers deliver a MouseEvent without a pointer ID for a touch click.
+    const cancelled = event.detail > 0 && cancelledPointer !== null &&
+      (event.pointerId == null || event.pointerId === cancelledPointer);
+    if (cancelled) cancelledPointer = null;
+    if (blocked() || cancelled) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  return advance;
+}
+
+let nextId = 0;
+export function createControls(root, {onNext, onBack, onHome}) {
+  root.classList.add('player-controls');
+  root.setAttribute('role', 'group');
+  root.setAttribute('aria-label', 'Управление показом');
+  const id = 'player-glass-' + ++nextId;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const glass = document.createElement('div');
+  glass.className = 'player-controls__glass';
+  glass.setAttribute('aria-hidden', 'true');
+  glass.style.clipPath = 'url(#' + id + '-clip)';
+  const surface = svg('svg', {class:'player-controls__rim', 'aria-hidden':'true', preserveAspectRatio:'none'});
+  const defs = svg('defs');
+  const clip = svg('clipPath', {id:id + '-clip', clipPathUnits:'objectBoundingBox'});
+  const maskPath = svg('path');
+  clip.append(maskPath);
+  defs.append(clip);
+  const frost = gradient(defs, id + '-frost', {gradientUnits:'userSpaceOnUse'}, [
+    [0, '#fff', 0], [1, '#fff', 1]
+  ]);
+  gradient(defs, id + '-rim', {x1:'0%', y1:'0%', x2:'42%', y2:'100%'}, [
+    [0, '#fff', .74], [.20, '#fff', .22], [.43, '#fff', .025],
+    [.64, '#fff', .025], [.87, '#fff', .28], [1, '#fff', .12]
+  ]);
+  const body = svg('path', {fill:'url(#' + id + '-frost)', stroke:'url(#' + id + '-rim)', 'stroke-width':.85});
+  surface.append(defs, body);
+  root.append(glass, surface);
+
+  let mode;
+  let busy = false;
+  let progress = 0;
+  let morphTime = 0;
+  let morphStart = null;
+  let frame = 0;
+  let rowWidth = 440;
+  const buttons = {};
+  const scales = {home:1, back:1, next:1};
+  const pressSprings = [];
+  const handlers = {home:onHome, back:onBack, next:() => mode === 'final' ? onHome() : onNext()};
+  const labels = {home:'На главную', back:'Назад', next:'Начать'};
+
+  function wake() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  for (const name of ['home', 'back', 'next']) {
+    const button = document.createElement('button');
+    button.className = 'player-controls__button';
+    button.type = 'button';
+    button.dataset.action = name;
+    button.setAttribute('aria-label', labels[name]);
+    pressSprings.push(bindPress(button, scale => { scales[name] = scale; }, wake));
+    button.addEventListener('click', () => handlers[name]());
+    if (name !== 'next') button.append(makeIcon(name));
+    buttons[name] = button;
+    root.append(button);
+  }
+
+  const caption = document.createElement('span');
+  caption.className = 'player-controls__caption';
+  const word = document.createElement('span');
+  caption.append(word, makeIcon('forward'));
+  const finalCaption = document.createElement('span');
+  finalCaption.className = 'player-controls__caption';
+  finalCaption.textContent = 'На Главную';
+  buttons.next.append(caption, finalCaption);
+
+  function draw() {
+    const w = rowWidth;
+    const p = progress;
+    const intro = mode === 'intro';
+    const inset = mix(8, 18, smooth((p - .70) / .30));
+    const right = w - inset;
+    const left = intro ? w - 128 : mix(w - 123, 17, p);
+    const scale = scales.next;
+    const center = (left + right) / 2;
+    const halfWidth = (right - left) * scale / 2;
+    const start = center - halfWidth;
+    const primary = capsule(start, center + halfWidth, 29 * scale);
+    const drops = [];
+
+    for (const [name, cx] of [['home', 37], ['back', w - 161]]) {
+      const strength = intro ? 0 : smooth((start - cx + 16) / 32);
+      const buttonScale = scales[name];
+      const r = 29 * buttonScale * strength;
+      if (r > .02) drops.push({left:cx, right:cx, radius:r, softness:20 * strength});
+      buttons[name].firstChild.style.scale = String(buttonScale);
+      buttons[name].style.opacity = String(intro ? 0 : smooth((start - cx + 5) / 30));
+      rect(buttons[name], cx - 29, 58, w);
+    }
+    rect(buttons.next, left, right - left, w);
+    const fade = smooth((morphTime - .40) / .60);
+    caption.style.opacity = String(1 - fade);
+    finalCaption.style.opacity = String(fade);
+    caption.style.scale = finalCaption.style.scale = String(scale);
+
+    const d = outline(primary, drops, w);
+    body.setAttribute('d', d);
+    maskPath.setAttribute('d', d);
+    // White next surface turns clear across the throat of the adjoining back lens.
+    const white = intro ? 1 : smooth((p - .84) / .16);
+    frost.setAttribute('x1', String(start + mix(-15.44, -2, white)));
+    frost.setAttribute('x2', String(start + mix(.58, -1, white)));
+  }
+
+  function tick(now) {
+    frame = 0;
+    let moving = false;
+    for (const advance of pressSprings) {
+      if (advance(now)) moving = true;
+    }
+    if (morphStart !== null) {
+      const elapsed = reduced.matches ? MORPH_MS : Math.max(0, now - morphStart);
+      morphTime = clamp(elapsed / MORPH_MS);
+      const state = morphSpring.next(elapsed);
+      progress = state.value;
+      if (state.done) {
+        morphStart = null;
+        updateInput();
+      } else moving = true;
+    }
+    draw();
+    if (moving) frame = requestAnimationFrame(tick);
+  }
+
+  function updateInput() {
+    for (const [name, button] of Object.entries(buttons)) {
+      const active = name === 'next' || mode === 'playing';
+      button.hidden = name !== 'next' && mode === 'intro';
+      button.disabled = !active;
+      const locked = !active || (busy && name !== 'home') || morphStart !== null;
+      button.setAttribute('aria-disabled', String(locked));
+      button.setAttribute('aria-hidden', String(!active));
+    }
+  }
+
+  function resize() {
+    const bounds = root.getBoundingClientRect();
+    if (bounds.height && bounds.width) rowWidth = bounds.width * 58 / bounds.height;
+    maskPath.setAttribute('transform', 'scale(' + 1/rowWidth + ' ' + 1/63.8 + ')');
+    surface.setAttribute('viewBox', '0 0 ' + rowWidth + ' 63.8');
+    draw();
+  }
+  new ResizeObserver(resize).observe(root);
+  reduced.addEventListener('change', wake);
+  function setMode(nextMode) {
+    if (mode === nextMode) return;
+    const morph = mode === 'playing' && nextMode === 'final' && !reduced.matches;
+    mode = nextMode;
+    morphStart = morph ? performance.now() : null;
+    progress = morphTime = mode === 'final' && !morph ? 1 : 0;
+    word.textContent = mode === 'intro' ? 'Начать' : 'Далее';
+    buttons.next.setAttribute('aria-label', mode === 'final' ? 'На Главную' : word.textContent);
+    updateInput();
+    resize();
+    if (morph) wake();
+  }
+  setMode('intro');
+  return {
+    setMode,
+    setBusy(value) {
+      busy = value;
+      updateInput();
+    }
+  };
+}

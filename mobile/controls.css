@@ -1,0 +1,78 @@
+.player-controls {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 var(--control-bottom);
+  height: var(--control-height);
+  pointer-events: none;
+  color: rgba(3, 3, 6, .88);
+  font-family: 'Alfa Interface Sans', sans-serif;
+  font-size: calc(var(--control-height) * .25862);
+  font-weight: 500;
+  letter-spacing: .016em;
+  line-height: 1.3334;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.player-controls__glass,
+.player-controls__rim {
+  position: absolute;
+  top: -5%;
+  left: 0;
+  width: 100%;
+  height: 110%;
+  pointer-events: none;
+}
+
+.player-controls__glass {
+  background: linear-gradient(147deg, rgba(255,255,255,.025), rgba(255,255,255,.005) 46%, rgba(255,255,255,.035));
+  -webkit-backdrop-filter: blur(4px) saturate(1.25);
+  backdrop-filter: blur(4px) saturate(1.25);
+}
+
+.player-controls__button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.player-controls__button[hidden] { display: none; }
+.player-controls__button:disabled { pointer-events: none; }
+.player-controls__button:focus-visible { outline: 2px solid #957dff; outline-offset: 3px; }
+
+.player-controls__caption {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--control-height) * .069);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.player-controls__button img {
+  display: block;
+  width: calc(var(--control-height) * .34483);
+  height: auto;
+  pointer-events: none;
+}
+
+.player-controls__button[data-action='home'] img { width: calc(var(--control-height) * .41379); }
+.player-controls__button[data-action='back'] img { transform: scaleX(-1); }

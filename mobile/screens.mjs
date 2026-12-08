@@ -1,0 +1,220 @@
+import { bindPress } from './controls.mjs';
+
+const segments = { mmb: 'ММБ', ksb: 'КСБ' };
+const asset = name => new URL('./media/screens/' + name + '.webp', import.meta.url).href;
+
+const imageStates = new WeakMap();
+const imageTimeoutMs = 30_000;
+
+function artwork(className, name) {
+  const img = document.createElement('img');
+  img.className = className;
+  img.alt = '';
+  img.draggable = false;
+  img.decoding = 'async';
+  imageStates.set(img, { url: asset(name), ready: null, failures: 0 });
+  return img;
+}
+
+function prepareImage(img) {
+  const state = imageStates.get(img);
+  if (state.ready) return state.ready;
+  // A retry also bypasses a cached corrupt file. Other, healthy assets stay in place.
+  img.src = state.failures ? state.url + '?retry=' + state.failures : state.url;
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Artwork timed out: ' + state.url)), imageTimeoutMs);
+  });
+  state.ready = Promise.race([img.decode(), timeout]).catch(error => {
+    state.ready = null;
+    state.failures++;
+    img.removeAttribute('src');
+    throw error;
+  }).finally(() => clearTimeout(timer));
+  return state.ready;
+}
+
+export function createScreens(root, { onSelect }) {
+  root.innerHTML = `
+    <section class="segment-screen" aria-labelledby="segment-heading" hidden>
+      <div class="segment-sheet" aria-hidden="true"></div>
+      <div class="segment-layout">
+        <h1 id="segment-heading"><span class="title-line">Выберите</span><span class="title-line">сегмент бизнеса</span></h1>
+        <div class="segment-portraits" aria-hidden="true"></div>
+        <div class="segment-cards" role="group" aria-labelledby="segment-heading"></div>
+      </div>
+    </section>
+    <section class="finish-screen" aria-labelledby="finish-heading" hidden>
+      <h1 id="finish-heading" aria-label="Продолжите знакомство с Альфа-Бизнес"></h1>
+    </section>`;
+  const intro = root.querySelector('.segment-screen');
+  const finish = root.querySelector('.finish-screen');
+  const backgrounds = intro.querySelector('.segment-sheet');
+  const statusBar = artwork('segment-status', 'intro-status');
+  intro.prepend(statusBar);
+  const portraits = intro.querySelector('.segment-portraits');
+  const cards = intro.querySelector('.segment-cards');
+  const entries = new Map();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visibleRole = null;
+  let presentation = 0;
+
+  for (const [id, label] of Object.entries(segments)) {
+    const background = artwork('segment-color', id + '-background');
+    const portrait = artwork('segment-portrait', id + '-portrait');
+    portrait.dataset.role = id;
+    backgrounds.append(background);
+    portraits.append(portrait);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'segment-card';
+    card.dataset.role = id;
+    card.setAttribute('aria-label', label);
+    const surface = document.createElement('span');
+    surface.className = 'segment-card-surface';
+    const fallback = document.createElement('span');
+    fallback.className = 'segment-card-fallback';
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.textContent = label;
+    const cardArt = artwork('segment-card-art', id + '-card');
+    const edge = artwork('segment-edge', id + '-edge');
+    const badge = artwork('segment-viewed', 'viewed');
+    badge.hidden = true;
+    surface.append(fallback, cardArt, edge, badge);
+    card.append(surface);
+    cards.append(card);
+    bindPress(card, scale => { surface.style.transform = 'scale(' + scale + ')'; });
+    for (const event of ['pointerdown', 'focus']) {
+      card.addEventListener(event, () => { void prepareRole(id); });
+    }
+    card.addEventListener('click', () => onSelect(id));
+    entries.set(id, { background, portrait, card, cardArt, edge, badge });
+  }
+
+  const finalColor = artwork('finish-color', 'finish-background');
+  const sphere = artwork('finish-sphere', 'finish-sphere');
+  finish.prepend(finalColor, sphere);
+  const title = finish.querySelector('h1');
+  // Use the TextLabel spring to reveal each line as a single unit.
+  const omega = Math.sqrt(3789.1521967606654) * 150 / 400;
+  const springStops = Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    const phase = omega * 0.4 * t;
+    return (i === 24 ? 1 : 1 - (1 + phase) * Math.exp(-phase)).toFixed(5);
+  });
+  const curve = 'linear(' + springStops.join(',') + ')';
+  if (CSS.supports('animation-timing-function', curve)) root.style.setProperty('--line-ease', curve);
+  for (const text of ['Продолжите', 'знакомство', 'с Альфа-Бизнес']) {
+    const row = document.createElement('span');
+    row.className = 'title-line';
+    row.setAttribute('aria-hidden', 'true');
+    row.textContent = text;
+    title.append(row);
+  }
+
+  intro.addEventListener('animationend', event => {
+    if (event.target === intro && event.animationName === 'screen-fade') finish.hidden = true;
+  });
+
+  function prepareRole(id) {
+    const { background, portrait, edge, cardArt } = entries.get(id);
+    return Promise.all([statusBar, background, portrait, edge, cardArt].map(prepareImage)).then(() => true, () => false);
+  }
+
+  function stopPortraitAnimations() {
+    for (const entry of entries.values()) entry.scaleAnimation?.cancel();
+  }
+
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stopPortraitAnimations();
+  });
+
+  function selectRole(id, immediate = false) {
+    const version = ++presentation;
+    const present = () => {
+      const previous = visibleRole;
+      visibleRole = id;
+      for (const [key, entry] of entries) {
+        const active = key === id;
+        entry.card.setAttribute('aria-pressed', String(active));
+        entry.background.classList.toggle('is-selected', active);
+        const { portrait, scaleAnimation } = entry;
+        const switching = previous && previous !== id && !immediate && !reducedMotion.matches;
+        const style = switching && scaleAnimation?.playState === 'running' && getComputedStyle(portrait);
+        const from = style && Number(style.opacity) > 0
+          ? style.transform
+          : active ? 'scale(1.05)' : 'scale(1)';
+        portrait.classList.toggle('is-selected', active);
+        if (!switching) continue;
+        scaleAnimation?.cancel();
+        entry.scaleAnimation = portrait.animate(
+          [{ transform: from }, { transform: active ? 'scale(1)' : 'scale(.95)' }],
+          { duration: 380, easing: 'ease-out' },
+        );
+      }
+    };
+    if (immediate && (!visibleRole || visibleRole === id)) present();
+    return prepareRole(id).then(ready => {
+      if (!ready || version !== presentation || intro.hidden) return false;
+      present();
+      return true;
+    });
+  }
+
+  function prepareFinal() {
+    return Promise.all([prepareImage(finalColor), prepareImage(sphere)]);
+  }
+
+  function updateViewed(viewed) {
+    for (const [id, { card, badge }] of entries) {
+      const done = viewed.has(id);
+      badge.hidden = !done;
+      card.setAttribute('aria-label', segments[id] + (done ? ', просмотрено' : ''));
+      if (done) void prepareImage(badge).catch(() => {});
+    }
+  }
+
+  return {
+    selectRole,
+    prepareFinal,
+    updateViewed,
+    prepareArtwork() {
+      const tasks = [prepareFinal()];
+      for (const [id, { badge }] of entries) {
+        tasks.push(prepareRole(id));
+        tasks.push(prepareImage(badge));
+      }
+      return Promise.allSettled(tasks);
+    },
+    showIntro(id, viewed, animate) {
+      // Keep the outgoing finish behind the fading intro until its backdrop is opaque.
+      const returning = animate && !reducedMotion.matches;
+      intro.classList.toggle('is-returning', returning);
+      if (!returning) finish.hidden = true;
+      finish.inert = true;
+      finish.setAttribute('aria-hidden', 'true');
+      intro.hidden = false;
+      updateViewed(viewed);
+      // The other choice remains readable and selectable while its artwork loads.
+      for (const [key, { cardArt }] of entries) {
+        if (key !== id) void prepareImage(cardArt).catch(() => {});
+      }
+      return selectRole(id, true);
+    },
+    showFinal() {
+      ++presentation;
+      stopPortraitAnimations();
+      intro.hidden = true;
+      finish.inert = false;
+      finish.removeAttribute('aria-hidden');
+      finish.hidden = false;
+    },
+    hide() {
+      ++presentation;
+      stopPortraitAnimations();
+      intro.hidden = true;
+      finish.hidden = true;
+    },
+  };
+}

@@ -1,0 +1,52 @@
+import { statSync } from 'node:fs';
+import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { slides } from './mobile/slides.mjs';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const staging = await mkdtemp(join(root, '.player-build-'));
+const destination = join(root, 'dist');
+
+try {
+  // The committed ESM bundle also serves the unbuilt repository without node_modules.
+  // Refresh only when the locked Motion version changes: npm ci && npm run build -- --refresh-motion.
+  if (process.argv.includes('--refresh-motion')) {
+    const { build } = await import('esbuild');
+    const license = await readFile(join(root, 'node_modules/motion-dom/LICENSE.md'), 'utf8');
+    await build({
+      stdin: { contents: "export { spring } from 'motion';", resolveDir: root },
+      outfile: join(root, 'mobile/vendor/motion-spring.mjs'),
+      bundle: true,
+      minify: true,
+      format: 'esm',
+      target: 'es2020',
+      banner: { js: '/* Generated from the locked Motion package.\n' + license.trim() + '\n*/' },
+    });
+  }
+  await cp(join(root, 'mobile'), join(staging, 'mobile'), {
+    recursive: true,
+    filter: path => !path.endsWith('.DS_Store'),
+  });
+  await cp(join(root, 'index.html'), join(staging, 'index.html'));
+  const media = 'mobile/media/';
+  const screenNames = [
+    'intro-status', 'viewed', 'finish-background', 'finish-sphere',
+    ...Object.keys(slides).flatMap(role =>
+      ['background', 'portrait', 'card', 'edge'].map(part => role + '-' + part)),
+  ];
+  const required = new Set([
+    ...screenNames.map(name => media + 'screens/' + name + '.webp'),
+    ...['home', 'back', 'forward'].map(name => media + 'controls/' + name + '.svg'),
+    ...['styrenealc-medium', 'alfa-interface-sans_medium'].map(name => media + 'fonts/' + name + '.woff2'),
+    ...Object.values(slides).flat().map(frame => relative(root, fileURLToPath(frame.src))),
+  ]);
+  for (const path of required) {
+    const file = statSync(join(staging, path), { throwIfNoEntry: false });
+    if (!file?.isFile() || !file.size) throw new Error('Missing or empty player asset: ' + path);
+  }
+  await rm(destination, { recursive: true, force: true });
+  await rename(staging, destination);
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}
