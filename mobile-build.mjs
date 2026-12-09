@@ -2,6 +2,7 @@ import { statSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPages } from './pages-build.mjs';
 import { slides } from './mobile/slides.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -45,6 +46,7 @@ try {
     const file = statSync(join(staging, path), { throwIfNoEntry: false });
     if (!file?.isFile() || !file.size) throw new Error('Missing or empty player asset: ' + path);
   }
+  if (process.argv.includes('--pages')) await buildPages(staging, root);
   await rm(destination, { recursive: true, force: true });
   await rename(staging, destination);
 } finally {

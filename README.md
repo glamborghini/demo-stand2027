@@ -12,6 +12,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 ## Публикация на GitHub Pages
 
-Рабочий репозиторий — [glamborghini/demo-stand2027](https://github.com/glamborghini/demo-stand2027). После каждого обновления ветки `main` GitHub Pages автоматически публикует сайт из корня репозитория.
+Рабочий репозиторий — [glamborghini/demo-stand2027](https://github.com/glamborghini/demo-stand2027). При обновлении `main` GitHub Actions собирает и публикует сайт командой `npm run build -- --pages`. В настройках Pages источником публикации служит GitHub Actions.
+
+При открытии демостенда и возврате из истории браузер проверяет версию публикации. HTML, стили, модули, шрифты и изображения плеера загружаются из каталога текущего коммита.
 
 [Открыть демостенд](https://glamborghini.github.io/demo-stand2027/) · [Проверить статус публикации](https://github.com/glamborghini/demo-stand2027/actions)
