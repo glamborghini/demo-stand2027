@@ -23,7 +23,6 @@
 .segment-sheet {
   position: absolute;
   inset: 0;
-  border-radius: 9.09091cqw;
   overflow: hidden;
   background: #00191e;
 }
