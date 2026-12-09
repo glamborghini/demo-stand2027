@@ -243,7 +243,7 @@ export function createScreens(root, { onSelect }) {
       draw(closing ? 1 : 0);
       await new Promise(resolve => {
         function advance(now) {
-          const t = Math.min(1, Math.max(0, (now - started) / 510));
+          const t = Math.min(1, Math.max(0, (now - started) / 350));
           if (t === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
               || slide.clientHeight !== Math.round(end.height)) return resolve();
           const remaining = (1 - t) ** 3;
