@@ -36,11 +36,14 @@ try {
     ...Object.keys(slides).flatMap(role =>
       ['background', 'portrait', 'card', 'edge'].map(part => role + '-' + part)),
   ];
+  const html = await readFile(join(staging, 'index.html'), 'utf8');
+  const artwork = html.matchAll(/src="\.\/(mobile\/media\/dashboard\/[^"?#]+)"/g);
   const required = new Set([
     ...screenNames.map(name => media + 'screens/' + name + '.webp'),
     ...['home', 'back', 'forward'].map(name => media + 'controls/' + name + '.svg'),
-    ...['styrenealc-medium', 'alfa-interface-sans_medium'].map(name => media + 'fonts/' + name + '.woff2'),
-    ...Object.values(slides).flat().map(frame => relative(root, fileURLToPath(frame.src))),
+    ...['styrenealc-medium', 'alfa-interface-sans_medium', 'alfa-interface-sans_regular'].map(name => media + 'fonts/' + name + '.woff2'),
+    ...Object.values(slides).flat().filter(frame => frame.src).map(frame => relative(root, fileURLToPath(frame.src))),
+    ...Array.from(artwork, match => match[1]),
   ]);
   for (const path of required) {
     const file = statSync(join(staging, path), { throwIfNoEntry: false });

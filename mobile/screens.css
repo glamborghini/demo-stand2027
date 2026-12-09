@@ -195,3 +195,19 @@
   .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
   .is-returning .segment-cards > * { animation: none; }
 }
+
+#app[data-mode="opening"] #slide {
+  visibility: visible;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+#slide > * { transform-origin: 0 0; }
+.opening-card {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  background: #071718;
+}
+#slide .opening-card .segment-card-art { height: 100%; }
+#slide .opening-card .segment-edge { --edge-padding: inherit; opacity: 1; }

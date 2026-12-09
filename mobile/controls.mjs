@@ -272,6 +272,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   let busy = false;
   let progress = 0;
   let morphTime = 0;
+  let opening = 0;
   let morphStart = null;
   let frame = 0;
   let rowWidth = 440;
@@ -313,7 +314,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const intro = mode === 'intro';
     const inset = mix(8, 18, smooth((p - .70) / .30));
     const right = w - inset;
-    const left = intro ? w - 128 : mix(w - 123, 17, p);
+    const entering = mode === 'opening';
+    const left = intro ? w - 128 : entering ? w - 128 + 5 * opening : mix(w - 123, 17, p);
     const scale = scales.next;
     const center = (left + right) / 2;
     const halfWidth = (right - left) * scale / 2;
@@ -321,13 +323,21 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const primary = capsule(start, center + halfWidth, 29 * scale);
     const drops = [];
 
-    for (const [name, cx] of [['home', 37], ['back', w - 161]]) {
-      const strength = intro ? 0 : smooth((start - cx + 16) / 32);
+    for (const [name, restingX] of [['home', 37], ['back', w - 161]]) {
+      const homeEntering = entering && name === 'home';
+      const emerging = entering && name === 'back';
+      const cx = emerging ? mix(w - 80, restingX, opening) : restingX;
+      const strength = intro ? 0 : emerging ? .45 + .55 * opening : smooth((start - cx + 16) / 32);
       const buttonScale = scales[name];
       const r = 29 * buttonScale * strength;
-      if (r > .02) drops.push({left:cx, right:cx, radius:r, softness:20 * strength});
+      if (!homeEntering && r > .02) drops.push({left:cx, right:cx, radius:r, softness:20 * strength});
       buttons[name].firstChild.style.scale = String(buttonScale);
-      buttons[name].style.opacity = String(intro ? 0 : smooth((start - cx + 5) / 30));
+      const opacity = homeEntering ? opening : smooth((start - cx + 5) / 30);
+      buttons[name].style.opacity = String(intro ? 0 : opacity);
+      if (name === 'home') {
+        buttons.home.style.scale = homeEntering ? String(.95 + .05 * opening) : '';
+        buttons.home.style.filter = homeEntering ? `blur(${4 * (1 - opening)}px)` : '';
+      }
       rect(buttons[name], cx - 29, 58, w);
     }
     rect(buttons.next, left, right - left, w);
@@ -340,7 +350,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     body.setAttribute('d', d);
     maskPath.setAttribute('d', d);
     // White next surface turns clear across the throat of the adjoining back lens.
-    const white = intro ? 1 : smooth((p - .84) / .16);
+    const white = intro ? 1 : entering ? 1 - opening : smooth((p - .84) / .16);
     frost.setAttribute('x1', String(start + mix(-15.44, -2, white)));
     frost.setAttribute('x2', String(start + mix(.58, -1, white)));
   }
@@ -370,7 +380,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
       const active = name === 'next' || mode === 'playing';
       button.hidden = name !== 'next' && mode === 'intro';
       button.disabled = !active;
-      const locked = !active || (busy && name !== 'home') || morphStart !== null;
+      const locked = mode === 'opening' || !active || (busy && name !== 'home') || morphStart !== null;
       button.setAttribute('aria-disabled', String(locked));
       button.setAttribute('aria-hidden', String(!active));
     }
@@ -389,6 +399,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     if (mode === nextMode) return;
     const morph = mode === 'playing' && nextMode === 'final' && !reduced.matches;
     mode = nextMode;
+    opening = 0;
     morphStart = morph ? performance.now() : null;
     progress = morphTime = mode === 'final' && !morph ? 1 : 0;
     word.textContent = mode === 'intro' ? 'Начать' : 'Далее';
@@ -400,6 +411,10 @@ export function createControls(root, {onNext, onBack, onHome}) {
   setMode('intro');
   return {
     setMode,
+    setOpeningProgress(value) {
+      opening = value;
+      draw();
+    },
     setBusy(value) {
       busy = value;
       updateInput();

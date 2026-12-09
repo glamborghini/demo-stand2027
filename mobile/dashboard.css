@@ -1,0 +1,148 @@
+.accounts-dashboard {
+  width: 100%;
+  container-type: inline-size;
+  background: #f1f2f4;
+  color: rgba(3, 3, 6, .88);
+  font-family: 'Alfa Interface Sans', sans-serif;
+  font-weight: 400;
+}
+
+/* Within this canvas, one layout em corresponds to one unit of the 440-wide design.
+   Typography is applied to leaf elements so container geometry scales independently. */
+.accounts-canvas {
+  font-size: calc(100cqw / 440);
+  line-height: 1;
+  height: 1171em;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.accounts-dashboard img { display: block; flex-shrink: 0; height: auto; }
+.accounts-dashboard ul { list-style: none; margin: 0; padding: 0; }
+.accounts-dashboard strong { font-weight: 500; }
+.accounts-text { font-size: 15em; line-height: 1.33333; letter-spacing: -.01em; }
+.accounts-muted { color: rgba(5, 8, 29, .38); }
+
+.accounts-nav {
+  height: 100em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30em 20em 10em;
+}
+.accounts-avatar { width: 48em; margin: 0 2em; border-radius: 50%; }
+.accounts-company, .accounts-notifications {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 60em;
+  background: linear-gradient(135deg, #f8f8f9, #f5f5f7);
+  box-shadow: inset 1em 1em 1em white, inset -2em -2em 8em white, 0 8em 40em rgb(0 0 0 / 8%);
+}
+.accounts-company { width: 229em; height: 60em; flex-direction: column; white-space: nowrap; }
+.accounts-notifications { width: 52em; height: 52em; }
+.accounts-notifications img, .accounts-icon, .accounts-chevron { width: 24em; }
+
+.accounts-summary {
+  margin: 12em 20em 28em;
+  display: grid;
+  gap: 12em;
+}
+.accounts-balance, .accounts-all, .accounts-rows { background: white; border-radius: 24em; }
+.accounts-balance {
+  position: relative;
+  padding: 24em 20em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.accounts-total {
+  font-size: 27em;
+  line-height: 1.185185;
+  letter-spacing: -.01111em;
+  margin: .444444em 0 .148148em;
+}
+.accounts-chevron { position: absolute; right: 16em; top: calc(50% - 12em); }
+.accounts-products { border-radius: 24em; background: #e3e6fe; }
+.accounts-rows { padding: 4em 0; }
+.accounts-row, .accounts-rewards, .accounts-all {
+  display: flex;
+  align-items: center;
+  padding: 0 16em;
+}
+.accounts-row { height: 70em; gap: 16em; }
+.accounts-description { display: grid; flex: 1; gap: 2em; }
+.accounts-amount, .accounts-all > span { font-size: 17em; line-height: 1.411765; letter-spacing: -.02059em; }
+.accounts-amount strong { letter-spacing: .00588em; }
+.accounts-currency, .accounts-credit {
+  width: 40em;
+  height: 40em;
+  border-radius: 12em;
+  background: #f2f3f5;
+  display: grid;
+  place-items: center;
+}
+.accounts-currency img { width: 20em; }
+.accounts-credit { border-radius: 50%; }
+.accounts-credit img { width: 24em; }
+.accounts-red-card { width: 48em; }
+.accounts-black-card { width: 44em; }
+.accounts-rewards { justify-content: space-between; padding-block: 8em 12em; }
+.accounts-score {
+  display: flex;
+  align-items: center;
+  gap: 2em;
+  height: 34em;
+  padding: 0 8em;
+  border-radius: 0 16em 16em 0;
+  background: linear-gradient(to left, white, transparent);
+}
+.accounts-score strong { font-size: 13em; letter-spacing: .02em; }
+.accounts-score img { width: 18em; }
+.accounts-all { height: 56em; justify-content: space-between; }
+
+.accounts-services { overflow: hidden; background: white; border-radius: 32em 32em 0 0; }
+.accounts-services .accounts-actions { display: flex; gap: 12em; padding: 32em 12em 12em; }
+.accounts-actions li { flex: 0 0 76em; text-align: center; }
+.accounts-action-icon { position: relative; margin: auto auto 8em; width: 48em; height: 48em; }
+.accounts-action-icon img { width: 48em; }
+.accounts-action-icon .accounts-contact { width: 55em; }
+.accounts-action-label { display: block; font-size: 13em; line-height: 1.384615; }
+.accounts-action-label > span { color: rgba(4, 4, 19, .55); }
+
+.accounts-services .accounts-promos { display: flex; gap: 8em; padding: 20em 20em 12em; }
+.accounts-promos li {
+  --tile-color: #dfbfff;
+  position: relative;
+  flex: 0 0 158em;
+  height: 174em;
+}
+.accounts-promos li:nth-child(2) { --tile-color: #9edfff; }
+.accounts-promos li:nth-child(3) { --tile-color: #9df2f5; }
+.accounts-promos li::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 158em;
+  border-radius: 24em;
+  background: var(--tile-color);
+}
+.accounts-promo-art { position: absolute; width: 104em; left: 27em; top: 1em; }
+.accounts-promo-close { position: absolute; width: 24em; right: 8em; top: 26em; }
+.accounts-promo-copy {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 16em;
+  height: 92em;
+  border-radius: 24em;
+  background: linear-gradient(rgb(238 238 251 / 55%), rgb(238 238 251 / 55%)), var(--tile-color);
+}
+.accounts-promo-copy > * { display: block; font-size: 13em; line-height: 1.384615; letter-spacing: .02538em; }
+.accounts-promo-copy span { color: rgba(4, 4, 19, .55); }
+.accounts-tasks-heading { display: flex; align-items: center; justify-content: space-between; padding: 32em 24em 12em; }
+.accounts-tasks-heading h2 { margin: 0; font-size: 22em; line-height: 1.272727; font-weight: 500; letter-spacing: -.00682em; }
+.accounts-services .accounts-tasks { display: grid; grid-template-columns: repeat(2, 272em); padding-left: 20em; }
+.accounts-tasks li { display: flex; height: 76em; align-items: center; gap: 12em; padding-right: 24em; }
+.accounts-tasks li > img { width: 48em; }
+.accounts-task-meta { display: flex; align-items: center; gap: .22em; margin-top: .154em; font-size: 13em; line-height: 1.384615; color: rgba(4, 4, 19, .55); }
+.accounts-task-meta img { width: 1.23077em; }

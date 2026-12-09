@@ -13,10 +13,103 @@
   <link rel="preload" as="image" href="./mobile/media/screens/ksb-portrait.webp">
   <link rel="stylesheet" href="./mobile/app.css">
   <link rel="stylesheet" href="./mobile/screens.css">
+  <link rel="stylesheet" href="./mobile/dashboard.css">
   <link rel="stylesheet" href="./mobile/controls.css">
   <script type="module" src="./mobile/app.mjs"></script>
 </head>
 <body>
+  <template id="accounts-frame">
+    <section class="accounts-dashboard" aria-label="Доступный остаток и счета компании">
+      <div class="accounts-canvas">
+        <header class="accounts-nav">
+          <img class="accounts-avatar" src="./mobile/media/dashboard/nav-avatar.webp" alt="">
+          <div class="accounts-company">
+            <span class="accounts-text">ООО «Умные и свободные»</span>
+            <span class="accounts-text accounts-muted">Бухгалтер</span>
+          </div>
+          <div class="accounts-notifications"><img src="./mobile/media/dashboard/bell.svg" alt="Уведомления"></div>
+        </header>
+
+        <div class="accounts-summary">
+          <div class="accounts-balance">
+            <span class="accounts-text">Доступный остаток</span>
+            <strong class="accounts-total">1 570 880,95 ₽</strong>
+            <span class="accounts-text accounts-muted">на 4 рублёвых счетах</span>
+            <img class="accounts-chevron" src="./mobile/media/dashboard/chevron-balance.svg" alt="">
+          </div>
+          <div class="accounts-products">
+            <div class="accounts-rows">
+              <div class="accounts-row">
+                <div class="accounts-currency"><img src="./mobile/media/dashboard/ruble.svg" alt=""></div>
+                <div class="accounts-description">
+                  <span class="accounts-amount"><strong>760 000</strong>,00 ₽</span>
+                  <span class="accounts-text">Расчётный ·· 5370</span>
+                </div>
+                <img class="accounts-red-card" src="./mobile/media/dashboard/card-red.svg" alt="">
+              </div>
+              <div class="accounts-row">
+                <div class="accounts-currency"><img src="./mobile/media/dashboard/ruble.svg" alt=""></div>
+                <div class="accounts-description">
+                  <span class="accounts-amount"><strong>151 382</strong>,50 ₽</span>
+                  <span class="accounts-text">Расчётный ··0012</span>
+                </div>
+                <img class="accounts-black-card" src="./mobile/media/dashboard/card-black.svg" alt="">
+              </div>
+              <div class="accounts-row">
+                <div class="accounts-credit"><img src="./mobile/media/dashboard/plus.svg" alt=""></div>
+                <div class="accounts-description">
+                  <span class="accounts-amount"><strong>1 100 000</strong>,00 ₽</span>
+                  <span class="accounts-text">Вам одобрен кредит</span>
+                </div>
+                <img class="accounts-icon" src="./mobile/media/dashboard/cross-circle.svg" alt="">
+              </div>
+            </div>
+            <div class="accounts-rewards">
+              <span class="accounts-text">Альфа-Выгодно</span>
+              <div class="accounts-score"><strong>90 205</strong><img src="./mobile/media/dashboard/points.svg" alt="баллов"></div>
+            </div>
+          </div>
+          <div class="accounts-all"><span>Все счета и карты</span><img class="accounts-icon" src="./mobile/media/dashboard/chevron.svg" alt=""></div>
+        </div>
+
+        <div class="accounts-services">
+          <ul class="accounts-actions" aria-label="Быстрые действия">
+            <li><div class="accounts-action-icon"><img class="accounts-contact" src="./mobile/media/dashboard/action-person.webp" alt=""></div><span class="accounts-action-label"><span>Физлицу</span><br>Егор Фёд...</span></li>
+            <li><div class="accounts-action-icon"><img src="./mobile/media/dashboard/action-statement.svg" alt=""></div><span class="accounts-action-label">Создать<br>выписку</span></li>
+            <li><div class="accounts-action-icon"><img src="./mobile/media/dashboard/action-company.svg" alt=""></div><span class="accounts-action-label">Платёж<br>юрлицу</span></li>
+            <li><div class="accounts-action-icon"><img src="./mobile/media/dashboard/action-person-transfer.svg" alt=""></div><span class="accounts-action-label">Платёж<br>физлицу</span></li>
+            <li><div class="accounts-action-icon"><img src="./mobile/media/dashboard/action-qr.svg" alt=""></div><span class="accounts-action-label">Оплатить<br>по QR</span></li>
+          </ul>
+
+          <ul class="accounts-promos" aria-label="Предложения">
+            <li>
+              <img class="accounts-promo-art" src="./mobile/media/dashboard/promo-savings.webp" alt="">
+              <img class="accounts-promo-close" src="./mobile/media/dashboard/promo-close.svg" alt="">
+              <div class="accounts-promo-copy"><strong>Накопительный счёт</strong><span>И другие продукты</span></div>
+            </li>
+            <li>
+              <img class="accounts-promo-art" src="./mobile/media/dashboard/promo-loan.webp" alt="">
+              <img class="accounts-promo-close" src="./mobile/media/dashboard/promo-close.svg" alt="">
+              <div class="accounts-promo-copy"><strong>До 300 000 000₽</strong><span>Онлайн-гарантия до 10+ лет</span></div>
+            </li>
+            <li>
+              <img class="accounts-promo-art" src="./mobile/media/dashboard/promo-credit.webp" alt="">
+              <img class="accounts-promo-close" src="./mobile/media/dashboard/promo-close.svg" alt="">
+              <div class="accounts-promo-copy"><strong>Кредитная карта</strong><span>Льготный период 60 дней</span></div>
+            </li>
+          </ul>
+
+          <div class="accounts-tasks-heading"><h2>Ваши дела</h2><img class="accounts-icon" src="./mobile/media/dashboard/chevron.svg" alt=""></div>
+          <ul class="accounts-tasks" aria-label="Ваши дела">
+            <li><img src="./mobile/media/dashboard/task-tariff.webp" alt=""><div><span class="accounts-text">Изучить условия тарифа</span><div class="accounts-task-meta">+500 <img src="./mobile/media/dashboard/task-point.svg" alt="баллов"> · 1 мин</div></div></li>
+            <li><img src="./mobile/media/dashboard/task-payment.webp" alt=""><div><span class="accounts-text">Принять платёж онлайн</span><div class="accounts-task-meta">+500 <img src="./mobile/media/dashboard/task-point.svg" alt="баллов"> · 1 мин</div></div></li>
+            <li><img src="./mobile/media/dashboard/task-user.webp" alt=""><div><span class="accounts-text">Добавить нового пользователя</span><div class="accounts-task-meta">+500 <img src="./mobile/media/dashboard/task-point.svg" alt="баллов"> · 1 мин</div></div></li>
+            <li><img src="./mobile/media/dashboard/task-deposit.webp" alt=""><div><span class="accounts-text">Пополнить счёт</span><div class="accounts-task-meta">+500 <img src="./mobile/media/dashboard/task-point.svg" alt="баллов"> · 1 мин</div></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </template>
   <main id="app">
     <div id="stage">
       <div id="slide"></div>

@@ -1,5 +1,5 @@
 const dashboard = {
-  src: new URL('./media/slides/dashboard-accounts.webp', import.meta.url).href,
+  template: 'accounts-frame',
   alt: 'Доступный остаток и счета компании',
 };
 
@@ -31,6 +31,44 @@ export function createSlideLoader() {
   const retryFromNetwork = new Set();
   const queue = [];
   let active = 0;
+  const pages = new Map();
+  const artworkFailures = new Map();
+
+  function preparePage(frame) {
+    if (pages.has(frame.template)) return pages.get(frame.template);
+    const template = document.getElementById(frame.template);
+    const page = document.importNode(template.content.firstElementChild, true);
+    const artwork = Array.from(page.querySelectorAll('img'), async img => {
+      const url = img.src;
+      const attempts = artworkFailures.get(url) ?? 0;
+      if (attempts) {
+        const retryUrl = new URL(url);
+        retryUrl.searchParams.set('retry', attempts);
+        img.src = retryUrl.href;
+      }
+      try {
+        await img.decode();
+        artworkFailures.delete(url);
+      } catch (error) {
+        artworkFailures.set(url, attempts + 1);
+        throw error;
+      }
+    });
+    const fonts = [400, 500].map(weight => document.fonts.load(weight + ' 16px "Alfa Interface Sans"'));
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Dashboard preparation timed out')), 30_000);
+    });
+    const ready = Promise.race([Promise.all([...artwork, ...fonts]), timeout])
+      .then(() => page)
+      .catch(error => {
+        pages.delete(frame.template);
+        throw error;
+      })
+      .finally(() => clearTimeout(timer));
+    pages.set(frame.template, ready);
+    return ready;
+  }
 
   async function download({ src, resolve, reject }) {
     const controller = new AbortController();
@@ -116,16 +154,20 @@ export function createSlideLoader() {
     return ready;
   }
 
-  function load(src) {
+  function load(frame) {
+    if (frame.template) return preparePage(frame);
+    const src = typeof frame === 'string' ? frame : frame.src;
     const ready = decode(src);
     prioritize([src]);
     return ready;
   }
 
   function prepare(frames, index) {
-    const sources = [...new Set(frames.slice(index).map(frame => frame.src))];
-    const ready = sources.map((src, distance) => {
-      const resource = distance < 2 ? decode(src) : request(src);
+    const upcoming = frames.slice(index);
+    const sources = upcoming.filter(frame => frame.src).map(frame => frame.src);
+    const ready = upcoming.map((frame, distance) => {
+      const resource = frame.template ? preparePage(frame)
+        : distance < 2 ? decode(frame.src) : request(frame.src);
       // A slow tail must not keep earlier decoded images alive in allSettled.
       return resource.then(() => undefined);
     });

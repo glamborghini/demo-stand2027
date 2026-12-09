@@ -139,11 +139,17 @@ async function showStep(target) {
       return;
     }
     const frame = route[target];
-    const image = await loader.load(frame.src);
+    const content = await loader.load(frame);
     if (token !== revision) return;
-    image.alt = frame.alt;
-    slide.replaceChildren(image);
+    if (content instanceof HTMLImageElement) content.alt = frame.alt;
+    slide.replaceChildren(content);
     index = target;
+    if (mode === 'intro') {
+      clearTimeout(loadingTimer);
+      loadStatus.hidden = true;
+      setMode('opening');
+      await screens.openDashboard(role, slide, controls.setOpeningProgress);
+    }
     if (mode !== 'playing') {
       screens.hide();
       setMode('playing');

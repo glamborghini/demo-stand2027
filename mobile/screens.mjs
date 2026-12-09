@@ -183,7 +183,73 @@ export function createScreens(root, { onSelect }) {
     }
   }
 
+  async function openDashboard(id, slide, drawControls) {
+    if (reducedMotion.matches) return;
+    const { card, portrait } = entries.get(id);
+    const surface = card.firstElementChild;
+    const start = surface.getBoundingClientRect();
+    const end = slide.getBoundingClientRect();
+    if (!start.width || !end.height) return;
+
+    const x = start.left - end.left;
+    const y = start.top - end.top;
+    const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
+    const endRadius = parseFloat(getComputedStyle(slide.parentElement).borderBottomLeftRadius);
+    const dashboard = slide.firstElementChild;
+    const cover = surface.cloneNode(true);
+    cover.className = 'opening-card';
+    cover.setAttribute('aria-hidden', 'true');
+    Object.assign(cover.style, { width: start.width + 'px', height: start.height + 'px' });
+    cover.style.setProperty('--edge-padding', Math.abs(parseFloat(getComputedStyle(surface.querySelector('.segment-edge')).left)) + 'px');
+    slide.append(cover);
+    intro.inert = true;
+    const initialScale = Math.max(start.width / end.width, start.height / end.height);
+    const started = performance.now();
+
+    function draw(p) {
+      const remaining = 1 - p;
+      const left = x * remaining;
+      const top = y * remaining;
+      const right = (end.width - x - start.width) * remaining;
+      const bottom = (end.height - y - start.height) * remaining;
+      const width = end.width - left - right;
+      const height = end.height - top - bottom;
+      const corner = radius * remaining + endRadius * p;
+      slide.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round ${corner}px)`;
+      const scale = initialScale * remaining + p;
+      const dx = left + (width - end.width * scale) / 2;
+      dashboard.style.transform = `translate(${dx}px, ${top}px) scale(${scale})`;
+      const zoom = Math.max(width / start.width, height / start.height) * (1 + .16 * p);
+      cover.style.transform = `translate(${left + width / 2}px, ${top + height / 2}px) scale(${zoom}) translate(-50%, -50%)`;
+      cover.style.opacity = String(Math.max(0, 1 - p * 1.28));
+      portrait.style.translate = `${(end.width / 2 - x - start.width / 2) * p}px ${(end.height / 2 - y - start.height / 2) * p}px`;
+      portrait.style.scale = String(1 + .24 * p);
+      intro.style.opacity = String(1 - p);
+      drawControls(p);
+    }
+
+    try {
+      draw(0);
+      await new Promise(resolve => {
+        function advance(now) {
+          const t = Math.min(1, Math.max(0, (now - started) / 680));
+          if (t === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
+              || slide.clientHeight !== Math.round(end.height)) return resolve();
+          draw(1 - (1 - t) ** 3);
+          requestAnimationFrame(advance);
+        }
+        requestAnimationFrame(advance);
+      });
+    } finally {
+      cover.remove();
+      slide.style.clipPath = dashboard.style.transform = '';
+      portrait.style.translate = portrait.style.scale = intro.style.opacity = '';
+      intro.inert = false;
+    }
+  }
+
   return {
+    openDashboard,
     selectRole,
     prepareFinal,
     updateViewed,

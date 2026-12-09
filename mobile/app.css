@@ -7,6 +7,13 @@
 
 @font-face {
   font-family: 'Alfa Interface Sans';
+  src: url('./media/fonts/alfa-interface-sans_regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alfa Interface Sans';
   src: url('./media/fonts/alfa-interface-sans_medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
@@ -53,8 +60,8 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   border-radius: 0 0 var(--screen-radius) var(--screen-radius);
 }
 
-#app[data-mode="intro"],
-#app[data-mode="intro"] #stage {
+#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="playing"]),
+#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="playing"]) #stage {
   border-radius: var(--screen-radius);
 }
 
@@ -73,7 +80,7 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 #slide { background: #f1f2f4; }
 #slide:empty { background: transparent; }
 #slide[aria-hidden="true"] { visibility: hidden; }
-#slide img {
+#slide > img {
   display: block;
   width: 100%;
   height: auto;
