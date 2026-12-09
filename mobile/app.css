@@ -60,8 +60,8 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   border-radius: 0 0 var(--screen-radius) var(--screen-radius);
 }
 
-#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="playing"]),
-#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="playing"]) #stage {
+#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="closing"], [data-mode="playing"]),
+#app:is([data-mode="intro"], [data-mode="opening"], [data-mode="closing"], [data-mode="playing"]) #stage {
   border-radius: var(--screen-radius);
 }
 

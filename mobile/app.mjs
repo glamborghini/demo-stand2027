@@ -148,7 +148,7 @@ async function showStep(target) {
       clearTimeout(loadingTimer);
       loadStatus.hidden = true;
       setMode('opening');
-      await screens.openDashboard(role, slide, controls.setOpeningProgress);
+      await screens.transitionDashboard(role, slide, controls.setDashboardProgress);
     }
     if (mode !== 'playing') {
       screens.hide();
@@ -189,10 +189,22 @@ function next() {
   void showStep(index + 1);
 }
 
-function back() {
+async function back() {
   if (mode !== 'playing') return;
-  if (index === 0) return home();
-  if (!loading) void showStep(index - 1);
+  if (index > 0) return showStep(index - 1);
+
+  clearLoadState();
+  loading = true;
+  setMode('closing');
+  screens.updateViewed(readCompleted());
+  try {
+    await screens.transitionDashboard(role, slide, controls.setDashboardProgress, true);
+  } finally {
+    index = -1;
+    loading = false;
+    setMode('intro');
+    progress.textContent = '';
+  }
 }
 
 window.addEventListener('online', () => {

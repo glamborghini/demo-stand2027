@@ -183,13 +183,24 @@ export function createScreens(root, { onSelect }) {
     }
   }
 
-  async function openDashboard(id, slide, drawControls) {
+  async function transitionDashboard(id, slide, drawControls, closing = false) {
+    intro.classList.remove('is-returning');
+    cards.classList.remove('is-entering');
+    intro.hidden = false;
     if (reducedMotion.matches) return;
-    const { card, portrait } = entries.get(id);
+    const { card } = entries.get(id);
     const surface = card.firstElementChild;
     const start = surface.getBoundingClientRect();
     const end = slide.getBoundingClientRect();
     if (!start.width || !end.height) return;
+
+    // Start can be pressed while the role-selection animation is still moving.
+    for (const { portrait, scaleAnimation } of entries.values()) {
+      if (scaleAnimation?.playState === 'running') {
+        portrait.style.transform = getComputedStyle(portrait).transform;
+        scaleAnimation.cancel();
+      }
+    }
 
     const x = start.left - end.left;
     const y = start.top - end.top;
@@ -222,34 +233,34 @@ export function createScreens(root, { onSelect }) {
       const zoom = Math.max(width / start.width, height / start.height) * (1 + .16 * p);
       cover.style.transform = `translate(${left + width / 2}px, ${top + height / 2}px) scale(${zoom}) translate(-50%, -50%)`;
       cover.style.opacity = String(Math.max(0, 1 - p * 1.28));
-      portrait.style.translate = `${(end.width / 2 - x - start.width / 2) * p}px ${(end.height / 2 - y - start.height / 2) * p}px`;
-      portrait.style.scale = String(1 + .24 * p);
       intro.style.opacity = String(1 - p);
       drawControls(p);
     }
 
     try {
-      draw(0);
+      draw(closing ? 1 : 0);
       await new Promise(resolve => {
         function advance(now) {
-          const t = Math.min(1, Math.max(0, (now - started) / 680));
+          const t = Math.min(1, Math.max(0, (now - started) / 510));
           if (t === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
               || slide.clientHeight !== Math.round(end.height)) return resolve();
-          draw(1 - (1 - t) ** 3);
+          const remaining = (1 - t) ** 3;
+          draw(closing ? remaining : 1 - remaining);
           requestAnimationFrame(advance);
         }
         requestAnimationFrame(advance);
       });
     } finally {
+      intro.style.opacity = '';
+      for (const { portrait } of entries.values()) portrait.style.transform = '';
       cover.remove();
       slide.style.clipPath = dashboard.style.transform = '';
-      portrait.style.translate = portrait.style.scale = intro.style.opacity = '';
       intro.inert = false;
     }
   }
 
   return {
-    openDashboard,
+    transitionDashboard,
     selectRole,
     prepareFinal,
     updateViewed,
@@ -261,7 +272,7 @@ export function createScreens(root, { onSelect }) {
       }
       return Promise.allSettled(tasks);
     },
-    showIntro(id, viewed, animate) {
+    async showIntro(id, viewed, animate) {
       // Keep the outgoing finish behind the fading intro until its backdrop is opaque.
       const returning = animate && !reducedMotion.matches;
       intro.classList.toggle('is-returning', returning);
@@ -270,11 +281,13 @@ export function createScreens(root, { onSelect }) {
       finish.setAttribute('aria-hidden', 'true');
       intro.hidden = false;
       updateViewed(viewed);
-      // The other choice remains readable and selectable while its artwork loads.
-      for (const [key, { cardArt }] of entries) {
-        if (key !== id) void prepareImage(cardArt).catch(() => {});
-      }
-      return selectRole(id, true);
+      cards.hidden = true;
+      const selection = selectRole(id, true);
+      // Reveal both choices in one paint, using the text fallback for a failed image.
+      await Promise.allSettled(Array.from(entries.values(), entry => prepareImage(entry.cardArt)));
+      cards.classList.add('is-entering');
+      cards.hidden = false;
+      return selection;
     },
     showFinal() {
       ++presentation;

@@ -5,6 +5,7 @@ const PRESS = { stiffness: 3789.1521967606654, damping: 123.11217968601913 };
 const RELEASE = { stiffness: 1364.0947908338392, damping: 48.013750077547456 };
 const PRESSED_SCALE = 1.05;
 const MORPH_MS = 650 / 1.5;
+const FINAL_CAPTION_MS = 150;
 const morphSpring = spring({ keyframes: [0, 1], duration: MORPH_MS, bounce: .18 });
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const icons = new URL('./media/controls/', import.meta.url);
@@ -312,10 +313,11 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const w = rowWidth;
     const p = progress;
     const intro = mode === 'intro';
-    const inset = mix(8, 18, smooth((p - .70) / .30));
+    const inset = mix(8, 18, intro ? p : smooth((p - .70) / .30));
     const right = w - inset;
-    const entering = mode === 'opening';
-    const left = intro ? w - 128 : entering ? w - 128 + 5 * opening : mix(w - 123, 17, p);
+    const transitioning = mode === 'opening' || mode === 'closing';
+    const compactLeft = w - (intro ? 128 : 123);
+    const left = transitioning ? w - 128 + 5 * opening : mix(compactLeft, 17, p);
     const scale = scales.next;
     const center = (left + right) / 2;
     const halfWidth = (right - left) * scale / 2;
@@ -324,13 +326,13 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const drops = [];
 
     for (const [name, restingX] of [['home', 37], ['back', w - 161]]) {
-      const homeEntering = entering && name === 'home';
-      const emerging = entering && name === 'back';
+      const homeEntering = transitioning && name === 'home';
+      const emerging = transitioning && name === 'back';
       const cx = emerging ? mix(w - 80, restingX, opening) : restingX;
       const strength = intro ? 0 : emerging ? .45 + .55 * opening : smooth((start - cx + 16) / 32);
       const buttonScale = scales[name];
-      const r = 29 * buttonScale * strength;
-      if (!homeEntering && r > .02) drops.push({left:cx, right:cx, radius:r, softness:20 * strength});
+      const r = 29 * buttonScale * strength * (homeEntering ? .95 + .05 * opening : 1);
+      if (r > .02) drops.push({left:cx, right:cx, radius:r, softness:20 * strength});
       buttons[name].firstChild.style.scale = String(buttonScale);
       const opacity = homeEntering ? opening : smooth((start - cx + 5) / 30);
       buttons[name].style.opacity = String(intro ? 0 : opacity);
@@ -340,8 +342,11 @@ export function createControls(root, {onNext, onBack, onHome}) {
       }
       rect(buttons[name], cx - 29, 58, w);
     }
+    // Fade the home part of the same clipped backdrop and rim used at rest.
+    // The mask boundary sits in the empty space to the right of the home lens.
+    if (transitioning) root.style.setProperty('--home-opacity', String(opening));
     rect(buttons.next, left, right - left, w);
-    const fade = smooth((morphTime - .40) / .60);
+    const fade = mode === 'final' ? smooth(morphTime * MORPH_MS / FINAL_CAPTION_MS) : smooth(morphTime);
     caption.style.opacity = String(1 - fade);
     finalCaption.style.opacity = String(fade);
     caption.style.scale = finalCaption.style.scale = String(scale);
@@ -350,7 +355,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     body.setAttribute('d', d);
     maskPath.setAttribute('d', d);
     // White next surface turns clear across the throat of the adjoining back lens.
-    const white = intro ? 1 : entering ? 1 - opening : smooth((p - .84) / .16);
+    const white = intro ? 1 : transitioning ? 1 - opening : smooth((p - .84) / .16);
     frost.setAttribute('x1', String(start + mix(-15.44, -2, white)));
     frost.setAttribute('x2', String(start + mix(.58, -1, white)));
   }
@@ -363,9 +368,11 @@ export function createControls(root, {onNext, onBack, onHome}) {
     }
     if (morphStart !== null) {
       const elapsed = reduced.matches ? MORPH_MS : Math.max(0, now - morphStart);
-      morphTime = clamp(elapsed / MORPH_MS);
+      const time = clamp(elapsed / MORPH_MS);
       const state = morphSpring.next(elapsed);
-      progress = state.value;
+      const returning = mode === 'intro';
+      morphTime = returning ? 1 - time : time;
+      progress = returning ? 1 - state.value : state.value;
       if (state.done) {
         morphStart = null;
         updateInput();
@@ -380,7 +387,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
       const active = name === 'next' || mode === 'playing';
       button.hidden = name !== 'next' && mode === 'intro';
       button.disabled = !active;
-      const locked = mode === 'opening' || !active || (busy && name !== 'home') || morphStart !== null;
+      const locked = mode === 'opening' || mode === 'closing' || !active || (busy && name !== 'home') || morphStart !== null;
       button.setAttribute('aria-disabled', String(locked));
       button.setAttribute('aria-hidden', String(!active));
     }
@@ -397,12 +404,15 @@ export function createControls(root, {onNext, onBack, onHome}) {
   reduced.addEventListener('change', wake);
   function setMode(nextMode) {
     if (mode === nextMode) return;
-    const morph = mode === 'playing' && nextMode === 'final' && !reduced.matches;
+    const returning = mode === 'final' && nextMode === 'intro';
+    const expanding = mode === 'playing' && nextMode === 'final';
+    const morph = (returning || expanding) && !reduced.matches;
     mode = nextMode;
-    opening = 0;
+    opening = mode === 'closing' ? 1 : 0;
     morphStart = morph ? performance.now() : null;
-    progress = morphTime = mode === 'final' && !morph ? 1 : 0;
-    word.textContent = mode === 'intro' ? 'Начать' : 'Далее';
+    const startsWide = morph ? returning : mode === 'final';
+    progress = morphTime = startsWide ? 1 : 0;
+    word.textContent = mode === 'intro' || mode === 'closing' ? 'Начать' : 'Далее';
     buttons.next.setAttribute('aria-label', mode === 'final' ? 'На Главную' : word.textContent);
     updateInput();
     resize();
@@ -411,7 +421,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   setMode('intro');
   return {
     setMode,
-    setOpeningProgress(value) {
+    setDashboardProgress(value) {
       opening = value;
       draw();
     },

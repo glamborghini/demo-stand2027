@@ -175,8 +175,8 @@
 .is-returning .title-line:first-child { animation-delay: 150ms; }
 .is-returning .title-line:nth-child(2) { animation-delay: 300ms; }
 .is-returning .segment-portraits { animation: art-enter 380ms ease-out 450ms both; }
-.is-returning .segment-cards > * { animation: art-enter 340ms ease-out 600ms both; }
-.is-returning .segment-cards > [data-role="ksb"] { animation-delay: 750ms; }
+.segment-cards.is-entering { animation: art-enter 340ms ease-out both; }
+.is-returning .segment-cards.is-entering { animation-delay: 600ms; }
 
 @keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sphere-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -193,10 +193,10 @@
   .segment-color, .segment-portrait, .segment-edge { transition: none; }
   .finish-screen, .finish-sphere, .finish-screen .title-line,
   .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
-  .is-returning .segment-cards > * { animation: none; }
+  .segment-cards.is-entering { animation: none; }
 }
 
-#app[data-mode="opening"] #slide {
+#app:is([data-mode="opening"], [data-mode="closing"]) #slide {
   visibility: visible;
   z-index: 2;
   overflow: hidden;
