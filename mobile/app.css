@@ -53,13 +53,18 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   border-radius: 0 0 var(--screen-radius) var(--screen-radius);
 }
 
+#app[data-mode="intro"],
+#app[data-mode="intro"] #stage {
+  border-radius: var(--screen-radius);
+}
+
 /* In the segment frames, the sheet casts its shadow over the start button. */
 #app[data-mode="intro"]::after {
   content: "";
   position: absolute;
   z-index: 5;
   inset: 0 0 var(--stage-bottom);
-  border-radius: 0 0 var(--screen-radius) var(--screen-radius);
+  border-radius: var(--screen-radius);
   box-shadow: 0 3.40909vw 17.04545vw rgb(0 0 0 / 18%);
   pointer-events: none;
 }
@@ -67,6 +72,7 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 #slide, #screens { position: absolute; inset: 0; }
 #slide { background: #f1f2f4; }
 #slide:empty { background: transparent; }
+#slide[aria-hidden="true"] { visibility: hidden; }
 #slide img {
   display: block;
   width: 100%;

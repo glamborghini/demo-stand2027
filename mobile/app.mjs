@@ -120,7 +120,6 @@ function home() {
   index = -1;
   setMode('intro');
   void prepareSelection(role, returning);
-  // The outgoing slide stays under the chooser while its background fades in.
   progress.textContent = '';
 }
 

@@ -181,7 +181,7 @@
 .finish-screen .title-line:nth-child(2) { animation-delay: 150ms; }
 .finish-screen .title-line:nth-child(3) { animation-delay: 300ms; }
 
-.is-returning { animation: screen-fade 420ms ease-out both; }
+.is-returning { animation: screen-fade 420ms ease-out; }
 .is-returning .title-line:first-child { animation-delay: 150ms; }
 .is-returning .title-line:nth-child(2) { animation-delay: 300ms; }
 .is-returning .segment-portraits { animation: art-enter 380ms ease-out 450ms both; }
