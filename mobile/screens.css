@@ -98,7 +98,8 @@
   background: transparent;
   touch-action: manipulation;
 }
-.segment-card-surface, .segment-card-art {
+.segment-card-surface {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -106,8 +107,10 @@
 }
 /* Only the stroke inside the card is painted above the portrait.
    The matching full edge image sits behind both buttons in the grid. */
-.segment-card-surface { position: relative; overflow: hidden; background: #071718; }
-.segment-card-art { position: relative; }
+.segment-card-surface, .opening-card {
+  overflow: hidden;
+  background: #071718 center / 100% 100% no-repeat;
+}
 .segment-card-fallback {
   position: absolute;
   left: 0;
@@ -206,8 +209,5 @@
 .opening-card {
   position: absolute;
   inset: 0 auto auto 0;
-  overflow: hidden;
-  background: #071718;
 }
-#slide .opening-card .segment-card-art { height: 100%; }
 #slide .opening-card .segment-edge { --edge-padding: inherit; opacity: 1; }

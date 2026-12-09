@@ -75,7 +75,7 @@ export function createScreens(root, { onSelect }) {
     fallback.className = 'segment-card-fallback';
     fallback.setAttribute('aria-hidden', 'true');
     fallback.textContent = label;
-    const cardArt = artwork('segment-card-art', id + '-card');
+    const cardArt = artwork('', id + '-card');
     const edge = artwork('segment-edge', id + '-edge');
     const glowLayer = document.createElement('div');
     glowLayer.className = 'segment-glow-layer';
@@ -85,7 +85,7 @@ export function createScreens(root, { onSelect }) {
     glowLayer.append(glow);
     const badge = artwork('segment-viewed', 'viewed');
     badge.hidden = true;
-    surface.append(fallback, cardArt, edge, badge);
+    surface.append(fallback, edge, badge);
     card.append(surface);
     cards.append(card, glowLayer);
     bindPress(card, scale => {
@@ -97,7 +97,7 @@ export function createScreens(root, { onSelect }) {
       card.addEventListener(event, () => { void prepareRole(id); });
     }
     card.addEventListener('click', () => onSelect(id));
-    entries.set(id, { background, portrait, card, cardArt, edge, glow, badge });
+    entries.set(id, { background, portrait, card, cardArt, surface, fallback, edge, glow, badge });
   }
 
   const finalColor = artwork('finish-color', 'finish-background');
@@ -125,10 +125,17 @@ export function createScreens(root, { onSelect }) {
     if (event.target === intro && event.animationName === 'screen-fade') finish.hidden = true;
   });
 
+  async function prepareCard({ cardArt, surface, fallback }) {
+    await prepareImage(cardArt);
+    surface.style.backgroundImage = `url("${cardArt.src}")`;
+    fallback.hidden = true;
+  }
+
   function prepareRole(id) {
-    const { background, portrait, edge, glow, cardArt } = entries.get(id);
+    const entry = entries.get(id);
+    const { background, portrait, edge, glow } = entry;
     // The card has a text fallback when its artwork is unavailable.
-    void prepareImage(cardArt).catch(() => {});
+    void prepareCard(entry).catch(() => {});
     return Promise.all([background, portrait, edge, glow].map(prepareImage)).then(() => true, () => false);
   }
 
@@ -190,8 +197,7 @@ export function createScreens(root, { onSelect }) {
     cards.classList.remove('is-entering');
     intro.hidden = false;
     if (reducedMotion.matches) return;
-    const { card } = entries.get(id);
-    const surface = card.firstElementChild;
+    const { surface } = entries.get(id);
     const start = surface.getBoundingClientRect();
     const end = slide.getBoundingClientRect();
     if (!start.width || !end.height) return;
@@ -286,7 +292,7 @@ export function createScreens(root, { onSelect }) {
       cards.hidden = true;
       const selection = selectRole(id, true);
       // Reveal both choices in one paint, using the text fallback for a failed image.
-      await Promise.allSettled(Array.from(entries.values(), entry => prepareImage(entry.cardArt)));
+      await Promise.allSettled(Array.from(entries.values(), prepareCard));
       cards.classList.add('is-entering');
       cards.hidden = false;
       return selection;
