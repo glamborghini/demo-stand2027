@@ -50,8 +50,6 @@ export function createScreens(root, { onSelect }) {
   const intro = root.querySelector('.segment-screen');
   const finish = root.querySelector('.finish-screen');
   const backgrounds = intro.querySelector('.segment-sheet');
-  const statusBar = artwork('segment-status', 'intro-status');
-  intro.prepend(statusBar);
   const portraits = intro.querySelector('.segment-portraits');
   const cards = intro.querySelector('.segment-cards');
   const entries = new Map();
@@ -119,7 +117,7 @@ export function createScreens(root, { onSelect }) {
 
   function prepareRole(id) {
     const { background, portrait, edge, cardArt } = entries.get(id);
-    return Promise.all([statusBar, background, portrait, edge, cardArt].map(prepareImage)).then(() => true, () => false);
+    return Promise.all([background, portrait, edge, cardArt].map(prepareImage)).then(() => true, () => false);
   }
 
   function stopPortraitAnimations() {

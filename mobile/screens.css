@@ -20,11 +20,9 @@
   pointer-events: none;
 }
 
-.segment-status { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
-
 .segment-sheet {
   position: absolute;
-  inset: min(12.272727cqw, 12cqh) 0 0;
+  inset: 0;
   border-radius: 9.09091cqw;
   overflow: hidden;
   background: #00191e;

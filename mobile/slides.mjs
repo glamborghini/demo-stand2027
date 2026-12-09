@@ -1,5 +1,5 @@
 const dashboard = {
-  src: new URL('./media/slides/dashboard.webp', import.meta.url).href,
+  src: new URL('./media/slides/dashboard-accounts.webp', import.meta.url).href,
   alt: 'Доступный остаток и счета компании',
 };
 

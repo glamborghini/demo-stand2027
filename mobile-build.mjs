@@ -31,7 +31,7 @@ try {
   await cp(join(root, 'index.html'), join(staging, 'index.html'));
   const media = 'mobile/media/';
   const screenNames = [
-    'intro-status', 'viewed', 'finish-background', 'finish-sphere',
+    'viewed', 'finish-background', 'finish-sphere',
     ...Object.keys(slides).flatMap(role =>
       ['background', 'portrait', 'card', 'edge'].map(part => role + '-' + part)),
   ];
