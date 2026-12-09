@@ -51,7 +51,9 @@
 #segment-heading {
   position: absolute;
   z-index: 1;
-  top: 15.77103%;
+  /* Align Styrene’s browser baseline with the two lines in the artwork. */
+  top: calc(112 * var(--art-unit));
+  left: calc(-.5 * var(--art-unit));
   width: 100%;
   margin: 0;
   text-align: center;
@@ -69,13 +71,13 @@
   transition: opacity 300ms ease-in-out, filter 320ms ease-out;
 }
 
-.segment-portrait[data-role="mmb"] { width: 96.25%; left: 2.73216%; top: 22.58483%; }
-.segment-portrait[data-role="ksb"] { width: 91.36364%; left: 3.63636%; top: 26.0514%; }
+.segment-portrait[data-role="mmb"] { width: 96.25%; left: 2.73216%; top: calc(179.33 * var(--art-unit)); }
+.segment-portrait[data-role="ksb"] { width: 91.36364%; left: 3.63636%; top: calc(209 * var(--art-unit)); }
 .segment-portrait.is-selected { opacity: 1; transform: scale(1); filter: blur(0); }
 
 .segment-cards {
   position: absolute;
-  inset: 68.22430% 5.45455% auto;
+  inset: calc(588 * var(--art-unit)) 5.45455% auto;
   height: 28.50467%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -147,7 +149,7 @@
 .segment-viewed { position: absolute; width: 39.78495%; height: auto; right: .53763%; top: 3.68852%; }
 
 .finish-screen {
-  border-radius: 9.09091cqw;
+  border-radius: 0 0 var(--screen-radius) var(--screen-radius);
   background: #101534;
   animation: screen-fade 420ms ease-out both;
 }
@@ -161,7 +163,7 @@
 #finish-heading {
   position: absolute;
   left: 50%;
-  top: 47.31308%;
+  top: calc(47.31308% - 3 * var(--art-unit));
   width: 90%;
   margin: 0;
   transform: translate(-50%, -50%);

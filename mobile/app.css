@@ -16,7 +16,8 @@
   --control-height: max(44px, 13.181818vw);
   --control-bottom: max(6.818182vw, env(safe-area-inset-bottom, 0px));
   --stage-bottom: calc(var(--control-height) + var(--control-bottom) + 2.727273vw);
-  background: #111;
+  --screen-radius: 9.09091vw;
+  background: #000;
   color: white;
   font: 500 16px Styrene, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -40,6 +41,8 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   height: 100dvh;
   overflow: hidden;
   isolation: isolate;
+  background: #121213;
+  border-radius: 0 0 var(--screen-radius) var(--screen-radius);
 }
 
 #stage {
@@ -47,7 +50,22 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   inset: 0 0 var(--stage-bottom);
   overflow: hidden;
   isolation: isolate;
-  border-radius: 9.09091vw;
+  border-radius: 0 0 var(--screen-radius) var(--screen-radius);
+}
+
+#app[data-mode="intro"] #stage {
+  border-radius: var(--screen-radius);
+}
+
+/* In the segment frames, the sheet casts its shadow over the start button. */
+#app[data-mode="intro"]::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 var(--stage-bottom);
+  border-radius: var(--screen-radius);
+  box-shadow: 0 3.40909vw 17.04545vw rgb(0 0 0 / 18%);
+  pointer-events: none;
 }
 
 #slide, #screens { position: absolute; inset: 0; }

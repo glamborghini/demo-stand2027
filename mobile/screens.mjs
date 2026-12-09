@@ -39,7 +39,7 @@ export function createScreens(root, { onSelect }) {
     <section class="segment-screen" aria-labelledby="segment-heading" hidden>
       <div class="segment-sheet" aria-hidden="true"></div>
       <div class="segment-layout">
-        <h1 id="segment-heading"><span class="title-line">Выберите</span><span class="title-line">сегмент бизнеса</span></h1>
+        <h1 id="segment-heading"><span class="title-line">Выберите свою роль</span><span class="title-line">в мире финансов</span></h1>
         <div class="segment-portraits" aria-hidden="true"></div>
         <div class="segment-cards" role="group" aria-labelledby="segment-heading"></div>
       </div>
