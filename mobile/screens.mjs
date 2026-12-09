@@ -77,17 +77,27 @@ export function createScreens(root, { onSelect }) {
     fallback.textContent = label;
     const cardArt = artwork('segment-card-art', id + '-card');
     const edge = artwork('segment-edge', id + '-edge');
+    const glowLayer = document.createElement('div');
+    glowLayer.className = 'segment-glow-layer';
+    glowLayer.dataset.role = id;
+    glowLayer.setAttribute('aria-hidden', 'true');
+    const glow = artwork('segment-edge', id + '-edge');
+    glowLayer.append(glow);
     const badge = artwork('segment-viewed', 'viewed');
     badge.hidden = true;
     surface.append(fallback, cardArt, edge, badge);
     card.append(surface);
-    cards.append(card);
-    bindPress(card, scale => { surface.style.transform = 'scale(' + scale + ')'; });
+    cards.append(card, glowLayer);
+    bindPress(card, scale => {
+      const transform = 'scale(' + scale + ')';
+      surface.style.transform = transform;
+      glowLayer.style.transform = transform;
+    });
     for (const event of ['pointerdown', 'focus']) {
       card.addEventListener(event, () => { void prepareRole(id); });
     }
     card.addEventListener('click', () => onSelect(id));
-    entries.set(id, { background, portrait, card, cardArt, edge, badge });
+    entries.set(id, { background, portrait, card, cardArt, edge, glow, badge });
   }
 
   const finalColor = artwork('finish-color', 'finish-background');
@@ -116,8 +126,8 @@ export function createScreens(root, { onSelect }) {
   });
 
   function prepareRole(id) {
-    const { background, portrait, edge, cardArt } = entries.get(id);
-    return Promise.all([background, portrait, edge, cardArt].map(prepareImage)).then(() => true, () => false);
+    const { background, portrait, edge, glow, cardArt } = entries.get(id);
+    return Promise.all([background, portrait, edge, glow, cardArt].map(prepareImage)).then(() => true, () => false);
   }
 
   function stopPortraitAnimations() {

@@ -83,8 +83,15 @@
   gap: calc(20 * var(--art-unit));
 }
 
+.segment-cards > [data-role="mmb"] { grid-area: 1 / 1; }
+.segment-cards > [data-role="ksb"] { grid-area: 1 / 2; }
+.segment-glow-layer {
+  position: relative;
+  pointer-events: none;
+}
 .segment-card {
   position: relative;
+  z-index: 1;
   padding: 0;
   border: 0;
   border-radius: calc(42 * var(--art-unit));
@@ -97,7 +104,9 @@
   height: 100%;
   border-radius: inherit;
 }
-.segment-card-surface { position: relative; background: #071718; }
+/* Only the stroke inside the card is painted above the portrait.
+   The matching full edge image sits behind both buttons in the grid. */
+.segment-card-surface { position: relative; overflow: hidden; background: #071718; }
 .segment-card-art { position: relative; }
 .segment-card-fallback {
   position: absolute;
@@ -121,10 +130,11 @@
 }
 /* The MMB stroke sits inside the portrait boundary. Extend it slightly
    so the dark surface cannot peek beyond its antialiased outer edge. */
-.segment-card[data-role="mmb"] .segment-edge {
+.segment-cards > [data-role="mmb"] .segment-edge {
   --edge-padding: calc(92 * var(--art-unit));
 }
-.segment-card[aria-pressed="true"] .segment-edge { opacity: 1; }
+.segment-card[aria-pressed="true"] .segment-edge,
+.segment-card[aria-pressed="true"] + .segment-glow-layer .segment-edge { opacity: 1; }
 .segment-viewed { position: absolute; width: 39.78495%; height: auto; right: .53763%; top: 3.68852%; }
 
 .finish-screen {
@@ -165,8 +175,8 @@
 .is-returning .title-line:first-child { animation-delay: 150ms; }
 .is-returning .title-line:nth-child(2) { animation-delay: 300ms; }
 .is-returning .segment-portraits { animation: art-enter 380ms ease-out 450ms both; }
-.is-returning .segment-card { animation: art-enter 340ms ease-out 600ms both; }
-.is-returning .segment-card:nth-child(2) { animation-delay: 750ms; }
+.is-returning .segment-cards > * { animation: art-enter 340ms ease-out 600ms both; }
+.is-returning .segment-cards > [data-role="ksb"] { animation-delay: 750ms; }
 
 @keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sphere-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -183,5 +193,5 @@
   .segment-color, .segment-portrait, .segment-edge { transition: none; }
   .finish-screen, .finish-sphere, .finish-screen .title-line,
   .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
-  .is-returning .segment-card { animation: none; }
+  .is-returning .segment-cards > * { animation: none; }
 }
