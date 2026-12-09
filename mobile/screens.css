@@ -109,41 +109,21 @@
   color: #fff;
 }
 .segment-edge {
+  /* The padded artwork follows both dimensions of the rendered card. */
+  --edge-padding: calc(90 * var(--art-unit));
   position: absolute;
-  height: auto;
+  top: calc(-1 * var(--edge-padding));
+  left: calc(-1 * var(--edge-padding));
+  width: calc(100% + 2 * var(--edge-padding));
+  height: calc(100% + 2 * var(--edge-padding));
   opacity: 0;
   transition: opacity 340ms ease-in-out;
 }
-.segment-card[data-role="mmb"] .segment-edge { width: 100%; left: 0; top: 0; }
-.segment-card[data-role="ksb"] .segment-edge { width: 104.30108%; left: -2.15054%; top: -1.63934%; }
-
-/* Figma clips raster exports at the reference sheet. Paint the three shadows on
-   the live card, so the halo also fills the side margins on shorter screens. */
-.segment-card {
-  --halo-inset: 0px;
-  --halo-near: #40fbd2;
-  --halo-mid: #67ffde;
-  --halo-far: #40fb8e;
+/* The MMB stroke sits inside the portrait boundary. Extend it slightly
+   so the dark surface cannot peek beyond its antialiased outer edge. */
+.segment-card[data-role="mmb"] .segment-edge {
+  --edge-padding: calc(92 * var(--art-unit));
 }
-.segment-card[data-role="ksb"] {
-  --halo-inset: calc(-4 * var(--art-unit));
-  --halo-near: #67f3ff;
-  --halo-mid: #67f3ff;
-  --halo-far: #00d9ff;
-}
-.segment-card-surface::before {
-  content: "";
-  position: absolute;
-  inset: var(--halo-inset);
-  border-radius: calc(42 * var(--art-unit) - var(--halo-inset));
-  box-shadow: 0 0 calc(22 * var(--art-unit)) var(--halo-near),
-    0 0 calc(46 * var(--art-unit)) var(--halo-mid),
-    0 calc(4 * var(--art-unit)) calc(49 * var(--art-unit)) var(--halo-far);
-  opacity: 0;
-  transition: opacity 340ms ease-in-out;
-  pointer-events: none;
-}
-.segment-card[aria-pressed="true"] .segment-card-surface::before,
 .segment-card[aria-pressed="true"] .segment-edge { opacity: 1; }
 .segment-viewed { position: absolute; width: 39.78495%; height: auto; right: .53763%; top: 3.68852%; }
 
@@ -200,7 +180,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segment-color, .segment-portrait, .segment-edge, .segment-card-surface::before { transition: none; }
+  .segment-color, .segment-portrait, .segment-edge { transition: none; }
   .finish-screen, .finish-sphere, .finish-screen .title-line,
   .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
   .is-returning .segment-card { animation: none; }
