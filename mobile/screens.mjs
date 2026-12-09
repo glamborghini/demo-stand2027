@@ -127,7 +127,9 @@ export function createScreens(root, { onSelect }) {
 
   function prepareRole(id) {
     const { background, portrait, edge, glow, cardArt } = entries.get(id);
-    return Promise.all([background, portrait, edge, glow, cardArt].map(prepareImage)).then(() => true, () => false);
+    // The card has a text fallback when its artwork is unavailable.
+    void prepareImage(cardArt).catch(() => {});
+    return Promise.all([background, portrait, edge, glow].map(prepareImage)).then(() => true, () => false);
   }
 
   function stopPortraitAnimations() {
@@ -265,7 +267,7 @@ export function createScreens(root, { onSelect }) {
     prepareFinal,
     updateViewed,
     prepareArtwork() {
-      const tasks = [prepareFinal()];
+      const tasks = [];
       for (const [id, { badge }] of entries) {
         tasks.push(prepareRole(id));
         tasks.push(prepareImage(badge));

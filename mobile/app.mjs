@@ -63,8 +63,14 @@ function clearLoadState() {
   controls.setBusy(false);
 }
 
-function warmRoute() {
-  void loader.prepare(slides[role], Math.max(0, index));
+async function warmRoute() {
+  const token = revision;
+  const route = slides[role];
+  const start = index + 1;
+  await loader.prepare(route.slice(start, start + 2), 0);
+  if (token !== revision) return;
+  if (start + 2 >= route.length) await screens.prepareFinal().catch(() => {});
+  if (token === revision && mode === 'intro') void screens.prepareArtwork();
 }
 
 function showLoadingAfterDelay(message) {
@@ -97,8 +103,6 @@ async function prepareSelection(selected, returning) {
     ? screens.selectRole(selected)
     : screens.showIntro(selected, readCompleted(), returning);
 
-  // Let the first frame download alongside the visible artwork on a cold launch.
-  void loader.prepare(slides[selected].slice(0, 1), 0);
   const available = await ready;
   if (token !== revision) return;
   clearTimeout(loadingTimer);
@@ -111,8 +115,7 @@ async function prepareSelection(selected, returning) {
   loadStatus.hidden = true;
   controls.setBusy(false);
   role = selected;
-  warmRoute();
-  void screens.prepareArtwork();
+  void warmRoute();
 }
 
 function home() {
@@ -155,7 +158,7 @@ async function showStep(target) {
       setMode('playing');
     }
     progress.textContent = `Кадр ${index + 1} из ${route.length}. ${frame.alt}`;
-    warmRoute();
+    void warmRoute();
   } catch {
     if (token !== revision) return;
     const message = finalStep ? 'Не удалось загрузить финальный экран.' : 'Не удалось загрузить кадр.';
@@ -211,8 +214,7 @@ window.addEventListener('online', () => {
   if (failedSelection) {
     void retryAction();
   } else {
-    warmRoute();
-    void screens.prepareArtwork();
+    if (!loading) void warmRoute();
   }
 });
 window.addEventListener('storage', event => {
