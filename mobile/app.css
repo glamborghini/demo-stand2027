@@ -24,6 +24,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
+html, body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app, #orientation { touch-action: pinch-zoom; }
 button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 [hidden] { display: none !important; }
