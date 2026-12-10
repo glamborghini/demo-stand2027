@@ -3,25 +3,29 @@ import { mountIntroCharacter } from './character/player.min.mjs';
 
 const media = name => new URL('../media/mmb/intro/' + name, import.meta.url).href;
 
-// Script beats and editorial holds from the desktop MMB introSceneTimeline.
+// Mobile scene beats in seconds, with the editorial holds from the desktop introSceneTimeline.
 const holds = [
-  [13.75, .3], [14, .7], [15.4, .5],
-  [17.5, .3], [17.8, .35], [18.1, .35], [18.4, .7], [19.8, .5],
-  [21.6, .3], [21.9, .7], [23.3, .5], [28.6, .5],
+  [8.03, .3], [8.28, .7], [9.68, .5],
+  [11.78, .3], [12.08, .35], [12.38, .35], [12.68, .7], [14.08, .5],
+  [15.88, .3], [16.18, .7], [17.58, .5], [22.88, .5],
 ];
 function timeAt(seconds) {
   return holds.reduce((time, [beat, hold]) => time + (seconds >= beat ? hold : 0), seconds);
 }
-const duration = timeAt(36.8);
+const duration = timeAt(31.08);
+const setupArrival = 24.76;
+const logoReturn = 29.44;
+const winkStart = timeAt(setupArrival);
+const winkEnd = timeAt(logoReturn);
 const steps = [
-  { title: 'Введите код', from: 11.69, until: 15.88, promptAt: 12.88,
-    prompt: 'Отправил код в сообщении на +7 ··· ··· 82-31', replyAt: 14.6, reply: 'Отлично, код подходит' },
-  { title: 'Установите пароль', from: 16.52, until: 20.2, promptAt: 16.86,
-    prompt: 'Вы вошли с временным паролем. Для безопасности создайте новый.', replyAt: 19, reply: 'Принято, спасибо' },
-  { title: 'Установите кодовое слово', from: 20.9, until: 23.5, promptAt: 21.05,
-    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт.', replyAt: 22.5, reply: 'Супер, сохранил' },
-  { title: 'Помогу настроить главный экран', from: 23.95, until: 28.96, promptAt: 24.35,
-    prompt: 'Выберите один из вариантов. Потом можно будет поменять', replyAt: 28.13, reply: 'Отличный выбор' },
+  { title: 'Введите код', from: 6.82, until: 10.16, promptAt: 7.16,
+    prompt: 'Отправил код в сообщении на +7\u00a0···\u00a0···\u00a082\u201131', replyAt: 8.88, reply: 'Отлично, код подходит' },
+  { title: 'Установите пароль', from: 10.8, until: 14.48, promptAt: 11.14,
+    prompt: 'Вы вошли с временным паролем. Для безопасности создайте новый.', replyAt: 13.28, reply: 'Принято, спасибо' },
+  { title: 'Установите кодовое слово', from: 15.18, until: 17.78, promptAt: 15.33,
+    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт.', replyAt: 16.78, reply: 'Супер, сохранил' },
+  { title: 'Помогу настроить главный экран', from: 18.23, until: 23.24, promptAt: 18.63,
+    prompt: 'Выберите один из вариантов. Потом можно будет поменять', replyAt: 22.41, reply: 'Отличный выбор' },
 ];
 
 function sceneText(step, index) {
@@ -37,7 +41,7 @@ function card(id, title, caption) {
   return `<article class="mmb-persona-card" data-card="${id}">
     <h3>${title}</h3><p>${caption}</p>
     <img class="mmb-persona-portrait" src="${media(id + '.webp')}" width="396" height="396" alt="">
-    ${id === 'accountant' ? '<span class="mmb-persona-check" data-in="27.57" aria-label="Выбрано">✓</span>' : ''}
+    ${id === 'accountant' ? '<span class="mmb-persona-check" data-in="21.85" aria-label="Выбрано">✓</span>' : ''}
   </article>`;
 }
 
@@ -49,31 +53,31 @@ export function createIntro() {
     <img class="mmb-intro-bg" src="${media('welcome-gradient.webp')}" alt="">
     <div class="mmb-intro-body">
       <div class="mmb-intro-bank" aria-hidden="true"><img src="${media('bank-disc.svg')}" alt=""><img src="${media('bank-sign.svg')}" alt=""></div>
-      <section class="mmb-intro-welcome" data-in="5.43" data-out="6.57"><h2>Добро пожаловать,<br>Анна</h2></section>
-      <section class="mmb-intro-copy" data-in="6.98" data-out="8.45"><h2>Я — Альфа-Интеллект</h2></section>
+      <section class="mmb-intro-welcome" data-in="3.43" data-out="4.57"><h2>Добро пожаловать,<br>Анна</h2></section>
+      <section class="mmb-intro-copy" data-in="4.98" data-out="6.45"><h2>Я — Альфа-Интеллект</h2></section>
       ${steps.map(sceneText).join('')}
-      <div class="mmb-intro-form" data-in="13.52" data-out="14.92">
-        <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="13.82">0</span></i>').join('')}</div>
+      <div class="mmb-intro-form" data-in="7.8" data-out="9.2">
+        <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="8.1">0</span></i>').join('')}</div>
         <p>Запросить повторно 00:58</p>
       </div>
-      <div class="mmb-intro-form" data-in="17.32" data-out="19.32">
-        ${field('Временный пароль', 8, 17.62)}${field('Новый пароль', 12, 17.92)}${field('Повторите новый пароль', 12, 18.22)}
-        <div class="mmb-submit" data-submit="18.52">Сохранить пароль</div>
+      <div class="mmb-intro-form" data-in="11.6" data-out="13.6">
+        ${field('Временный пароль', 8, 11.9)}${field('Новый пароль', 12, 12.2)}${field('Повторите новый пароль', 12, 12.5)}
+        <div class="mmb-submit" data-submit="12.8">Сохранить пароль</div>
       </div>
-      <div class="mmb-intro-form" data-in="21.42" data-out="22.82">
-        ${field('Кодовое слово', 7, 21.72)}
-        <div class="mmb-submit" data-submit="22.02">Сохранить кодовое слово</div>
+      <div class="mmb-intro-form" data-in="15.7" data-out="17.1">
+        ${field('Кодовое слово', 7, 16)}
+        <div class="mmb-submit" data-submit="16.3">Сохранить кодовое слово</div>
       </div>
-      <div class="mmb-persona-cards" data-in="24.04" data-out="29">
+      <div class="mmb-persona-cards" data-in="18.32" data-out="23.28">
         ${card('accountant', 'Бухгалтер', 'Продвинутый интерфейс для работы с финансами')}
         ${card('entrepreneur', 'Предприниматель', 'Лёгкий интерфейс для ведения бизнеса')}
       </div>
-      <div class="mmb-intro-setup" data-in="31.02" data-out="32.27"><h2>Настраиваю главный экран…</h2></div>
-      <div class="mmb-intro-setup" data-in="32.45" data-out="34.93"><h2>Готовлю приятные бонусы…</h2></div>
-      <div class="mmb-intro-rig" data-bank aria-hidden="true">
+      <div class="mmb-intro-setup" data-in="25.3" data-out="26.55"><h2>Настраиваю главный экран…</h2></div>
+      <div class="mmb-intro-setup" data-in="26.73" data-out="29.21"><h2>Готовлю приятные бонусы…</h2></div>
+      <div class="mmb-intro-rig" data-intro-logo aria-hidden="true">
         <img class="mmb-orb-surface" src="${media('orb-surface@2x.webp')}" alt="">
-        <div class="mmb-character"></div><div class="mmb-bank-morph"></div>
-        <img class="mmb-orb-poster" src="${media('bank-sign.svg')}" alt="">
+        <div class="mmb-character"></div>
+        <img class="mmb-orb-poster" src="${media('ai-sign.svg')}" alt="">
       </div>
     </div>`;
   for (const element of page.querySelectorAll('[data-in]')) setVisible(element, false);
@@ -98,10 +102,10 @@ function orbFrames() {
   return [
     center(0, 'calc(100cqh + 13.3cqw)', 89.32),
     center(1.675, '56cqh', 90), center(2.335, '54cqh', 85),
-    center(4.36, '54cqh', 85), center(6, '59cqh', 90),
-    center(6.5, '59cqh', 90), dock(8.46), dock(29.57),
-    center(30.48, '44cqh', 43), center(35.12, '44cqh', 43),
-    center(35.57, '46cqh', 45), center(36.08, '50cqh', 45), center(36.8, '50cqh', 45),
+    center(4, '59cqh', 90),
+    center(4.5, '59cqh', 90), dock(6.46), dock(23.85),
+    center(setupArrival, '44cqh', 43), center(29.4, '44cqh', 43),
+    center(29.85, '46cqh', 45), center(30.36, '50cqh', 45), center(31.08, '50cqh', 45),
   ];
 }
 
@@ -112,7 +116,7 @@ export async function playIntro(page, signal) {
   const characterHost = rig.querySelector('.mmb-character');
   const timed = Array.from(page.querySelectorAll('[data-in]'));
   delete page.dataset.finished;
-  rig.dataset.bank = '';
+  rig.dataset.introLogo = '';
   rig.dataset.pose = 'welcome';
   characterHost.replaceChildren();
   for (const el of timed) setVisible(el, false);
@@ -132,30 +136,30 @@ export async function playIntro(page, signal) {
     }
   }
   for (const el of page.querySelectorAll('[data-submit], [data-card="accountant"]')) {
-    const beat = el.dataset.submit ? Number(el.dataset.submit) : 27.42;
+    const beat = el.dataset.submit ? Number(el.dataset.submit) : 21.7;
     cue(beat, () => {
       void playTapRing(el, local.signal).catch(error => {
         if (!local.signal.aborted) local.abort(error);
       });
     }, .55);
   }
-  cue(4.02, () => character.revealEyes());
-  cue(8.46, () => { rig.dataset.pose = 'dock'; });
+  cue(2.08, () => character.revealEyes());
+  cue(6.46, () => { rig.dataset.pose = 'dock'; });
   // Acknowledge the prompt, then close and turn before the first value
   // appears. Keep both eyes closed until the confirmation beat.
-  for (const [index, fill] of [13.82, 17.62, 21.72].entries()) {
+  for (const [index, fill] of [8.1, 11.9, 16].entries()) {
     cue(steps[index].from, () => character.lookAt(page.querySelector(`[data-phase="${index}"] h2`)));
     cue(fill, () => character.closeForInput(timeAt(fill) - .6), .6);
   }
-  cue(24.04, () => character.lookAt(page.querySelector('[data-card="accountant"]')));
+  cue(18.32, () => character.lookAt(page.querySelector('[data-card="accountant"]')));
   for (const [i, step] of steps.entries()) {
     cue(step.replyAt, () => character.agree(i + 1, timeAt(step.replyAt)));
   }
-  cue(29.57, () => {
+  cue(23.85, () => {
     rig.dataset.pose = 'setup';
-    character.lookAt(null);
+    character.prepareSetup();
   });
-  cue(35.16, () => character.returnToLogo());
+  cue(logoReturn, () => character.returnToLogo());
   events.sort((a, b) => a.time - b.time);
   let frame = 0;
   let wake;
@@ -185,21 +189,19 @@ export async function playIntro(page, signal) {
       preference.addEventListener('change', syncMotion, { signal: local.signal });
       syncMotion();
       let next = 0;
-      let bankFrame;
       function tick(now) {
         try {
           const sec = Math.max(0, (now - start) / 1000);
-          if (sec <= 4.02) {
-            const logoFrame = preference.matches ? (sec >= 3.52 ? 29 : 0) : Math.max(0, (sec - 3.52) * 60);
-            if (logoFrame !== bankFrame) character.showBankFrame(logoFrame);
-            bankFrame = logoFrame;
-          }
           while (next < events.length && events[next].time <= sec) events[next++].action();
           character.updatePrivacyEyes(sec, preference.matches);
+          const duringWink = sec >= winkStart && sec < winkEnd;
+          if (duringWink) {
+            character.showSetupEyes(preference.matches ? 0 : (sec - winkStart) / (winkEnd - winkStart));
+          }
           if (sec >= duration) return resolve();
-          const nextCue = Math.min(events[next]?.time ?? duration, sec < 3.52 ? 3.52 : duration);
+          const nextCue = Math.min(events[next]?.time ?? duration, sec < winkStart ? winkStart : duration);
           const delay = start + nextCue * 1000 - performance.now();
-          const animating = !preference.matches && ((sec >= 3.52 && sec < 4.02) || rig.hasAttribute('data-private-eyes'));
+          const animating = !preference.matches && (duringWink || rig.hasAttribute('data-private-eyes'));
           // Wake ahead of the next cue and use the frame clock for the exact beat.
           if (animating || delay <= 32) frame = requestAnimationFrame(tick);
           else wake = setTimeout(() => { frame = requestAnimationFrame(tick); }, delay - 32);

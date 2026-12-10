@@ -100,8 +100,11 @@
   position: absolute; left: 0; top: 0; width: 89.32cqw;
   aspect-ratio: 1; transform: translate(50cqw, calc(100cqh + 13.3cqw)) translate(-50%, -50%);
 }
-.mmb-character, .mmb-bank-morph { position: absolute; inset: 0; }
-.mmb-bank-morph { transform: scale(.75); }
+.mmb-intro-rig[data-intro-logo] .mmb-character,
+.mmb-intro-rig:has(.mmb-wink-eyes:not([hidden])) .mmb-character { visibility: hidden; }
+.mmb-character, .mmb-wink-eyes, .mmb-orb-poster { position: absolute; inset: 0; }
+.mmb-orb-poster { width: 100%; height: 100%; }
+.mmb-intro-rig:not([data-intro-logo]) .mmb-orb-poster { display: none; }
 .mmb-orb-surface {
   position: absolute;
   inset: 0;
@@ -119,10 +122,6 @@
 .mmb-character > [data-background], .mmb-character > [data-background] > img, .mmb-character > [data-background] > svg {
   width: 100%; height: 100%;
 }
-.mmb-intro-rig[data-bank] .mmb-character > [data-background] > :not(img) { visibility: hidden; }
-.mmb-intro-rig:not([data-bank]) .mmb-bank-morph { visibility: hidden; }
-.mmb-orb-poster { position: absolute; width: 54%; height: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.mmb-intro-rig:has(.mmb-bank-morph svg) .mmb-orb-poster, .mmb-intro[data-finished] .mmb-orb-poster { display: none; }
 .mmb-intro[data-finished] .mmb-intro-rig { left: 50%; top: 50%; width: 45cqw; transform: translate(-50%, -50%); }
 .mmb-intro[data-finished] .mmb-character > [data-background] > :not(img) { visibility: visible; }
 @container (min-aspect-ratio: .62) {

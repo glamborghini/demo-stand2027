@@ -5,44 +5,40 @@ import { flushSync } from 'react-dom';
 import { AIAssistant } from 'alchemy/src/components/AIAssistant/AIAssistant.tsx';
 import { AI_ASSISTANT_DEFAULTS } from 'alchemy/src/components/AIAssistant/AIAssistant.motion.ts';
 import { lottie } from 'alchemy/src/lib/lottie.ts';
-import bankMorph from '../../media/mmb/intro/alfa-to-ai.json';
+import setupEyes from '../../media/mmb/intro/alfie-setup-eyes.json';
 
-// The bank mark hands off to Alchemy's existing logo pose. The component owns
-// both the subsequent logo-to-eyes transition and the projected, blinking face.
 export function mountIntroCharacter(rig) {
   const component = createRoot(rig.querySelector('.mmb-character'));
-  const overlay = rig.querySelector('.mmb-bank-morph');
-  const bank = lottie.loadAnimation({
-    container: overlay,
-    renderer: 'svg',
-    animationData: structuredClone(bankMorph),
-    autoplay: false,
-    loop: false,
-    rendererSettings: { focusable: false },
-  });
-  const transitionMs = 1000 * (bankMorph.op - bankMorph.ip) / bankMorph.fr;
-  const logoScale = overlay.animate([{ transform: 'scale(.75)' }, { transform: 'scale(1)' }], {
-    duration: transitionMs, easing: 'ease-in-out', fill: 'both',
-  });
-  logoScale.pause();
-  logoScale.currentTime = 0;
-  const state = { logo: true, mode: 'idle', target: null, reaction: null };
+  const state = { logo: true, mode: 'idle', target: null, reaction: null, settings: AI_ASSISTANT_DEFAULTS };
   function render() {
     component.render(createElement(AIAssistant, {
-      background: 'main', settings: AI_ASSISTANT_DEFAULTS, ...state,
+      background: 'main', ...state,
     }));
   }
   flushSync(render);
   const privacy = createPrivacyEyes(rig);
+  const winkHost = document.createElement('div');
+  winkHost.className = 'mmb-wink-eyes';
+  winkHost.hidden = true;
+  rig.append(winkHost);
+  const wink = lottie.loadAnimation({
+    container: winkHost, renderer: 'svg', animationData: structuredClone(setupEyes),
+    autoplay: false, loop: false, rendererSettings: { focusable: false },
+  });
   return {
-    showBankFrame(frame) {
-      const last = bankMorph.op - 1;
-      const progress = Math.max(0, Math.min(1, (frame - bankMorph.ip) / (last - bankMorph.ip)));
-      logoScale.currentTime = progress * transitionMs;
-      bank.goToAndStop(Math.min(last, frame), true);
+    prepareSetup() {
+      // Let the gaze spring settle during the flight into the centered Lottie pose.
+      state.mode = 'idle';
+      state.target = null;
+      state.settings = { ...AI_ASSISTANT_DEFAULTS, idleAmount: 0, blinkInterval: Infinity };
+      render();
+    },
+    showSetupEyes(progress) {
+      wink.goToAndStop(progress * (wink.totalFrames - 1), true);
+      winkHost.hidden = false;
     },
     revealEyes() {
-      rig.removeAttribute('data-bank');
+      delete rig.dataset.introLogo;
       state.logo = false;
       render();
     },
@@ -54,6 +50,7 @@ export function mountIntroCharacter(rig) {
     },
     updatePrivacyEyes: privacy.update,
     returnToLogo() {
+      winkHost.hidden = true;
       state.logo = true;
       render();
     },
@@ -68,9 +65,9 @@ export function mountIntroCharacter(rig) {
       render();
     },
     destroy() {
+      wink.destroy();
+      winkHost.remove();
       privacy.destroy();
-      logoScale.cancel();
-      bank.destroy();
       component.unmount();
     },
   };

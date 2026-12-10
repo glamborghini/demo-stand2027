@@ -8,7 +8,7 @@ const turnTime = .36;
 const releaseTime = .15;
 const radians = degrees => degrees * Math.PI / 180;
 const privatePose = { yaw: radians(-24), pitch: radians(-28), blink: 1 };
-const neutral = { yaw: 0, pitch: 0, blink: 0 };
+
 function ease(progress) {
   const x = Math.max(0, Math.min(1, progress));
   return x * x * (3 - 2 * x);
@@ -28,6 +28,12 @@ export function createPrivacyEyes(rig) {
   let state = null;
   let lastPose = null;
 
+  const liveFace = rig.querySelector('.mmb-character [data-background]');
+  function livePose() {
+    const { yaw = 0, pitch = 0, blink = 0 } = liveFace.dataset;
+    return { yaw: Number(yaw), pitch: Number(pitch), blink: Number(blink) };
+  }
+
   function hide() {
     host.hidden = true;
     delete rig.dataset.privateEyes;
@@ -41,10 +47,7 @@ export function createPrivacyEyes(rig) {
 
   return {
     close(at) {
-      const current = rig.querySelector('.mmb-character [data-background]')?.dataset || {};
-      state = { kind: 'close', at, from: {
-        yaw: Number(current.yaw ?? 0), pitch: Number(current.pitch ?? 0), blink: Number(current.blink ?? 0),
-      }};
+      state = { kind: 'close', at, from: livePose() };
       lastPose = null;
       rig.dataset.privateEyes = '';
       host.hidden = false;
@@ -58,7 +61,12 @@ export function createPrivacyEyes(rig) {
       if (state.kind === 'release') {
         if (reduced || elapsed >= releaseTime) return hide();
         const t = ease(elapsed / releaseTime);
-        paint({ yaw: mix(state.from.yaw, neutral.yaw, t), pitch: mix(state.from.pitch, neutral.pitch, t), blink: mix(state.from.blink, 0, t) });
+        const to = livePose();
+        paint({
+          yaw: mix(state.from.yaw, to.yaw, t),
+          pitch: mix(state.from.pitch, to.pitch, t),
+          blink: mix(state.from.blink, to.blink, t),
+        });
         return;
       }
       if (reduced || elapsed >= closeTime + turnTime) return paint(privatePose);
