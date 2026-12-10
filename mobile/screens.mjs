@@ -192,7 +192,7 @@ export function createScreens(root, { onSelect }) {
     }
   }
 
-  async function transitionDashboard(id, slide, drawControls, closing = false) {
+  async function transitionCard(id, slide, drawControls, closing = false) {
     intro.classList.remove('is-returning');
     cards.classList.remove('is-entering');
     intro.hidden = false;
@@ -214,7 +214,7 @@ export function createScreens(root, { onSelect }) {
     const y = start.top - end.top;
     const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
     const endRadius = parseFloat(getComputedStyle(slide.parentElement).borderBottomLeftRadius);
-    const dashboard = slide.firstElementChild;
+    const page = slide.firstElementChild;
     const cover = surface.cloneNode(true);
     cover.className = 'opening-card';
     cover.setAttribute('aria-hidden', 'true');
@@ -237,7 +237,7 @@ export function createScreens(root, { onSelect }) {
       slide.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round ${corner}px)`;
       const scale = initialScale * remaining + p;
       const dx = left + (width - end.width * scale) / 2;
-      dashboard.style.transform = `translate(${dx}px, ${top}px) scale(${scale})`;
+      page.style.transform = `translate(${dx}px, ${top}px) scale(${scale})`;
       const zoom = Math.max(width / start.width, height / start.height) * (1 + .16 * p);
       cover.style.transform = `translate(${left + width / 2}px, ${top + height / 2}px) scale(${zoom}) translate(-50%, -50%)`;
       cover.style.opacity = String(Math.max(0, 1 - p * 1.28));
@@ -262,24 +262,16 @@ export function createScreens(root, { onSelect }) {
       intro.style.opacity = '';
       for (const { portrait } of entries.values()) portrait.style.transform = '';
       cover.remove();
-      slide.style.clipPath = dashboard.style.transform = '';
+      slide.style.clipPath = page.style.transform = '';
       intro.inert = false;
     }
   }
 
   return {
-    transitionDashboard,
+    transitionCard,
     selectRole,
     prepareFinal,
     updateViewed,
-    prepareArtwork() {
-      const tasks = [];
-      for (const [id, { badge }] of entries) {
-        tasks.push(prepareRole(id));
-        tasks.push(prepareImage(badge));
-      }
-      return Promise.allSettled(tasks);
-    },
     async showIntro(id, viewed, animate) {
       // Keep the outgoing finish behind the fading intro until its backdrop is opaque.
       const returning = animate && !reducedMotion.matches;

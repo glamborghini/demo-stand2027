@@ -7,6 +7,8 @@ const progress = document.querySelector('#progress');
 const loadStatus = document.querySelector('#load-status');
 const loadText = document.querySelector('#load-text');
 const retry = document.querySelector('#retry');
+// Turn off after content review to restore the release playback lock.
+const allowAnimationSkip = true;
 const legacyStorageKey = 'alfa.board.mobile.completed.v1';
 
 const sessionCompleted = new Set();
@@ -29,7 +31,7 @@ function readCompleted() {
 }
 
 const loader = createSlideLoader();
-let role = 'ksb';
+let role = 'mmb';
 let mode = 'intro';
 let index = -1;
 let revision = 0;
@@ -37,6 +39,8 @@ let loading = false;
 let retryAction = null;
 let failedSelection = false;
 let loadingTimer;
+let playback = null;
+let skipAnimation = null;
 
 const screens = createScreens(document.querySelector('#screens'), { onSelect: selectRole });
 const controls = createControls(document.querySelector('#controls'), {
@@ -44,6 +48,11 @@ const controls = createControls(document.querySelector('#controls'), {
   onBack: back,
   onHome: home,
 });
+
+function setBusy(busy, canGoBack = false, skip = null) {
+  skipAnimation = allowAnimationSkip ? skip : null;
+  controls.setBusy(busy, canGoBack, Boolean(skipAnimation));
+}
 
 function setMode(value) {
   mode = value;
@@ -54,23 +63,21 @@ function setMode(value) {
 
 function clearLoadState() {
   revision++;
+  playback?.abort();
+  playback = null;
   loading = false;
   clearTimeout(loadingTimer);
   retryAction = null;
   failedSelection = false;
   loadStatus.hidden = true;
   retry.hidden = true;
-  controls.setBusy(false);
+  setBusy(false);
 }
 
-async function warmRoute() {
-  const token = revision;
-  const route = slides[role];
-  const start = index + 1;
-  await loader.prepare(route.slice(start, start + 2), 0);
-  if (token !== revision) return;
-  if (start + 2 >= route.length) await screens.prepareFinal().catch(() => {});
-  if (token === revision && mode === 'intro') void screens.prepareArtwork();
+function warmRoute() {
+  const nextFrame = slides[role][index + 1];
+  if (nextFrame) void loader.prepare([nextFrame], 0);
+  else if (mode === 'playing') void screens.prepareFinal().catch(() => {});
 }
 
 function showLoadingAfterDelay(message) {
@@ -97,7 +104,7 @@ async function prepareSelection(selected, returning) {
   clearLoadState();
   const token = revision;
   loading = true;
-  controls.setBusy(true);
+  setBusy(true);
   showLoadingAfterDelay('Загружаем оформление…');
   const ready = returning === undefined
     ? screens.selectRole(selected)
@@ -113,12 +120,13 @@ async function prepareSelection(selected, returning) {
     return;
   }
   loadStatus.hidden = true;
-  controls.setBusy(false);
+  setBusy(false);
   role = selected;
-  void warmRoute();
+  warmRoute();
 }
 
 function home() {
+  slide.replaceChildren();
   const returning = mode !== 'intro';
   index = -1;
   setMode('intro');
@@ -126,50 +134,109 @@ function home() {
   progress.textContent = '';
 }
 
-async function showStep(target) {
-  if (loading) return;
+function dismissLoadStatus() {
+  clearTimeout(loadingTimer);
+  loadStatus.hidden = true;
+}
+
+async function reveal(page, signal) {
+  const previous = slide.firstElementChild;
+  const layer = document.createElement('div');
+  layer.className = 'slide-page';
+  layer.append(page);
+  slide.append(layer);
+  if (!previous) return;
+
+  previous.inert = true;
+  previous.setAttribute('aria-hidden', 'true');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) {
+    previous.remove();
+    return;
+  }
+  const fade = layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 450, easing: 'cubic-bezier(.33,0,.2,1)',
+  });
+  const cancel = () => fade.cancel();
+  const skip = () => { if (reduced.matches) fade.finish(); };
+  signal.addEventListener('abort', cancel, { once: true });
+  reduced.addEventListener('change', skip);
+  try {
+    await fade.finished;
+  } finally {
+    previous.remove();
+    signal.removeEventListener('abort', cancel);
+    reduced.removeEventListener('change', skip);
+  }
+}
+
+async function showStep(target, playCurrent = false) {
   clearLoadState();
   const token = revision;
+  playback = new AbortController();
+  const { signal } = playback;
   const route = slides[role];
-  const finalStep = target === route.length;
   loading = true;
-  controls.setBusy(true);
-  showLoadingAfterDelay('Загружаем кадр…');
+  setBusy(true);
+  let retryStep = target;
+  let retryPress = playCurrent;
   try {
-    if (finalStep) {
-      await screens.prepareFinal();
-      if (token === revision) finish();
-      return;
+    if (playCurrent && route[index]?.onNext) {
+      setBusy(true, true, () => showStep(target));
+      await route[index].onNext(slide.lastElementChild.firstElementChild, signal);
+      if (signal.aborted) return;
     }
-    const frame = route[target];
-    const content = await loader.load(frame);
-    if (token !== revision) return;
-    if (content instanceof HTMLImageElement) content.alt = frame.alt;
-    slide.replaceChildren(content);
-    controls.setStatus(frame.status);
-    index = target;
-    if (mode === 'intro') {
-      clearTimeout(loadingTimer);
-      loadStatus.hidden = true;
-      setMode('opening');
-      await screens.transitionDashboard(role, slide, controls.setDashboardProgress);
+    // A single accepted press owns the whole sequence, including both fades.
+    for (let step = target; step <= route.length; step++) {
+      retryStep = step;
+      retryPress = false;
+      setBusy(true);
+      showLoadingAfterDelay('Загружаем кадр…');
+      if (step === route.length) {
+        await screens.prepareFinal();
+        if (!signal.aborted) finish();
+        return;
+      }
+      const frame = route[step];
+      const content = await loader.load(frame);
+      if (signal.aborted) return;
+      loader.consume(frame);
+      dismissLoadStatus();
+      if (content instanceof HTMLImageElement) content.alt = frame.alt;
+      controls.setStatus(frame.status);
+      index = step;
+      const entering = reveal(content, signal);
+      const opening = mode === 'intro';
+      if (opening) setMode('opening');
+      const openCard = opening
+        ? screens.transitionCard(role, slide, controls.setCardProgress).then(() => {
+          if (signal.aborted) return;
+          screens.hide();
+          setMode('playing');
+        })
+        : undefined;
+      progress.textContent = `Кадр ${step + 1} из ${route.length}. ${frame.alt}`;
+      // Skip an entrance with the same action as Next on its settled frame.
+      const skip = frame.enter ? () => showStep(step + 1, Boolean(frame.onNext)) : null;
+      setBusy(true, false, skip);
+      const entrance = Promise.all([entering, openCard]).then(() => {
+        if (signal.aborted) return;
+        setBusy(true, true, skip);
+        warmRoute();
+      });
+      await Promise.all([entrance, frame.enter?.(content, signal)]);
+      if (signal.aborted || !frame.autoAdvance) break;
     }
-    if (mode !== 'playing') {
-      screens.hide();
-      setMode('playing');
-    }
-    progress.textContent = `Кадр ${index + 1} из ${route.length}. ${frame.alt}`;
-    void warmRoute();
-  } catch {
-    if (token !== revision) return;
-    const message = finalStep ? 'Не удалось загрузить финальный экран.' : 'Не удалось загрузить кадр.';
-    showError(message, () => showStep(target));
+  } catch (error) {
+    if (signal.aborted) return;
+    console.error('Unable to play scene', retryStep, error);
+    showError('Не удалось показать кадр.', () => showStep(retryStep, retryPress));
   } finally {
     if (token === revision) {
       clearTimeout(loadingTimer);
       if (!retryAction) loadStatus.hidden = true;
       loading = false;
-      controls.setBusy(false);
+      setBusy(Boolean(retryAction));
     }
   }
 }
@@ -188,22 +255,37 @@ function finish() {
 }
 
 function next() {
-  if (loading || failedSelection) return;
+  if (retryAction || failedSelection) return;
+  if (loading) {
+    if (mode === 'playing') skipAnimation?.();
+    return;
+  }
   if (mode === 'final') return home();
-  void showStep(index + 1);
+  void showStep(index + 1, mode === 'playing');
 }
 
 async function back() {
   if (mode !== 'playing') return;
-  if (index > 0) return showStep(index - 1);
+  if (index > 0) {
+    const outgoing = slide.lastElementChild;
+    outgoing.inert = true;
+    try {
+      await showStep(index - 1);
+    } finally {
+      // A load failure leaves the outgoing frame on screen for retry.
+      if (outgoing.isConnected) outgoing.inert = false;
+    }
+    return;
+  }
 
   clearLoadState();
   loading = true;
   setMode('closing');
   screens.updateViewed(readCompleted());
   try {
-    await screens.transitionDashboard(role, slide, controls.setDashboardProgress, true);
+    await screens.transitionCard(role, slide, controls.setCardProgress, true);
   } finally {
+    slide.replaceChildren();
     index = -1;
     loading = false;
     setMode('intro');
@@ -215,7 +297,7 @@ window.addEventListener('online', () => {
   if (failedSelection) {
     void retryAction();
   } else {
-    if (!loading) void warmRoute();
+    if (!loading) warmRoute();
   }
 });
 window.addEventListener('storage', event => {

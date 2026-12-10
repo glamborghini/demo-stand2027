@@ -79,6 +79,11 @@
 .player-controls__button:disabled { pointer-events: none; }
 .player-controls__button:focus-visible { outline: 2px solid #957dff; outline-offset: 3px; }
 
+.player-controls__button[aria-disabled='true'] { cursor: default; }
+#app[data-mode='playing'] [data-action='next'][aria-disabled='true']:not([data-pressed]) .player-controls__caption {
+  color: rgb(3 3 6 / 54%);
+}
+
 .player-controls__caption {
   grid-area: 1 / 1;
   display: inline-flex;
@@ -103,4 +108,23 @@
   --home-mask: linear-gradient(to right, rgb(0 0 0 / var(--home-opacity)) 20%, black 20%);
   -webkit-mask-image: var(--home-mask);
   mask-image: var(--home-mask);
+}
+
+/* The glass lenses and role artwork retain their original resting surface.
+   The tertiary ButtonView overlay follows the same spring as its surface. */
+.player-controls__button:is([data-action='back'], [data-action='home'])::before,
+.segment-card-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(30 43 68 / 8%);
+  opacity: var(--press-appearance, 0);
+  pointer-events: none;
+}
+.player-controls__button:is([data-action='back'], [data-action='home'])::before {
+  scale: var(--press-scale, 1);
+}
+#retry span {
+  background-color: color-mix(in srgb, white, rgb(220 221 225) calc(100% * var(--press-appearance, 0)));
 }

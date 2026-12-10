@@ -1,0 +1,109 @@
+.mmb-login {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: white;
+  color: rgb(3 3 6 / 88%);
+  font-family: 'Alfa Interface Sans', sans-serif;
+  font-weight: 500;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mmb-login-layout {
+  position: relative;
+  height: 100%;
+  font-size: calc(100cqw / 440);
+}
+.mmb-login-gradient { position: absolute; inset: 0; transform-origin: center bottom; }
+.mmb-login-ellipses {
+  position: absolute;
+  width: 1600em;
+  height: 900em;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+.mmb-login-ellipses img { position: absolute; display: block; height: auto; max-width: none; }
+.mmb-login-main {
+  position: absolute;
+  inset: 0 0 161em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8em;
+}
+.mmb-login-tile {
+  position: relative;
+  width: 100em;
+  height: 100em;
+  border-radius: 32em;
+  overflow: hidden;
+  background: linear-gradient(#fdfdfd, #fae9f5);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.mmb-login-glyph, .mmb-login-scan { width: 64em; height: 64em; display: block; }
+.mmb-login-scan { overflow: visible; }
+.mmb-login-scan [data-centered] { transform-box: view-box; transform-origin: 32px 32.6px; }
+.mmb-login-main h2 {
+  margin: .8em 0 0;
+  font: inherit;
+  font-weight: 500;
+  font-size: 30em;
+  line-height: 1.2;
+  letter-spacing: -.00833em;
+}
+.mmb-login-action {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: 60em 20em 0;
+  height: 56em;
+  border-radius: 12em;
+  background: #0e0e0e;
+  color: white;
+}
+.mmb-login-action span { font-size: 17em; line-height: 1.4118; letter-spacing: .00588em; }
+.mmb-login-methods {
+  position: absolute;
+  inset: auto 0 40em;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: 20em;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: rgb(255 255 255 / 94%);
+}
+.mmb-login-methods li { display: grid; justify-items: center; gap: 12em; min-width: 80em; }
+.mmb-login-methods li div {
+  display: grid;
+  place-items: center;
+  width: 48em;
+  height: 48em;
+  border-radius: 50%;
+  background: #ffffff54;
+  box-shadow: inset 0 0 0 1em rgb(255 255 255 / 68%);
+}
+.mmb-login-methods img { display: block; width: 24em; height: 24em; }
+.mmb-login-methods span { font-size: 15em; line-height: 1.33333; letter-spacing: .016em; white-space: nowrap; }
+
+.mmb-tap-ring {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.mmb-tap-ring i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: url('../media/mmb/login/tap-ring.svg') center / contain no-repeat;
+}

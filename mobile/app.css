@@ -80,7 +80,8 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 #slide { background: #f1f2f4; }
 #slide:empty { background: transparent; }
 #slide[aria-hidden="true"] { visibility: hidden; }
-#slide > img {
+.slide-page { position: absolute; inset: 0; overflow: hidden; }
+.slide-page > img {
   display: block;
   width: 100%;
   height: auto;

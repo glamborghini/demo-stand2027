@@ -1,0 +1,149 @@
+.mmb-intro {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: white;
+  color: #212124;
+  font: 400 16px/1.35 -apple-system, BlinkMacSystemFont, 'Alfa Interface Sans', sans-serif;
+  isolation: isolate;
+  user-select: none;
+  pointer-events: none;
+}
+.mmb-intro [data-in] {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 2cqw;
+  transition: opacity .32s ease, translate .42s cubic-bezier(.22,1,.36,1), visibility 0s .42s;
+}
+.mmb-intro [data-in].mmb-shown { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.mmb-intro h2, .mmb-intro h3, .mmb-intro p { margin: 0; }
+.mmb-intro-bg, .mmb-intro-body { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mmb-intro-bg { object-fit: cover; }
+.mmb-intro-bank { position: absolute; top: 16.36cqw; left: 4.55cqw; width: 10.91cqw; aspect-ratio: 1; }
+.mmb-intro-bank img { position: absolute; display: block; object-fit: contain; }
+.mmb-intro-bank img:first-child { inset: 0; width: 100%; height: 100%; }
+.mmb-intro-bank img:last-child { left: 50%; top: 50%; width: 50%; height: auto; transform: translate(-50%, -50%); }
+.mmb-intro-welcome, .mmb-intro-copy, .mmb-intro-setup { position: absolute; left: 4.55cqw; right: 4.55cqw; top: 35.9cqw; }
+.mmb-intro-welcome { top: 37.73cqw; left: 10.91cqw; }
+.mmb-intro h2 { font-size: 7.73cqw; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
+.mmb-intro-welcome h2 { letter-spacing: .011em; }
+.mmb-intro-copy p { margin-top: 2.73cqw; font-size: 4.55cqw; line-height: 1.3; color: #625e6d; }
+.mmb-intro-copy .mmb-success { font-size: 3.86cqw; font-weight: 600; color: #12713f; }
+.mmb-intro-form, .mmb-persona-cards {
+  position: absolute; left: 4.55cqw; right: 4.55cqw; bottom: 4.55cqw;
+  display: grid; gap: 2.25cqw;
+}
+.mmb-intro-form { padding: 3.6cqw; background: #ffffffb3; border: 1px solid white; border-radius: 6.36cqw; }
+.mmb-intro-form>p { font-size: 3.18cqw; color: #686775; }
+.mmb-code { display: grid; grid-template-columns: repeat(6,1fr); gap: 1.35cqw; }
+.mmb-code i { display: grid; place-items: center; border-radius: 2.73cqw; background: #1008200c; height: 12.73cqw; font-style: normal; font-size: 6.36cqw; font-weight: 600; }
+.mmb-entry { display: flex; flex-direction: column; justify-content: center; min-height: 12.73cqw; padding: 1.6cqw 3.64cqw; background: #1008200c; border-radius: 2.73cqw; }
+.mmb-entry span { font-size: 3.18cqw; color: #625e6d; }
+.mmb-entry strong { font-size: 4.55cqw; line-height: 1.1; font-weight: 500; }
+.mmb-submit { padding: 3.63cqw; text-align: center; font-size: 3.86cqw; line-height: 1.25; font-weight: 550; color: white; background: #212124; border-radius: 3.64cqw; }
+.mmb-persona-cards {
+  /* Scale the 393px artboard uniformly. Short play areas keep both cards in view. */
+  --persona-unit: min(calc(100cqw / 393), calc(100cqh / 700));
+  left: calc(20 * 100cqw / 393);
+  right: calc(20 * 100cqw / 393);
+  bottom: calc(20 * var(--persona-unit));
+  gap: calc(16 * var(--persona-unit));
+}
+.mmb-persona-card {
+  position: relative;
+  height: calc(160 * var(--persona-unit));
+  overflow: hidden;
+  padding: calc(24 * var(--persona-unit)) calc(96 * var(--persona-unit)) 0 calc(24 * var(--persona-unit));
+  border-radius: calc(32 * var(--persona-unit));
+  background: #eeeefb8c;
+  box-shadow: inset 0 0 0 1px white;
+}
+.mmb-persona-card h3 {
+  font-size: calc(20 * var(--persona-unit));
+  line-height: 1.4;
+  letter-spacing: .019em;
+  font-weight: 600;
+}
+.mmb-persona-card p {
+  margin-top: calc(12 * var(--persona-unit));
+  max-width: 24ch;
+  font: 400 calc(16 * var(--persona-unit))/1.5 'Alfa Interface Sans', sans-serif;
+  letter-spacing: -.015em;
+}
+.mmb-persona-portrait {
+  position: absolute;
+  right: calc(-20 * var(--persona-unit));
+  bottom: 0;
+  display: block;
+  width: calc(132 * var(--persona-unit));
+  height: auto;
+}
+.mmb-persona-check {
+  position: absolute;
+  top: calc(12 * var(--persona-unit));
+  right: calc(12 * var(--persona-unit));
+  display: grid;
+  place-items: center;
+  width: calc(24 * var(--persona-unit));
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  color: white;
+  background: #282429;
+  font-size: calc(14 * var(--persona-unit));
+  line-height: 1;
+}
+.mmb-intro-setup { top: 62%; text-align: center; }
+.mmb-intro-rig {
+  position: absolute; left: 0; top: 0; width: 89.32cqw;
+  aspect-ratio: 1; transform: translate(50cqw, calc(100cqh + 13.3cqw)) translate(-50%, -50%);
+}
+.mmb-character, .mmb-bank-morph { position: absolute; inset: 0; }
+.mmb-bank-morph { transform: scale(.75); }
+.mmb-orb-surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: mmb-orb-turn 8s linear infinite;
+}
+@keyframes mmb-orb-turn {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+.mmb-character > [data-background] > img { display: none; }
+.mmb-character > [data-background], .mmb-character > [data-background] > img, .mmb-character > [data-background] > svg {
+  width: 100%; height: 100%;
+}
+.mmb-intro-rig[data-bank] .mmb-character > [data-background] > :not(img) { visibility: hidden; }
+.mmb-intro-rig:not([data-bank]) .mmb-bank-morph { visibility: hidden; }
+.mmb-orb-poster { position: absolute; width: 54%; height: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mmb-intro-rig:has(.mmb-bank-morph svg) .mmb-orb-poster, .mmb-intro[data-finished] .mmb-orb-poster { display: none; }
+.mmb-intro[data-finished] .mmb-intro-rig { left: 50%; top: 50%; width: 45cqw; transform: translate(-50%, -50%); }
+.mmb-intro[data-finished] .mmb-character > [data-background] > :not(img) { visibility: visible; }
+@container (min-aspect-ratio: .62) {
+  .mmb-intro-copy, .mmb-intro-welcome { top: 31cqw; }
+  .mmb-intro-form { gap: 1.25cqw; }
+  .mmb-entry { min-height: 9.5cqw; }
+  .mmb-intro-copy h2 { font-size: 6.5cqw; }
+  .mmb-intro-copy p { font-size: 3.86cqw; margin-top: 1.2cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mmb-orb-surface { animation: none; transform: rotate(-90deg); }
+  .mmb-intro [data-in] { transition: none; }
+  .mmb-intro-rig { left: 50%; top: 54%; width: 85cqw; transform: translate(-50%, -50%); }
+  .mmb-intro-rig[data-pose="dock"] { left: 24.55cqw; top: 21.82cqw; width: 10.91cqw; }
+  .mmb-intro-rig[data-pose="setup"] { left: 50%; top: 44%; width: 43cqw; }
+}
+
+.mmb-privacy-eyes, .mmb-privacy-eyes > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mmb-intro-rig[data-private-eyes] .mmb-character > [data-background] > :not(img) { visibility: hidden; }

@@ -1,10 +1,37 @@
+const loginStyle = './mmb/login.css';
+const characterStyle = './mmb/character/player.min.css';
+
 const dashboard = {
+  styles: ['./dashboard.css'],
   template: 'accounts-frame',
   status: 'done',
   alt: 'Доступный остаток и счета компании',
 };
 
-export const slides = { mmb: [dashboard], ksb: [dashboard] };
+const login = {
+  styles: [loginStyle],
+  status: 'done',
+  alt: 'Вход по биометрии',
+  create: async () => (await import('./mmb/login.mjs')).createLogin(),
+  enter: async (page, signal) => (await import('./mmb/login.mjs')).enterLogin(page, signal),
+  onNext: async (page, signal) => (await import('./mmb/login.mjs')).playLogin(page, signal),
+};
+const firstLogin = {
+  styles: [loginStyle, characterStyle, './mmb/intro.css'],
+  status: 'done',
+  alt: 'Первый вход и выбор вида главной',
+  create: async () => (await import('./mmb/intro.mjs')).createIntro(),
+  autoAdvance: true,
+  enter: async (page, signal) => (await import('./mmb/intro.mjs')).playIntro(page, signal),
+};
+const mmbDashboard = {
+  styles: [characterStyle, './mmb/dashboard.css'],
+  status: 'done',
+  alt: 'Дашборд ММБ',
+  create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
+  enter: async (page, signal) => (await import('./mmb/dashboard.mjs')).enterDashboard(page, signal),
+};
+export const slides = { mmb: [login, firstLogin, mmbDashboard], ksb: [dashboard] };
 
 // Read just the RIFF header and the first WebP chunk header. Later frames can
 // be checked before going offline without expanding their pixels into memory.
@@ -34,11 +61,33 @@ export function createSlideLoader() {
   let active = 0;
   const pages = new Map();
   const artworkFailures = new Map();
+  const stylesheets = new Map();
 
-  function preparePage(frame) {
-    if (pages.has(frame.template)) return pages.get(frame.template);
-    const template = document.getElementById(frame.template);
-    const page = document.importNode(template.content.firstElementChild, true);
+  function loadStylesheet(path) {
+    if (!stylesheets.has(path)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL(path, import.meta.url).href;
+      const ready = new Promise((resolve, reject) => {
+        const fail = () => reject(new Error('Unable to load scene stylesheet: ' + path));
+        const timer = setTimeout(fail, 30_000);
+        link.onload = () => { clearTimeout(timer); resolve(); };
+        link.onerror = () => { clearTimeout(timer); fail(); };
+        document.head.append(link);
+      }).catch(error => {
+        link.remove();
+        stylesheets.delete(path);
+        throw error;
+      });
+      stylesheets.set(path, ready);
+    }
+    return stylesheets.get(path);
+  }
+
+  async function buildPage(frame) {
+    const page = frame.create ? await frame.create() : document.importNode(
+      document.getElementById(frame.template).content.firstElementChild, true,
+    );
     const artwork = Array.from(page.querySelectorAll('img'), async img => {
       const url = img.src;
       const attempts = artworkFailures.get(url) ?? 0;
@@ -58,17 +107,22 @@ export function createSlideLoader() {
     const fonts = [400, 500].map(weight => document.fonts.load(weight + ' 16px "Alfa Interface Sans"'));
     let timer;
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Dashboard preparation timed out')), 30_000);
+      timer = setTimeout(() => reject(new Error('Scene preparation timed out')), 30_000);
     });
-    const ready = Promise.race([Promise.all([...artwork, ...fonts]), timeout])
+    return Promise.race([Promise.all([...artwork, ...fonts]), timeout])
       .then(() => page)
-      .catch(error => {
-        pages.delete(frame.template);
-        throw error;
-      })
       .finally(() => clearTimeout(timer));
-    pages.set(frame.template, ready);
-    return ready;
+  }
+
+  function preparePage(frame) {
+    if (!pages.has(frame)) {
+      const styles = (frame.styles ?? []).map(loadStylesheet);
+      pages.set(frame, Promise.all([buildPage(frame), ...styles]).then(([page]) => page).catch(error => {
+        pages.delete(frame);
+        throw error;
+      }));
+    }
+    return pages.get(frame);
   }
 
   async function download({ src, resolve, reject }) {
@@ -156,7 +210,7 @@ export function createSlideLoader() {
   }
 
   function load(frame) {
-    if (frame.template) return preparePage(frame);
+    if (frame.template || frame.create) return preparePage(frame);
     const src = typeof frame === 'string' ? frame : frame.src;
     const ready = decode(src);
     prioritize([src]);
@@ -167,7 +221,7 @@ export function createSlideLoader() {
     const upcoming = frames.slice(index);
     const sources = upcoming.filter(frame => frame.src).map(frame => frame.src);
     const ready = upcoming.map((frame, distance) => {
-      const resource = frame.template ? preparePage(frame)
+      const resource = frame.template || frame.create ? preparePage(frame)
         : distance < 2 ? decode(frame.src) : request(frame.src);
       // A slow tail must not keep earlier decoded images alive in allSettled.
       return resource.then(() => undefined);
@@ -176,5 +230,10 @@ export function createSlideLoader() {
     return Promise.allSettled(ready);
   }
 
-  return { load, prepare };
+  // Animated scenes must start with fresh DOM when the presenter returns.
+  function consume(frame) {
+    if (frame.onNext || frame.enter) pages.delete(frame);
+  }
+
+  return { load, prepare, consume };
 }

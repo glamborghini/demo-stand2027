@@ -1,9 +1,7 @@
 import { spring } from './vendor/motion-spring.mjs';
 
-// ButtonView Web press, with a lightly underdamped release (damping ratio 0.65).
-const PRESS = { stiffness: 3789.1521967606654, damping: 123.11217968601913 };
-const RELEASE = { stiffness: 1364.0947908338392, damping: 48.013750077547456 };
-const PRESSED_SCALE = 1.05;
+import { createButtonMotion } from './button-motion.mjs';
+
 const MORPH_MS = 650 / 1.5;
 const FINAL_CAPTION_MS = 150;
 const morphSpring = spring({ keyframes: [0, 1], duration: MORPH_MS, bounce: .18 });
@@ -110,74 +108,72 @@ function rect(button, left, width, rowWidth) {
 // Toolbar springs use its shared frame clock; standalone buttons own their clock.
 export function bindPress(button, onScale = value => {
   if (button.firstElementChild) button.firstElementChild.style.scale = String(value);
-}, wakeToolbar) {
+}, wakeToolbar, accentPress) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let targetScale = 1;
-  let active = null;
-  let startTime = 0;
+  const motion = createButtonMotion();
   let frame = 0;
+  let animating = false;
   let pointer = null;
   let key = null;
+  let accented = false;
+  let releaseTimer;
+  let pressedAt = 0;
   let cancelledKey = null;
   let cancelledPointer = null;
   const blocked = () => button.disabled || button.getAttribute('aria-disabled') === 'true';
 
   function advance(now) {
-    if (!active) return false;
-    const state = active.next(Math.max(0, now - startTime));
-    if (reduced.matches || state.done) {
-      active = null;
-      onScale(targetScale);
-      return false;
-    }
-    onScale(state.value);
-    return true;
+    if (!animating) return false;
+    animating = motion.advance(now, reduced.matches);
+    onScale(motion.scale, motion.appearance, accented);
+    button.style.setProperty('--press-appearance', String(motion.appearance));
+    return animating;
   }
   function tick(now) {
     frame = advance(now) ? requestAnimationFrame(tick) : 0;
   }
   function target(held) {
-    const next = held ? PRESSED_SCALE : 1;
-    if (next === targetScale) return;
     const now = performance.now();
-    const elapsed = Math.max(0, now - startTime);
-    const current = active?.next(elapsed);
-    const velocity = current && !current.done ? active.velocity(elapsed) : 0;
-    const from = current?.value ?? targetScale;
-    targetScale = next;
-
+    if (!motion.set(held, now, accented)) return;
+    animating = true;
     if (reduced.matches) {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
-      active = null;
-      onScale(next);
+      advance(now);
       wakeToolbar?.();
       return;
     }
-    active = spring({
-      ...(held ? PRESS : RELEASE), keyframes: [from, next], velocity,
-      restDelta: .00001, restSpeed: .0001,
-    });
-    startTime = now;
     if (wakeToolbar) wakeToolbar();
     else if (!frame) frame = requestAnimationFrame(tick);
   }
   function begin() {
+    clearTimeout(releaseTimer);
+    accented = Boolean(accentPress?.());
+    pressedAt = performance.now();
+    if (accented) button.dataset.pressed = 'true';
     window.addEventListener('blur', cancel);
     document.addEventListener('visibilitychange', checkVisibility);
     target(true);
   }
-  function release() {
+  function settle() {
+    delete button.dataset.pressed;
+    target(false);
+    wakeToolbar?.();
+  }
+  function release(accepted = true) {
     pointer = null;
     key = null;
-    target(false);
+    clearTimeout(releaseTimer);
+    const remaining = accented && accepted ? 160 - (performance.now() - pressedAt) : 0;
+    if (remaining > 0) releaseTimer = setTimeout(settle, remaining);
+    else settle();
     window.removeEventListener('blur', cancel);
     document.removeEventListener('visibilitychange', checkVisibility);
   }
   function cancel() {
     if (pointer !== null) cancelledPointer = pointer;
     if (key !== null) cancelledKey = key;
-    release();
+    release(false);
   }
   function checkVisibility() {
     if (document.hidden) cancel();
@@ -204,8 +200,9 @@ export function bindPress(button, onScale = value => {
   });
   button.addEventListener('pointerup', event => {
     if (pointer !== event.pointerId) return;
-    if (!contains(event)) cancelledPointer = pointer;
-    release();
+    const inside = contains(event);
+    if (!inside) cancelledPointer = pointer;
+    release(inside);
   });
   button.addEventListener('lostpointercapture', cancelPointer);
   button.addEventListener('pointercancel', cancelPointer);
@@ -236,6 +233,10 @@ export function bindPress(button, onScale = value => {
     if (blocked() || cancelled) {
       event.preventDefault();
       event.stopImmediatePropagation();
+    } else if (accentPress?.() && key === null && !button.dataset.pressed && event.detail === 0) {
+      // Assistive technology can activate a button without a pointer/key press.
+      begin();
+      release();
     }
   }, true);
   return advance;
@@ -274,6 +275,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
 
   let mode;
   let busy = false;
+  let allowBack = false;
+  let allowNext = false;
   let progress = 0;
   let morphTime = 0;
   let opening = 0;
@@ -282,6 +285,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
   let rowWidth = 440;
   const buttons = {};
   const scales = {home:1, back:1, next:1};
+  let nextAppearance = 0;
+  let nextAccented = false;
   const pressSprings = [];
   const handlers = {home:onHome, back:onBack, next:() => mode === 'final' ? onHome() : onNext()};
   const labels = {home:'На главную', back:'Назад', next:'Начать'};
@@ -296,7 +301,15 @@ export function createControls(root, {onNext, onBack, onHome}) {
     button.type = 'button';
     button.dataset.action = name;
     button.setAttribute('aria-label', labels[name]);
-    pressSprings.push(bindPress(button, scale => { scales[name] = scale; }, wake));
+    pressSprings.push(bindPress(button, (scale, appearance, accented) => {
+      scales[name] = scale;
+      if (name === 'next') {
+        nextAppearance = appearance;
+        nextAccented = accented;
+      } else {
+        button.style.setProperty('--press-scale', String(scale));
+      }
+    }, wake, name === 'next' ? () => mode === 'playing' : undefined));
     button.addEventListener('click', () => handlers[name]());
     if (name !== 'next') button.append(makeIcon(name));
     buttons[name] = button;
@@ -321,7 +334,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const transitioning = mode === 'opening' || mode === 'closing';
     const compactLeft = w - (intro ? 128 : 123);
     const left = transitioning ? w - 128 + 5 * opening : mix(compactLeft, 17, p);
-    const scale = scales.next;
+    const scale = Math.min(1.07, scales.next);
     const center = (left + right) / 2;
     const halfWidth = (right - left) * scale / 2;
     const start = center - halfWidth;
@@ -356,6 +369,9 @@ export function createControls(root, {onNext, onBack, onHome}) {
     caption.style.scale = finalCaption.style.scale = String(scale);
 
     const d = outline(primary, drops, w);
+    const pressedColor = nextAccented ? [217, 236, 255] : [220, 221, 225];
+    const fill = pressedColor.map(channel => Math.round(mix(255, channel, nextAppearance)));
+    frost.lastElementChild.setAttribute('stop-color', 'rgb(' + fill.join(',') + ')');
     body.setAttribute('d', d);
     maskPath.setAttribute('d', d);
     // White next surface turns clear across the throat of the adjoining back lens.
@@ -364,12 +380,19 @@ export function createControls(root, {onNext, onBack, onHome}) {
     frost.setAttribute('x2', String(start + mix(.58, -1, white)));
   }
 
-  function tick(now) {
-    frame = 0;
+  function advancePress(now) {
     let moving = false;
     for (const advance of pressSprings) {
       if (advance(now)) moving = true;
     }
+    return moving;
+  }
+
+  function tick(now) {
+    frame = 0;
+    // The card transition draws the contour and advances its springs on the same frame.
+    if (mode === 'opening' || mode === 'closing') return;
+    let moving = advancePress(now);
     if (morphStart !== null) {
       const elapsed = reduced.matches ? MORPH_MS : Math.max(0, now - morphStart);
       const time = clamp(elapsed / MORPH_MS);
@@ -391,7 +414,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
       const active = name === 'next' || mode === 'playing';
       button.hidden = name !== 'next' && mode === 'intro';
       button.disabled = !active;
-      const locked = mode === 'opening' || mode === 'closing' || !active || (busy && name !== 'home') || morphStart !== null;
+      const busyLock = busy && ((name === 'next' && !allowNext) || (name === 'back' && !allowBack));
+      const locked = mode === 'opening' || mode === 'closing' || !active || busyLock || morphStart !== null;
       button.setAttribute('aria-disabled', String(locked));
       button.setAttribute('aria-hidden', String(!active));
     }
@@ -408,6 +432,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   reduced.addEventListener('change', wake);
   function setMode(nextMode) {
     if (mode === nextMode) return;
+    const leavingCard = mode === 'opening' || mode === 'closing';
     const returning = mode === 'final' && nextMode === 'intro';
     const expanding = mode === 'playing' && nextMode === 'final';
     const morph = (returning || expanding) && !reduced.matches;
@@ -422,7 +447,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     buttons.next.setAttribute('aria-label', mode === 'final' ? 'На Главную' : word.textContent);
     updateInput();
     resize();
-    if (morph) wake();
+    if (morph || leavingCard) wake();
   }
   setMode('intro');
   return {
@@ -432,12 +457,15 @@ export function createControls(root, {onNext, onBack, onHome}) {
       badge.textContent = status === 'done' ? 'Сделано' : status === 'planned' ? 'В 2027' : '';
       badge.hidden = mode === 'intro' || !badge.textContent;
     },
-    setDashboardProgress(value) {
+    setCardProgress(value) {
       opening = value;
+      advancePress(document.timeline?.currentTime ?? performance.now());
       draw();
     },
-    setBusy(value) {
+    setBusy(value, canGoBack = false, canGoNext = false) {
       busy = value;
+      allowBack = canGoBack;
+      allowNext = canGoNext;
       updateInput();
     }
   };
