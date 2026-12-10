@@ -146,6 +146,7 @@ async function showStep(target) {
     if (token !== revision) return;
     if (content instanceof HTMLImageElement) content.alt = frame.alt;
     slide.replaceChildren(content);
+    controls.setStatus(frame.status);
     index = target;
     if (mode === 'intro') {
       clearTimeout(loadingTimer);

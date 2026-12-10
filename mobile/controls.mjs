@@ -267,7 +267,10 @@ export function createControls(root, {onNext, onBack, onHome}) {
   ]);
   const body = svg('path', {fill:'url(#' + id + '-frost)', stroke:'url(#' + id + '-rim)', 'stroke-width':.85});
   surface.append(defs, body);
-  root.append(glass, surface);
+  const badge = document.createElement('span');
+  badge.className = 'player-controls__badge';
+  badge.hidden = true;
+  root.append(glass, badge, surface);
 
   let mode;
   let busy = false;
@@ -342,6 +345,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
       }
       rect(buttons[name], cx - 29, 58, w);
     }
+    badge.style.opacity = transitioning ? String(opening) : '1';
     // Fade the home part of the same clipped backdrop and rim used at rest.
     // The mask boundary sits in the empty space to the right of the home lens.
     if (transitioning) root.style.setProperty('--home-opacity', String(opening));
@@ -408,6 +412,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const expanding = mode === 'playing' && nextMode === 'final';
     const morph = (returning || expanding) && !reduced.matches;
     mode = nextMode;
+    badge.hidden = mode === 'intro' || !badge.textContent;
+    badge.setAttribute('aria-hidden', String(mode !== 'playing'));
     opening = mode === 'closing' ? 1 : 0;
     morphStart = morph ? performance.now() : null;
     const startsWide = morph ? returning : mode === 'final';
@@ -421,6 +427,11 @@ export function createControls(root, {onNext, onBack, onHome}) {
   setMode('intro');
   return {
     setMode,
+    setStatus(status) {
+      badge.dataset.status = status ?? '';
+      badge.textContent = status === 'done' ? 'Сделано' : status === 'planned' ? 'В 2027' : '';
+      badge.hidden = mode === 'intro' || !badge.textContent;
+    },
     setDashboardProgress(value) {
       opening = value;
       draw();

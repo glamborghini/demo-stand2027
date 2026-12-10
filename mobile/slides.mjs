@@ -1,5 +1,6 @@
 const dashboard = {
   template: 'accounts-frame',
+  status: 'done',
   alt: 'Доступный остаток и счета компании',
 };
 

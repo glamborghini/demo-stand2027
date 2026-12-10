@@ -13,6 +13,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Center in the gap between the home lens and the back/next group. */
+.player-controls__badge {
+  position: absolute;
+  left: calc(50% - var(--control-height) * 62 / 58);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-inline: calc(var(--control-height) * 16 / 58);
+  border-radius: 999px;
+  white-space: nowrap;
+  background: #0d933659;
+  color: #edfff2f0;
+  text-shadow: 0 0 2px #00ff4c;
+}
+
+.player-controls__badge[data-status='planned'] {
+  background: #ea831359;
+  color: #fff0e0;
+  text-shadow: 0 0 2px #ffd900;
+}
+
 .player-controls__glass,
 .player-controls__rim {
   position: absolute;
