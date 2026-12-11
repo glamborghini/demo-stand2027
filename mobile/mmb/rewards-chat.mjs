@@ -31,21 +31,29 @@ function compactContent() {
 
 function modalContent() {
   return `<div class="rewards-modal-content">
-    <div class="rewards-chat-wash" aria-hidden="true"></div>
-    <header class="rewards-chat-header"><i>${art('cross')}</i><b>Альфа-Интеллект</b><i>${art('information-circle')}</i><i>${art('clock-repeat-ccw')}</i></header>
-    <div class="rewards-chat-greeting">${character()}<strong>Виктор, дела идут хорошо</strong><span>Куда можно потратить баллы лояльности</span></div>
-    <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite" hidden>
-      <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
-      <div class="rewards-thinking-status" role="status" hidden></div>
-      <div data-answer-step="chips" hidden><h2>Это может пригодиться:</h2>
-        <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
-          `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
-      <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
-        <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел <span data-rewards-link>Получить рубли за баллы</span> → Обмен баллов → Получить рубли.</p>
-        <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
-      <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-right-desc')}<span>${text}</span></div>`).join('')}</div>
+    <header class="rewards-chat-header">
+      <i>${art('back')}</i>
+      <div class="rewards-chat-title"><b>Альфа-Интеллект</b><div><b>Обмен баллов</b><span>Диалог</span></div></div>
+      <i>${art('kebab')}</i><i>${art('cross')}</i>
+    </header>
+    <div class="rewards-chat-body">
+      <div class="rewards-chat-greeting"><strong>Виктор, дела идут хорошо</strong><span>Куда можно потратить баллы лояльности</span></div>
+      <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite" hidden>
+        <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
+        <div class="rewards-thinking-status" role="status" hidden></div>
+        <div data-answer-step="chips" hidden><h2>Это может пригодиться:</h2>
+          <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
+            `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
+        <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
+          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел <span data-rewards-link>Получить рубли за баллы</span> → Обмен баллов → Получить рубли.</p>
+          <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
+        <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-dark')}<span>${text}</span></div>`).join('')}</div>
+      </div>
     </div>
-    <div class="rewards-composer"><i>${art('paperclip')}</i><p data-rewards-input></p><i class="rewards-send" data-card="send">${art('send-m')}</i></div>
+    <div class="rewards-composer">
+      ${art('input-plus')}<p data-rewards-input></p>
+      <i class="rewards-send" data-card="send">${art('input-send')}</i>
+    </div>
   </div>`;
 }
 
@@ -97,7 +105,7 @@ function showConversation(shell) {
   shell.dataset.state = 'conversation';
   shell.querySelector('.rewards-compact-content').hidden = true;
   shell.querySelector('.rewards-chat-feed').hidden = false;
-  shell.querySelector('[data-rewards-input]').textContent = 'Спросите что угодно';
+  shell.querySelector('[data-rewards-input]').textContent = '';
 }
 
 export function setAnsweredChat(page) {
@@ -112,11 +120,11 @@ export function setAnsweredChat(page) {
   return page;
 }
 
-async function motion(element, frames, duration, signal, easing = 'cubic-bezier(.22,.75,.19,1)') {
+async function motion(element, frames, duration, signal, easing = 'cubic-bezier(.22,.75,.19,1)', delay = 0) {
   signal.throwIfAborted();
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   if (preference.matches) return;
-  const animation = element.animate(frames, { duration, easing });
+  const animation = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
   const cancel = () => animation.cancel();
   const finish = () => { if (preference.matches) animation.finish(); };
   signal.addEventListener('abort', cancel, { once: true });
@@ -181,33 +189,74 @@ async function expand(page, shell, signal) {
   } finally { compact.hidden = true; }
 }
 
-async function fadeToConversation(shell, signal) {
-  signal.throwIfAborted();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    showConversation(shell);
-    return;
-  }
+const screenEase = 'cubic-bezier(.30,.16,.18,1)';
 
-  // Hold the composed typing view above the live reply. Both views keep their
-  // own footer geometry throughout the dissolve, including the wrapped input.
-  const outgoing = shell.cloneNode(true);
-  outgoing.querySelector('.rewards-chat-feed').remove();
-  outgoing.querySelector('.rewards-compact-content').remove();
-  outgoing.setAttribute('aria-hidden', 'true');
-  outgoing.inert = true;
-  shell.after(outgoing);
+async function sendQuestion(shell, signal) {
+  const composer = shell.querySelector('.rewards-composer');
+  const greeting = shell.querySelector('.rewards-chat-greeting');
+  const previousHeight = getComputedStyle(composer).height;
+  const status = shell.querySelector('.rewards-thinking-status');
+  status.replaceChildren(createThinkingLoop(), document.createTextNode('Считаю баллы'));
+  status.hidden = false;
+  showConversation(shell);
+  const height = getComputedStyle(composer).height;
+  const enter = (element, distance) => motion(element, [
+    { opacity: 0, transform: `translateY(${distance})` },
+    { opacity: 1, transform: 'none' },
+  ], 460, signal, screenEase);
+
+  await Promise.all([
+    motion(composer, [{ height: previousHeight }, { height }], 460, signal, screenEase),
+    motion(greeting, [{ opacity: 1, visibility: 'visible' }, { opacity: 0, visibility: 'hidden' }], 460, signal, screenEase),
+    enter(shell.querySelector('.rewards-chat-title > div'), '4em'),
+    enter(shell.querySelector('.rewards-chat-date'), '.6em'),
+    enter(shell.querySelector('.rewards-user-message'), '1.4em'),
+    enter(status, '.5em'),
+  ]);
+}
+
+// Split only the copy, preserving whitespace and the inline exchange target.
+function splitWords(container) {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const words = [];
+  for (const node of nodes) {
+    node.replaceWith(...node.data.split(/(\s+)/).map(part => {
+      if (!part.trim()) return part;
+      const word = document.createElement('span');
+      word.textContent = part;
+      words.push(word);
+      return word;
+    }));
+  }
+  return words;
+}
+
+async function revealAnswer(feed, top, signal) {
+  const [chips, message, prompts] = feed.querySelectorAll('[data-answer-step]');
+  const words = [...splitWords(message.querySelector('h2')), ...splitWords(message.querySelector('p'))];
+  chips.hidden = message.hidden = prompts.hidden = false;
+  // Measure the full reply once. Slide the bottom-aligned history up as it grows.
+  const shift = top - feed.getBoundingClientRect().top;
+  const fade = [{ opacity: 0 }, { opacity: 1 }];
+  const firstWord = 200;
+  const wordInterval = 34;
+  const actionsStart = firstWord + words.length * wordInterval;
   try {
-    showConversation(shell);
-    const fading = motion(outgoing, [{ opacity: 1 }, { opacity: 0 }], 300, signal, 'ease-in-out');
-    outgoing.style.opacity = '0';
     await Promise.all([
-      fading,
-      motion(shell.querySelector('.rewards-user-message'), [
-        { opacity: 0, transform: 'translateY(1.4em)' },
-        { opacity: 1, transform: 'translateY(0)' },
-      ], 460, signal),
+      motion(feed, [{ transform: `translateY(${shift}px)` }, { transform: 'none' }], 800, signal, 'cubic-bezier(.65,0,.35,1)'),
+      motion(chips, fade, 460, signal),
+      ...words.map((word, index) => motion(word, [
+        { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' },
+      ], 720, signal, 'cubic-bezier(.22,1,.36,1)', firstWord + index * wordInterval)),
+      motion(message.querySelector('.rewards-message-actions'), fade, 240, signal, 'ease-out', actionsStart),
+      motion(prompts, fade, 460, signal, 'ease-out', actionsStart + 150),
     ]);
-  } finally { outgoing.remove(); }
+  } finally {
+    for (const word of words) word.replaceWith(word.textContent);
+    message.normalize();
+  }
 }
 
 export async function expandChatAndReply(page, signal) {
@@ -225,28 +274,17 @@ export async function expandChatAndReply(page, signal) {
   await waitFor(500, signal);
   await playTapRing(shell.querySelector('.rewards-send'), signal, { stationaryRelease: true });
 
-  await fadeToConversation(shell, signal);
-
-  const status = shell.querySelector('.rewards-thinking-status');
-  status.replaceChildren(createThinkingLoop(), document.createTextNode('Считаю баллы'));
-  status.hidden = false;
+  const feed = shell.querySelector('.rewards-chat-feed');
+  const status = feed.querySelector('.rewards-thinking-status');
+  let previousTop;
   try {
-    await motion(status, [
-      { opacity: 0, transform: 'translateY(.35em)' }, { opacity: 1, transform: 'none' },
-    ], 260, signal);
+    await sendQuestion(shell, signal);
     await waitFor(2000, signal);
     await motion(status, [{ opacity: 1 }, { opacity: 0 }], 200, signal);
+    previousTop = feed.getBoundingClientRect().top;
   } finally {
     status.hidden = true;
     status.replaceChildren();
   }
-
-  const steps = shell.querySelectorAll('[data-answer-step]');
-  await Promise.all(Array.from(steps, async (step, index) => {
-    if (index) await waitFor(index * 150, signal);
-    step.hidden = false;
-    await motion(step, [
-      { opacity: 0, transform: 'translateY(10em)' }, { opacity: 1, transform: 'none' },
-    ], 460, signal);
-  }));
+  await revealAnswer(feed, previousTop, signal);
 }
