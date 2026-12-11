@@ -7,7 +7,6 @@ const methods = [
   ['passcode', 'Быстрый вход'],
   ['login', 'Логин'],
   ['qr', 'QR-код'],
-  ['token', 'Токен'],
 ];
 
 // Centers and transforms of the eight exported ellipses within the 1600 × 900 artwork.

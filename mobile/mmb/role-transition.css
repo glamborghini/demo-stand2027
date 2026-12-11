@@ -9,7 +9,7 @@
   color: rgb(3 3 6 / 88%);
 }
 .mmb-role-transition img { display: block; flex-shrink: 0; }
-.mmb-role-menus, .mmb-role-film { position: absolute; inset: 0; }
+.mmb-role-menus { position: absolute; inset: 0; }
 .mmb-menu-underlay {
   position: absolute;
   inset: 0 0 auto;
@@ -77,10 +77,4 @@
 .mmb-role-description { font-size: 13em; line-height: 1.38462; color: rgb(4 4 19 / 55%); }
 .mmb-role-details { display: grid; gap: 2em; flex: 1; }
 .mmb-role-label { display: flex; align-items: center; justify-content: space-between; height: 20em; }
-.mmb-role-film { overflow: hidden; background: #101010; }
-#slide:has(.mmb-role-film:not([hidden])),
-.accountant-dashboard:has(.mmb-role-film.is-showing-film) { background: #101010; }
-.accountant-dashboard:has(.mmb-role-film.is-showing-film) [data-dashboard-scroll] { visibility: hidden; }
-.mmb-role-video-window { position: absolute; inset: 0; overflow: hidden; background: #101010; transform-origin: 0 0; }
-.mmb-role-video-window video { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
 .mmb-role-cover { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fbfbfc; }

@@ -46,7 +46,9 @@ function exchangeForm() {
   return `<div class="rx-form-mask rx-screen" hidden><section class="rx-form rx-screen" aria-label="Получить рубли">
     <div class="rx-form-scroll"><div class="rx-status"><b>9:41</b><div>${image('signal.svg')}${image('wifi.svg')}${image('battery.svg')}</div></div>
     <header class="rx-form-nav">${back}</header>
-    <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}</div><h2>Получить рубли</h2><p>Зачисляется на основной счёт и облагается налогом как доход</p></div>
+    <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}
+      <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+    </div><h2>Получить рубли</h2><p>Зачисляется на основной счёт и облагается налогом как доход</p></div>
     <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В июне можно получить ещё <strong>${rewards.amount} ₽</strong></p>
       <div class="rx-field"><span>${rewards.amount}</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
       <small>От 3 000, кратно 1 000. 1 балл = 1 ₽</small></div>
@@ -142,10 +144,32 @@ async function dismissChatToCatalog(page, layer, signal) {
   clearRewardsChat(page);
 }
 
+function playExchangeHero(layer, signal) {
+  const hero = layer.querySelector('.rx-hero');
+  const video = hero.querySelector('video');
+  const preference = reducedMotion();
+  const showVideo = () => hero.toggleAttribute('data-playing', !signal.aborted && !video.paused && !preference.matches);
+  const showPoster = () => hero.removeAttribute('data-playing');
+  const syncMotion = () => {
+    if (preference.matches) {
+      video.pause();
+      showPoster();
+    } else {
+      void video.play().catch(showPoster);
+    }
+  };
+  video.addEventListener('playing', showVideo, { signal });
+  video.addEventListener('error', showPoster, { signal });
+  preference.addEventListener('change', syncMotion, { signal });
+  signal.addEventListener('abort', () => video.pause(), { once: true });
+  syncMotion();
+}
+
 export async function playExchange(page, signal) {
   const tap = target => playTapRing(target, signal, { stationaryRelease: true });
   signal.throwIfAborted();
   const layer = warmExchange(page);
+  const heroPlayback = new AbortController();
   prepared.delete(page);
   try {
     const link = page.querySelector('[data-rewards-link]');
@@ -154,6 +178,8 @@ export async function playExchange(page, signal) {
     await dismissChatToCatalog(page, layer, signal);
     await waitFor(1100, signal);
     await tap(layer.querySelector('[data-rx-get]'));
+    signal.throwIfAborted();
+    playExchangeHero(layer, heroPlayback.signal);
     await unfoldWidget(layer, signal);
     await waitFor(1350, signal);
     await tap(layer.querySelector('[data-rx-submit]'));
@@ -169,6 +195,7 @@ export async function playExchange(page, signal) {
       animate(result.querySelector('.rx-receipt'), [{ scale: .97 }, { scale: 1 }], 720, signal, 'cubic-bezier(.22,.65,.25,1)'),
       animate(tick, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], 620, signal, 'ease-in-out', 340),
     ]);
+    heroPlayback.abort();
     await waitFor(750, signal);
     await tap(result.querySelector('[data-rx-close]'));
     signal.throwIfAborted();
@@ -181,5 +208,8 @@ export async function playExchange(page, signal) {
       setAnsweredChat(page);
     }
     throw error;
-  } finally { layer.remove(); }
+  } finally {
+    heroPlayback.abort();
+    layer.remove();
+  }
 }

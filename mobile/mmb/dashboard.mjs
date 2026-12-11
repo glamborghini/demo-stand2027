@@ -46,7 +46,9 @@ export function createDashboard(points = rewards.available) {
   const surface = document.createElement('section');
   surface.className = 'mmb-dashboard rewards-dashboard-content';
   surface.setAttribute('aria-label', 'Главная — Предприниматель');
-  surface.innerHTML = `
+  const viewport = document.createElement('div');
+  viewport.dataset.dashboardScroll = '';
+  viewport.innerHTML = `
     <div class="mmb-dashboard-content">
       <header class="mmb-funds">
         <div class="mmb-account-line">
@@ -135,13 +137,14 @@ export function createDashboard(points = rewards.available) {
           </ul>
         </section>
       </div>
-    </div>
-    ${image('assistant.svg', 'mmb-assistant')}`;
-  surface.prepend(createCompanyNav({
+    </div>`;
+  viewport.prepend(createCompanyNav({
     company: 'ИП Высоцкий Виктор Владимирович',
     role: 'Предприниматель',
     avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),
   }));
+  surface.append(viewport);
+  surface.insertAdjacentHTML('beforeend', image('assistant.svg', 'mmb-assistant'));
   depth.append(surface);
   page.append(depth);
   return page;

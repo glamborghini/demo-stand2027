@@ -27,8 +27,7 @@
 .company-notifications img { width: 24em; }
 
 .accountant-dashboard { position: relative; height: 100%; overflow: hidden; }
-.accountant-dashboard [data-dashboard-scroll] { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
-.accountant-dashboard [data-dashboard-scroll]::-webkit-scrollbar { display: none; }
+.accountant-dashboard [data-dashboard-scroll] { height: 100%; overflow: hidden; }
 .accountant-dashboard .accounts-canvas { height: auto; }
 .accountant-dashboard .accounts-total { display: flex; align-items: center; height: 1.185185em; white-space: nowrap; }
 .accountant-dashboard .accounts-services { border-radius: 32em; }

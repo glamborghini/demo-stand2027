@@ -9,6 +9,7 @@ const loadText = document.querySelector('#load-text');
 const retry = document.querySelector('#retry');
 // Turn off after content review to restore the release playback lock.
 const allowAnimationSkip = true;
+const showSlideStatus = false;
 const legacyStorageKey = 'alfa.board.mobile.completed.v1';
 
 const sessionCompleted = new Set();
@@ -142,7 +143,7 @@ function dismissLoadStatus() {
   loadStatus.hidden = true;
 }
 
-async function reveal(page, signal) {
+async function reveal(page, signal, transition) {
   const previous = slide.firstElementChild;
   const layer = document.createElement('div');
   layer.className = 'slide-page';
@@ -152,6 +153,14 @@ async function reveal(page, signal) {
 
   previous.inert = true;
   previous.setAttribute('aria-hidden', 'true');
+  if (transition) {
+    try {
+      await transition(layer, page, signal);
+    } finally {
+      previous.remove();
+    }
+    return;
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) {
     previous.remove();
@@ -185,12 +194,13 @@ async function showStep(target, playCurrent = false) {
   const { signal } = playback;
   loading = true;
   setBusy(true);
+  let transition;
   let retryStep = target;
   let retryPress = playCurrent;
   try {
     if (playCurrent && route[index]?.onNext) {
       setBusy(true, true, route[index].lockPlayback ? null : () => showStep(target));
-      await route[index].onNext(slide.lastElementChild.firstElementChild, signal);
+      transition = await route[index].onNext(slide.lastElementChild.firstElementChild, signal);
       if (signal.aborted) return;
     }
     // A single accepted press owns the whole sequence, including both fades.
@@ -215,9 +225,9 @@ async function showStep(target, playCurrent = false) {
       if (!samePage) loader.consume(frame);
       dismissLoadStatus();
       if (content instanceof HTMLImageElement) content.alt = frame.alt;
-      controls.setStatus(frame.status);
+      controls.setStatus(showSlideStatus ? frame.status : null);
       index = step;
-      const entering = samePage ? undefined : reveal(content, signal);
+      const entering = samePage ? undefined : reveal(content, signal, step === target ? transition : undefined);
       const opening = mode === 'intro';
       if (opening) setMode('opening');
       const openCard = opening
@@ -237,7 +247,13 @@ async function showStep(target, playCurrent = false) {
         setBusy(true, true, skip);
         warmRoute();
       });
-      await Promise.all([entrance, enter?.(content, signal)]);
+      // Balance rolls measure digit cells in the dashboard's final geometry.
+      if (transition && step === target) {
+        await entrance;
+        if (!signal.aborted) await enter?.(content, signal);
+      } else {
+        await Promise.all([entrance, enter?.(content, signal)]);
+      }
       if (signal.aborted || !frame.autoAdvance) break;
     }
   } catch (error) {

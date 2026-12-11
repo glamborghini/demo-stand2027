@@ -41,17 +41,25 @@ const roleChoice = {
   onNext: async (page, signal) => (await import('./mmb/role-transition.mjs')).playRoleTransition(page, signal),
 };
 const entrepreneur = {
-  styles: [characterStyle, loginStyle, './mmb/accountant.css', './mmb/dashboard.css',
+  styles: [characterStyle, loginStyle, './mmb/accountant.css', './mmb/dashboard.css', './mmb/dashboard-tour.css',
     './mmb/rewards-chat.css', './mmb/rewards-exchange.css', './mmb/voc.css'],
   status: 'done',
   alt: 'Дашборд предпринимателя',
   create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
-  warm: async page => (await import('./mmb/rewards-chat.mjs')).warmRewardsChat(page),
   enter: async (page, signal) => (await import('./mmb/dashboard.mjs')).enterDashboard(page, signal),
+  onNext: accountant.onNext,
+};
+const entrepreneurAfterTour = {
+  continues: entrepreneur,
+  create: entrepreneur.create,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Дашборд предпринимателя после прокрутки',
+  warm: async page => (await import('./mmb/rewards-chat.mjs')).warmRewardsChat(page),
   onNext: async (page, signal) => (await import('./mmb/rewards-chat.mjs')).openCompactChat(page, signal),
 };
 const compactChat = {
-  continues: entrepreneur,
+  continues: entrepreneurAfterTour,
   styles: entrepreneur.styles,
   status: 'done',
   alt: 'Компактный чат с Альфа-Интеллектом',
@@ -111,7 +119,7 @@ const finalDashboard = {
   create: returnedDashboard.create,
 };
 export const slides = {
-  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, compactChat, answeredChat, returnedDashboard, surveyQuestion, surveyReply, finalDashboard],
+  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat, returnedDashboard, surveyQuestion, surveyReply, finalDashboard],
   ksb: [dashboard],
 };
 

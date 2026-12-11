@@ -58,13 +58,7 @@ export function warmRoleTransition(page) {
           ${roleRow('Бухгалтер', 'Для работы с финансами', 'accountant.png', true)}
         </div>
       </section>
-    </div>
-    <div class="mmb-role-film" hidden><div class="mmb-role-video-window">
-      <video muted playsinline preload="auto" aria-label="Переход в режим предпринимателя"></video>
-    </div></div>`;
-  const video = overlay.querySelector('video');
-  video.muted = true;
-  video.src = new URL('../media/mmb/portrait-transition-teal.mp4', import.meta.url);
+    </div>`;
   page.append(overlay);
   return overlay;
 }
@@ -188,82 +182,51 @@ async function openMenu(overlay, menu, source, signal) {
   }
 }
 
-// Arm both the end listener and the buffering watchdog before calling play().
-function playFilm(video, beginReveal, signal) {
+function revealDashboard(row, layer, incoming, signal) {
   signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const listeners = new AbortController();
-    const options = { signal: listeners.signal };
-    let stallTimer;
-    function cleanup() {
-      clearTimeout(stallTimer);
-      listeners.abort();
-    }
-    function fail(error) {
-      cleanup();
-      video.pause();
-      reject(error);
-    }
-    function watch() {
-      clearTimeout(stallTimer);
-      stallTimer = setTimeout(() => fail(new Error('Role transition video stalled')), 30_000);
-    }
-    video.addEventListener('timeupdate', watch, options);
-    video.addEventListener('ended', () => { cleanup(); resolve(); }, options);
-    video.addEventListener('error', () => fail(video.error), options);
-    signal.addEventListener('abort', () => fail(signal.reason), options);
-    watch();
-    video.play().then(beginReveal).catch(fail);
-  });
-}
-
-function revealFilm(overlay, row, signal) {
-  const film = overlay.querySelector('.mmb-role-film');
-  const incoming = film.firstElementChild;
-  const menus = overlay.querySelector('.mmb-role-menus');
+  const geometry = measureCardReveal(row, layer);
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const geometry = measureCardReveal(row, overlay);
+  const menus = row.closest('.mmb-role-menus');
+  // Keep the cover in the picker typography while the live dashboard opens underneath.
+  const coverLayer = document.createElement('div');
+  coverLayer.className = 'mmb-role-transition';
+  coverLayer.setAttribute('aria-hidden', 'true');
   const cover = row.cloneNode(true);
   cover.classList.add('mmb-role-cover');
   cover.removeAttribute('style');
-  cover.setAttribute('aria-hidden', 'true');
   Object.assign(cover.style, { width: geometry.start.width + 'px', height: geometry.start.height + 'px' });
-  film.append(cover);
-  film.hidden = false;
-  drawCardReveal(geometry, 0, film, incoming, cover);
+  coverLayer.append(cover);
+  layer.append(coverLayer);
+  incoming.style.transformOrigin = '0 0';
 
-  function animate() {
-    signal.throwIfAborted();
-    const started = performance.now();
-    return new Promise((resolve, reject) => {
-      let raf;
-      function cancel() {
-        cancelAnimationFrame(raf);
-        reject(signal.reason);
+  const started = performance.now();
+  return new Promise((resolve, reject) => {
+    let frame;
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      signal.removeEventListener('abort', cancel);
+      coverLayer.remove();
+      layer.style.clipPath = incoming.style.transform = incoming.style.transformOrigin = '';
+    }
+    function cancel() {
+      cleanup();
+      reject(signal.reason);
+    }
+    function draw(now) {
+      const resized = layer.clientHeight !== Math.round(geometry.end.height)
+        || layer.clientWidth !== Math.round(geometry.end.width);
+      const p = preference.matches || resized ? 1 : cardRevealProgress(now - started);
+      drawCardReveal(geometry, p, layer, incoming, cover);
+      menus.style.opacity = String(1 - p);
+      if (p < 1) frame = requestAnimationFrame(draw);
+      else {
+        cleanup();
+        resolve();
       }
-      function draw(now) {
-        const resized = overlay.clientHeight !== Math.round(geometry.end.height)
-          || overlay.clientWidth !== Math.round(geometry.end.width);
-        const p = preference.matches || resized ? 1 : cardRevealProgress(now - started);
-        drawCardReveal(geometry, p, film, incoming, cover);
-        menus.style.opacity = String(1 - p);
-        overlay.style.backgroundColor = `rgb(16 16 16 / ${p})`;
-        if (p < 1) {
-          raf = requestAnimationFrame(draw);
-        } else {
-          menus.hidden = true;
-          film.classList.add('is-showing-film');
-          cover.remove();
-          film.style.clipPath = incoming.style.transform = '';
-          signal.removeEventListener('abort', cancel);
-          resolve();
-        }
-      }
-      signal.addEventListener('abort', cancel, { once: true });
-      draw(started);
-    });
-  }
-  return playFilm(incoming.querySelector('video'), animate, signal);
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+    draw(started);
+  });
 }
 
 export async function playRoleTransition(page, signal) {
@@ -285,10 +248,10 @@ export async function playRoleTransition(page, signal) {
     const row = overlay.querySelector('[data-card="entrepreneur"]');
     await tap(row);
     signal.throwIfAborted();
-    await revealFilm(overlay, row, signal);
+    return (layer, incoming, entranceSignal) => revealDashboard(row, layer, incoming, entranceSignal);
   } catch (error) {
     if (!signal.aborted) {
-      // Retry can replay onNext on this same dashboard after a failed movie load.
+      // Retry can replay onNext on this same dashboard after a failed scene.
       tab.classList.remove('mmb-menu-source-hidden');
       tab.parentElement.classList.remove('mmb-menu-source-hidden');
       viewport.inert = false;

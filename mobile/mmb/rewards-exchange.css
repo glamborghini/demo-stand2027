@@ -69,7 +69,10 @@
 .rx-form-nav { height: 54em; padding-inline: 16em; }
 .rx-intro { display: grid; justify-items: center; padding: 0 20em 16em; text-align: center; }
 .rx-hero { position: relative; width: min(120em, 15cqh); aspect-ratio: 1; }
-.rx-hero img { position: absolute; width: 100%; }
+.rx-hero img { position: absolute; inset: 0 auto auto 0; width: 100%; }
+.rx-hero video { position: absolute; inset: -15% auto auto -15%; width: 130%; max-width: none; mix-blend-mode: multiply; opacity: 0; pointer-events: none; }
+.rx-hero[data-playing] video { opacity: 1; }
+.rx-hero[data-playing] img, .rx-hero[data-playing]::before { opacity: 0; }
 .rx-hero::before { content: ''; position: absolute; inset: 0; background: url('../media/mmb/rewards-exchange/rubles.webp') center / cover; opacity: .3; filter: blur(24em); }
 .rx-intro h2 { padding: calc(16em / 27) 0 calc(8em / 27); }
 .rx-intro p { font-size: 17em; line-height: 1.412; color: var(--rx-secondary); letter-spacing: -.02em; }

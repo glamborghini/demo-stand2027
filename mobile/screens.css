@@ -6,7 +6,6 @@
   inset: 0;
   overflow: hidden;
   color: #fff;
-  pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -14,6 +13,8 @@
 .segment-screen {
   background: #070808;
 }
+
+#app[data-mode="intro"] .segment-card { pointer-events: auto; }
 
 .segment-screen img, .finish-screen img {
   display: block;

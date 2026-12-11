@@ -77,7 +77,12 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 }
 
 #slide, #screens { position: absolute; inset: 0; }
-#slide { background: #f1f2f4; }
+#slide {
+  background: #f1f2f4;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 #slide:empty { background: transparent; }
 #slide[aria-hidden="true"] { visibility: hidden; }
 .slide-page { position: absolute; inset: 0; overflow: hidden; }

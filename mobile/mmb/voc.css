@@ -37,7 +37,7 @@
 .voc-stars { position: absolute; inset: auto 8em 21em; display: flex; height: 64em; }
 .voc-stars[hidden] { display: none; }
 .voc-slot { position: relative; flex: 1; display: grid; place-items: center; }
-.voc-star { position: relative; display: grid; place-items: center; width: 64em; height: 64em; }
+.voc-star { position: relative; z-index: 1; display: grid; place-items: center; width: 64em; height: 64em; }
 .voc-star::before, .voc-star i {
   content: ''; position: absolute; inset: 4.63% 6.61% 12.39%;
   background: url('../media/mmb/voc/star-empty.svg') center / 100% 100% no-repeat;
@@ -47,4 +47,4 @@
 .voc-star b { position: relative; font-size: 15em; }
 .voc-star.filled b { color: white; }
 .voc-star.picked { transform: scale(1.28); }
-.voc-spark { position: absolute; font-size: 10em; color: #ffbd36; opacity: 0; }
+.voc-spark { position: absolute; font-size: 10em; color: #ef3124; opacity: 0; }
