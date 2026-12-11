@@ -186,6 +186,11 @@ const SCAN = 1150;
 const MORPH = 520;
 const CHECK = 380;
 const CHECK_AT = SCAN + MORPH - 140;
+const checkCompleteAt = CHECK_AT + CHECK;
+const rippleStartsAt = CHECK_AT + CHECK * 0.4;
+const rippleDuration = 620;
+const rippleEndsAt = rippleStartsAt + rippleDuration;
+const holdCheckMs = 650;
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -236,7 +241,7 @@ function renderScan(p, t) {
   const pop = clamp((t - CHECK_AT - CHECK * 0.6) / 260);
   const popScale = pop > 0 && pop < 1 ? 1 + 0.08 * Math.sin(easeBack(pop) * Math.PI) : 1;
   p.root.style.transform = `scale(${breathe * popScale})`;
-  const w = clamp((t - CHECK_AT - CHECK * 0.4) / 620);
+  const w = clamp((t - rippleStartsAt) / rippleDuration);
   p.ripple.setAttribute("r", String(17 + 26 * easeOut(w)));
   p.ripple.style.opacity = w > 0 && w < 1 ? String(0.5 * (1 - w)) : "0";
   const glow = bell(scan) * 0.7 + (pop > 0 ? 0.55 * (1 - pop) : 0);
@@ -247,8 +252,6 @@ function renderScan(p, t) {
   p.tile.style.transform = haptic === 1 ? "" : `scale(${haptic})`;
 }
 
-const scanDuration = CHECK_AT + CHECK + 650;
-const holdCheckMs = 650;
 let scanId = 0;
 
 function mountScan(tile) {
@@ -297,7 +300,8 @@ export async function playLogin(root, signal) {
     let raf;
     let hold;
     let paintedAt;
-    const start = performance.now();
+    let checkShownAt;
+    let start = performance.now();
     const cleanup = () => {
       cancelAnimationFrame(raf);
       clearTimeout(hold);
@@ -312,18 +316,23 @@ export async function playLogin(root, signal) {
       reject(signal.reason);
     };
     function tick(now) {
-      const elapsed = now - start;
-      const reduced = preference.matches;
-      const sceneTime = reduced ? scanDuration : Math.min(elapsed, scanDuration);
+      // Jump to the resting pose, even if motion is enabled again during the hold.
+      if (preference.matches) start = Math.min(start, now - rippleEndsAt);
+      const sceneTime = Math.min(now - start, rippleEndsAt);
       if (sceneTime !== paintedAt) {
         renderScan(parts, sceneTime);
         paintedAt = sceneTime;
       }
-      const remaining = (reduced ? 600 : scanDuration) + holdCheckMs - elapsed;
+      if (sceneTime >= checkCompleteAt) checkShownAt ??= now;
+      if (sceneTime < rippleEndsAt) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const remaining = checkShownAt + holdCheckMs - now;
       if (remaining <= 0) {
         cleanup();
         resolve();
-      } else if (sceneTime < scanDuration || remaining <= 32) {
+      } else if (remaining <= 32) {
         raf = requestAnimationFrame(tick);
       } else {
         hold = setTimeout(() => { raf = requestAnimationFrame(tick); }, remaining - 32);

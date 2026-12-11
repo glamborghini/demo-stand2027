@@ -9,6 +9,15 @@ const balanceText = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'RUB',
 }).format(balanceKopecks / 100);
 
+const initialPoints = 12_000;
+const exchangeAmount = 4_000;
+const formatPoints = value => value.toLocaleString('ru-RU', { useGrouping: 'always' }).replaceAll('\u00a0', ' ');
+export const rewards = {
+  available: formatPoints(initialPoints),
+  amount: formatPoints(exchangeAmount),
+  remaining: formatPoints(initialPoints - exchangeAmount),
+};
+
 export function enterDashboard(page, signal) {
   return playBalance(page.querySelector('.mmb-funds-total'), balanceKopecks, signal);
 }
@@ -28,18 +37,21 @@ function recommendation(title, points, art) {
   return `<li>${image(art)}<b>${points}${image('task-point.svg', '', sharedArtwork)}</b><span>${title}</span></li>`;
 }
 
-export function createDashboard() {
-  const page = document.createElement('section');
+export function createDashboard(points = rewards.available) {
+  const page = document.createElement('div');
   page.className = 'mmb-dashboard';
-  page.setAttribute('aria-label', 'Главная — Предприниматель');
-  const surface = document.createElement('div');
-  surface.className = 'mmb-dashboard rewards-dashboard-depth';
+  // The catalog shares the depth animation but stays accessible above the inert dashboard.
+  const depth = document.createElement('div');
+  depth.className = 'mmb-dashboard rewards-dashboard-depth';
+  const surface = document.createElement('section');
+  surface.className = 'mmb-dashboard rewards-dashboard-content';
+  surface.setAttribute('aria-label', 'Главная — Предприниматель');
   surface.innerHTML = `
     <div class="mmb-dashboard-content">
       <header class="mmb-funds">
         <div class="mmb-account-line">
           <div class="mmb-card-pair">${image('black-card.webp')}${image('red-card.webp')}</div>
-          <div class="mmb-score"><b>100</b>${image('points.svg', '', sharedArtwork)}</div>
+          <div class="mmb-score"><b>${points}</b>${image('points.svg', '', sharedArtwork)}</div>
           <span class="db-body db-secondary">2 счёта</span>
         </div>
         <h1 class="mmb-funds-total" aria-label="${balanceText}">${balanceText}</h1>
@@ -130,6 +142,7 @@ export function createDashboard() {
     role: 'Предприниматель',
     avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),
   }));
-  page.append(surface);
+  depth.append(surface);
+  page.append(depth);
   return page;
 }

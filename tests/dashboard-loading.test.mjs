@@ -78,6 +78,26 @@ test('animated frames are prepared once and recreated for a replay', async t => 
   assert.equal(builds, 2);
 });
 
+test('a stalled scene factory times out and a retry keeps the recovered page', async t => {
+  const { fonts } = stubPage(t, async () => {});
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const delayed = Promise.withResolvers();
+  const page = { querySelectorAll: () => [] };
+  const frame = { create: () => delayed.promise };
+  const loader = createSlideLoader();
+  const warm = loader.prepare([frame], 0);
+  const opening = loader.load(frame);
+  t.mock.timers.tick(30_000);
+  await assert.rejects(opening, /preparation timed out/);
+  assert.equal((await warm)[0].status, 'rejected');
+
+  frame.create = () => page;
+  assert.equal(await loader.load(frame), page);
+  delayed.resolve({ querySelectorAll: () => [] });
+  assert.equal(await loader.load(frame), page);
+  assert.equal(fonts.length, 2);
+});
+
 test('scene preparation waits for CSS, shares the request and retries a failed sheet', async t => {
   const links = [];
   stubPage(t, async () => {}, link => links.push(link));

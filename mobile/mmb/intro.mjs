@@ -137,7 +137,9 @@ export async function playIntro(page, signal) {
   }
   for (const el of page.querySelectorAll('[data-submit], [data-card="accountant"]')) {
     const beat = el.dataset.submit ? Number(el.dataset.submit) : 21.7;
-    cue(beat, () => {
+    cue(beat, sceneTime => {
+      // A late frame restores the form, but a tap whose contact beat has passed is stale.
+      if (sceneTime >= timeAt(beat)) return;
       void playTapRing(el, local.signal).catch(error => {
         if (!local.signal.aborted) local.abort(error);
       });
@@ -192,7 +194,7 @@ export async function playIntro(page, signal) {
       function tick(now) {
         try {
           const sec = Math.max(0, (now - start) / 1000);
-          while (next < events.length && events[next].time <= sec) events[next++].action();
+          while (next < events.length && events[next].time <= sec) events[next++].action(sec);
           character.updatePrivacyEyes(sec, preference.matches);
           const duringWink = sec >= winkStart && sec < winkEnd;
           if (duringWink) {

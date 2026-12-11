@@ -11,7 +11,7 @@ const suggestions = [
 ];
 
 function art(name, className = '') {
-  return `<img alt="" draggable="false" class="${className}" src="${new URL(name + '.svg', media)}">`;
+  return `<img data-optional-art alt="" draggable="false" class="${className}" src="${new URL(name + '.svg', media)}">`;
 }
 
 function character() {
@@ -51,27 +51,21 @@ function modalContent() {
 
 const prepared = new WeakMap();
 
-function buildShell() {
+export function warmRewardsChat(page) {
+  if (prepared.has(page)) return prepared.get(page);
   const shell = document.createElement('section');
   shell.className = 'rewards-chat-shell';
   shell.setAttribute('aria-label', 'Альфа-Интеллект');
   shell.innerHTML = `<div class="rewards-chat-panel">${modalContent()}</div>${compactContent()}`;
+  for (const img of shell.querySelectorAll('img')) void img.decode().catch(() => {});
+  prepared.set(page, shell);
   return shell;
-}
-
-export function warmRewardsChat(page) {
-  if (prepared.has(page)) return prepared.get(page).ready;
-  const shell = buildShell();
-  const ready = Promise.all(Array.from(shell.querySelectorAll('img'), img => img.decode()))
-    .catch(error => { prepared.delete(page); throw error; });
-  prepared.set(page, { shell, ready });
-  return ready;
 }
 
 function ensureChat(page) {
   let shell = page.querySelector('.rewards-chat-shell');
   if (shell) return shell;
-  shell = prepared.get(page)?.shell ?? buildShell();
+  shell = warmRewardsChat(page);
   prepared.delete(page);
   page.append(shell);
   return shell;
@@ -84,8 +78,12 @@ export function clearRewardsChat(page) {
 
 export function setCompactChat(page) {
   const shell = ensureChat(page);
+  const compact = shell.querySelector('.rewards-compact-content');
+  page.querySelector('.rewards-dashboard-content').inert = false;
+  shell.inert = false;
   shell.dataset.state = 'compact';
-  shell.querySelector('.rewards-compact-content').hidden = false;
+  compact.hidden = false;
+  compact.inert = false;
   page.classList.remove('rewards-chat-open');
   shell.querySelector('.rewards-chat-feed').hidden = true;
   shell.querySelector('.rewards-thinking-status').replaceChildren();
@@ -104,6 +102,8 @@ function showConversation(shell) {
 
 export function setAnsweredChat(page) {
   const shell = ensureChat(page);
+  shell.inert = false;
+  page.querySelector('.rewards-dashboard-content').inert = true;
   page.classList.add('rewards-chat-open');
   showConversation(shell);
   shell.querySelector('.rewards-thinking-status').replaceChildren();
@@ -130,7 +130,8 @@ async function motion(element, frames, duration, signal, easing = 'cubic-bezier(
 }
 
 export async function openCompactChat(page, signal) {
-  await Promise.all([playTapRing(page.querySelector('.mmb-assistant'), signal, { fitToTarget: true }), warmRewardsChat(page)]);
+  warmRewardsChat(page);
+  await playTapRing(page.querySelector('.mmb-assistant'), signal, { fitToTarget: true });
   signal.throwIfAborted();
   setCompactChat(page);
   const card = page.querySelector('.rewards-compact-content');
@@ -144,6 +145,8 @@ async function expand(page, shell, signal) {
   const compact = shell.querySelector('.rewards-compact-content');
   const from = compact.getBoundingClientRect();
   shell.dataset.state = 'typing';
+  compact.inert = true;
+  page.querySelector('.rewards-dashboard-content').inert = true;
   page.classList.add('rewards-chat-open');
   const to = panel.getBoundingClientRect();
   const top = from.top - to.top;

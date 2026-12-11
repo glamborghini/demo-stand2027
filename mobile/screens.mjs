@@ -253,7 +253,7 @@ export function createScreens(root, { onSelect }) {
     selectRole,
     prepareFinal,
     updateViewed,
-    async showIntro(id, viewed, animate) {
+    showIntro(id, viewed, animate) {
       // Keep the outgoing finish behind the fading intro until its backdrop is opaque.
       const returning = animate && !reducedMotion.matches;
       intro.classList.toggle('is-returning', returning);
@@ -262,12 +262,12 @@ export function createScreens(root, { onSelect }) {
       finish.setAttribute('aria-hidden', 'true');
       intro.hidden = false;
       updateViewed(viewed);
-      cards.hidden = true;
       const selection = selectRole(id, true);
-      // Reveal both choices in one paint, using the text fallback for a failed image.
-      await Promise.allSettled(Array.from(entries.values(), prepareCard));
+      // Both choices appear together with text while their artwork is decoding.
+      for (const [otherId, entry] of entries) {
+        if (otherId !== id) void prepareCard(entry).catch(() => {});
+      }
       cards.classList.add('is-entering');
-      cards.hidden = false;
       return selection;
     },
     showFinal() {

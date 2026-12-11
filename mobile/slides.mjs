@@ -80,7 +80,10 @@ const returnedDashboard = {
   styles: entrepreneur.styles,
   status: 'done',
   alt: 'Дашборд предпринимателя после обмена баллов',
-  create: entrepreneur.create,
+  create: async () => {
+    const { createDashboard, rewards } = await import('./mmb/dashboard.mjs');
+    return createDashboard(rewards.remaining);
+  },
 };
 export const slides = {
   mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, compactChat, answeredChat, returnedDashboard],
@@ -139,33 +142,36 @@ export function createSlideLoader() {
   }
 
   async function buildPage(frame) {
-    const page = frame.create ? await frame.create() : document.importNode(
-      document.getElementById(frame.template).content.firstElementChild, true,
-    );
-    const artwork = Array.from(page.querySelectorAll('img'), async img => {
-      const url = img.src;
-      const attempts = artworkFailures.get(url) ?? 0;
-      if (attempts) {
-        const retryUrl = new URL(url);
-        retryUrl.searchParams.set('retry', attempts);
-        img.src = retryUrl.href;
-      }
-      try {
-        await img.decode();
-        artworkFailures.delete(url);
-      } catch (error) {
-        artworkFailures.set(url, attempts + 1);
-        throw error;
-      }
-    });
-    const fonts = [400, 500].map(weight => document.fonts.load(weight + ' 16px "Alfa Interface Sans"'));
     let timer;
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('Scene preparation timed out')), 30_000);
     });
-    return Promise.race([Promise.all([...artwork, ...fonts]), timeout])
-      .then(() => page)
-      .finally(() => clearTimeout(timer));
+    try {
+      const page = frame.create ? await Promise.race([frame.create(), timeout]) : document.importNode(
+        document.getElementById(frame.template).content.firstElementChild, true,
+      );
+      const artwork = Array.from(page.querySelectorAll('img:not([data-optional-art])'), async img => {
+        const url = img.src;
+        const attempts = artworkFailures.get(url) ?? 0;
+        if (attempts) {
+          const retryUrl = new URL(url);
+          retryUrl.searchParams.set('retry', attempts);
+          img.src = retryUrl.href;
+        }
+        try {
+          await img.decode();
+          artworkFailures.delete(url);
+        } catch (error) {
+          artworkFailures.set(url, attempts + 1);
+          throw error;
+        }
+      });
+      const fonts = [400, 500].map(weight => document.fonts.load(weight + ' 16px "Alfa Interface Sans"'));
+      await Promise.race([Promise.all([...artwork, ...fonts]), timeout]);
+      return page;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function preparePage(frame) {
