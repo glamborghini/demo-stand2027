@@ -9,11 +9,16 @@
   color: rgb(3 3 6 / 88%);
 }
 .mmb-role-transition img { display: block; flex-shrink: 0; }
-.mmb-role-menus { position: absolute; inset: 0; }
+.mmb-role-menus {
+  position: absolute;
+  inset: 0;
+  --company-menu-top: 30em;
+  --company-menu-height: 409em;
+}
 .mmb-menu-underlay {
   position: absolute;
   inset: 0 0 auto;
-  height: 471em;
+  height: calc(var(--company-menu-top) + var(--company-menu-height));
   background: rgb(255 255 255 / 85%);
   -webkit-backdrop-filter: blur(3em);
   backdrop-filter: blur(3em);
@@ -26,17 +31,27 @@
   backdrop-filter: blur(7em);
   box-shadow: 1.25em 0 0 -.75em #d0d0d0, -1.25em 0 0 -.75em #d0d0d0, 0 0 0 .5em #e8e8e8, 0 8em 15em rgb(0 0 0 / 2%);
 }
-.mmb-company-menu { top: 62em; left: 10em; right: 10em; height: 409em; border-radius: 40em; }
+.mmb-company-menu { top: var(--company-menu-top); left: 10em; right: 10em; height: var(--company-menu-height); border-radius: 40em; }
 .mmb-role-menu { top: 132em; left: 18em; width: 280em; height: 172em; border-radius: 32em; }
 .mmb-company-menu-content { width: calc(100cqw - 20em); }
 .mmb-role-options { width: 280em; }
+.mmb-menu-source-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
 .mmb-role-transition .mmb-menu-source-ink {
   position: absolute;
+  top: 0;
+  left: 0;
   margin: 0;
   background: transparent;
   box-shadow: none;
   pointer-events: none;
 }
+.mmb-company-menu .mmb-menu-source-ink { left: 50%; translate: -50% 0; }
 .mmb-menu-source-hidden { visibility: hidden; }
 .mmb-role-wash {
   position: absolute;
@@ -52,7 +67,7 @@
   display: flex;
   align-items: center;
 }
-.mmb-profile-title { height: 60em; padding: 24em 20em 12em 28em; }
+.mmb-profile-title { height: 60em; padding: 24em 20em 12em; }
 .mmb-profile-title span { font-size: 17em; line-height: 1.17647; letter-spacing: .006em; font-weight: 500; }
 .mmb-current-role {
   width: fit-content;

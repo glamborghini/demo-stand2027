@@ -1,0 +1,148 @@
+lapas-card {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+  color: black;
+  --glass-shadow: 1.25em 0 0 -.75em #d0d0d0, -1.25em 0 0 -.75em #d0d0d0,
+    0 0 0 .5em #e8e8e8, 0 8em 15em rgb(0 0 0 / 2%);
+}
+
+.lapas-backdrop { position: absolute; inset: 0; background: black; }
+.lapas-backdrop img { position: absolute; width: 375em; left: 32em; top: 44em; }
+.lapas-window {
+  position: absolute;
+  inset: 54em 0 0;
+}
+.lapas-logo-cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.lapas-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 24em 24em 0 0;
+  overflow: hidden;
+  background: white;
+}
+.lapas-sheet::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 4em;
+  left: 202em;
+  width: 36em;
+  height: 4em;
+  border-radius: 4em;
+  background: white;
+}
+
+.lapas-film {
+  position: absolute;
+  inset: 0 0 123em;
+  mask: url('../media/mmb/operations/video-mask.svg') center / 100% 100% no-repeat;
+}
+.lapas-film video {
+  position: absolute;
+  top: -33em;
+  width: 100%;
+  height: calc(100% + 103em);
+  object-fit: cover;
+  object-position: center top;
+}
+.lapas-close, .lapas-ranking {
+  position: absolute;
+  background: rgb(252 252 252 / 40%);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(9em);
+  backdrop-filter: blur(9em);
+}
+.lapas-close {
+  top: 16em;
+  left: 16em;
+  display: grid;
+  place-items: center;
+  width: 44em;
+  height: 44em;
+  border-radius: 50%;
+}
+.lapas-close img { width: 24em; }
+.lapas-details { position: absolute; left: 24em; bottom: 24em; width: 400em; }
+.lapas-title, .lapas-category, .lapas-badge { display: flex; align-items: center; gap: 8em; }
+.lapas-mark {
+  display: grid;
+  place-items: center;
+  width: 36em;
+  height: 36em;
+  border-radius: 50%;
+  outline: 2em solid white;
+  background: #0459bf;
+  overflow: hidden;
+}
+.lapas-mark img { width: 33.67em; }
+.lapas-title h2 {
+  font: 590 38.25em/1.23529 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -.01em;
+}
+.lapas-details p { margin-top: calc(4em / 14); font-size: 14em; line-height: 1.42857; letter-spacing: -.00571em; }
+.lapas-category { margin-top: 32em; }
+.lapas-category > span { font: 400 16em/1.2 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.lapas-badge {
+  gap: 2em;
+  min-width: 49em;
+  padding: 5em 6em;
+  border-radius: 8em;
+  color: white;
+  background: linear-gradient(116deg, #f5e49f, #ba8426);
+}
+.lapas-badge img { width: 16em; }
+.lapas-badge span { font-size: 16em; line-height: 1; letter-spacing: .00375em; }
+
+.lapas-ranking {
+  inset: auto 24em 58em;
+  padding: 0 16em 8em;
+  border-radius: 32em;
+  color: rgb(3 3 6 / 88%);
+  transform-origin: 6% 100%;
+}
+.lapas-ranking header { display: flex; gap: 10em; padding: 16em 0 8em; }
+.lapas-ranking header span, .lapas-company span, .lapas-score span {
+  font-size: 15em;
+  line-height: 1.33333;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.lapas-ranking header span + span, .lapas-company small { color: rgb(4 4 19 / 55%); }
+.lapas-ranking ol { margin: 0; padding: 0; list-style: none; }
+.lapas-ranking li { display: grid; align-items: center; grid-template-columns: 48em 1fr 33em; gap: 8em; padding-block: 8em; }
+.lapas-ranking li img { width: 48em; }
+.lapas-company { display: grid; gap: 2em; }
+.lapas-company small { font-size: 12em; line-height: 1.33333; letter-spacing: .005em; }
+.lapas-score { display: grid; justify-items: center; gap: 4em; color: black; }
+.lapas-medal {
+  display: flex;
+  align-items: center;
+  gap: 2.25em;
+  width: 33em;
+  height: 21em;
+  padding-left: 5.83em;
+  border-radius: 6em;
+  background: #fff6c3;
+}
+.lapas-medal::before {
+  content: '';
+  width: 9.92em;
+  height: 12em;
+  background: linear-gradient(#ebcf1d, #d2931e);
+  mask: url('../media/mmb/operations/medal.png') center / contain no-repeat;
+}
+.lapas-ranking li:nth-child(2) .lapas-medal { background: #d8e0e0; }
+.lapas-ranking li:nth-child(2) .lapas-medal::before { background: linear-gradient(#b4c5d6, #758385); }
+.lapas-ranking li:nth-child(3) .lapas-medal { background: #f6d5b2; }
+.lapas-ranking li:nth-child(3) .lapas-medal::before { background: linear-gradient(#ce8558, #944510); }

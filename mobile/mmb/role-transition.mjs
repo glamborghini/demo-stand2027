@@ -97,7 +97,7 @@ function companyTracks(menu, source, start, end, animate) {
     panel.push({ width: (right - left) + 'px', height: height + 'px', borderRadius: radius + 'px',
       transform: `translate(${x}px, ${y}px)` });
     content.push({ transform: `translateX(${-x}px)` });
-    underlay.push({ height: `calc(62em + ${y + height}px)`, opacity: open });
+    underlay.push({ height: `calc(var(--company-menu-top) + ${y + height}px)`, opacity: open });
   }
   animate(menu, panel, companySpringMs);
   animate(menu.querySelector('.mmb-company-menu-content'), content, companySpringMs);
@@ -129,11 +129,15 @@ async function openMenu(overlay, menu, source, signal) {
   ink.removeAttribute('data-card');
   ink.setAttribute('aria-hidden', 'true');
   ink.classList.add('mmb-menu-source-ink');
-  const host = isCompany ? menu.parentElement : menu;
-  const bounds = host.getBoundingClientRect();
-  Object.assign(ink.style, { left: (isCompany ? start.left - bounds.left : 0) + 'px',
-    top: (isCompany ? start.top - bounds.top : 0) + 'px', width: start.width + 'px', height: start.height + 'px' });
-  host.append(ink);
+  Object.assign(ink.style, { width: start.width + 'px', height: start.height + 'px' });
+  // Carry the pressed pill's material and text inside the expanding contour.
+  const surface = document.createElement('div');
+  surface.className = 'mmb-menu-source-surface';
+  const material = getComputedStyle(source);
+  surface.style.background = material.background;
+  surface.style.boxShadow = material.boxShadow;
+  surface.append(ink);
+  menu.append(surface);
   source.classList.add('mmb-menu-source-hidden');
   const tracks = [];
   const origin = document.timeline.currentTime;
@@ -144,7 +148,8 @@ async function openMenu(overlay, menu, source, signal) {
   }
   if (isCompany) {
     companyTracks(menu, source, start, end, animate);
-    animate(ink, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .9 }], 200, 0, 'ease-out');
+    animate(surface, [{ opacity: 1 }, { opacity: 0 }], 200, 0, 'ease-out');
+    animate(ink, [{ scale: 1 }, { scale: .9 }], 200, 0, 'ease-out');
   } else {
     // The native role picker animates frame, chip, options and wash on one 250 ms curve.
     const transition = (el, frames) => animate(el, frames, 250, 0, 'cubic-bezier(.22,.72,.23,1)');
@@ -153,7 +158,10 @@ async function openMenu(overlay, menu, source, signal) {
         height: start.height + 'px', borderRadius: start.height / 2 + 'px' },
       { transform: 'none', width: end.width + 'px', height: end.height + 'px', borderRadius: '32em' },
     ]);
-    transition(ink, [{ opacity: 1 }, { opacity: 0 }]);
+    transition(surface, [{ opacity: 1 }, { opacity: 0 }]);
+    // At its new Figma position the picker leaves part of the role chip visible.
+    source.classList.remove('mmb-menu-source-hidden');
+    transition(source, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }]);
     transition(menu.querySelector('.mmb-mode-title'), [{ opacity: 0 }, { opacity: 1 }]);
     transition(menu.querySelector('.mmb-role-options'), [
       { opacity: 0, transform: 'translateY(-6em)' }, { opacity: 1, transform: 'none' },
@@ -178,7 +186,7 @@ async function openMenu(overlay, menu, source, signal) {
     preference.removeEventListener('change', settle);
     resize.disconnect();
     cancel();
-    ink.remove();
+    surface.remove();
   }
 }
 

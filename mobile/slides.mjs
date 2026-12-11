@@ -42,7 +42,8 @@ const roleChoice = {
 };
 const entrepreneur = {
   styles: [characterStyle, loginStyle, './mmb/accountant.css', './mmb/dashboard.css', './mmb/dashboard-tour.css',
-    './mmb/rewards-chat.css', './mmb/rewards-exchange.css', './mmb/voc.css'],
+    './mmb/rewards-chat.css', './mmb/rewards-exchange.css', './mmb/voc.css',
+    './mmb/operations.css', './mmb/operations-feed.css', './mmb/lapas-card.css'],
   status: 'done',
   alt: 'Дашборд предпринимателя',
   create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
@@ -109,17 +110,45 @@ const surveyReply = {
   status: 'done',
   alt: 'Ответ на оценку обмена баллов',
   create: async () => (await import('./mmb/voc.mjs')).createSurveyPage(true),
-  onNext: async (page, signal) => (await import('./mmb/voc.mjs')).closeSurvey(page, signal),
+  warm: async page => (await import('./mmb/operations.mjs')).warmOperations(page),
+  onNext: async (page, signal) => (await import('./mmb/operations.mjs')).revealOperationsTabs(page, signal),
+  lockPlayback: true,
 };
-const finalDashboard = {
+const operationsDashboard = {
   continues: surveyReply,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Дашборд предпринимателя после опроса',
+  alt: 'Дашборд предпринимателя с таббаром',
+  create: async () => (await import('./mmb/operations.mjs')).createOperationsDashboard(),
+  onNext: async (page, signal) => (await import('./mmb/operations.mjs')).playOperations(page, signal),
+};
+const companyCard = {
+  continues: operationsDashboard,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Карточка LAPA’S с видео',
+  create: async () => (await import('./mmb/lapas-card.mjs')).createCardPage(false),
+  onNext: async (page, signal) => (await import('./mmb/lapas-card.mjs')).showRanking(page, signal),
+  lockPlayback: true,
+};
+const companyRanking = {
+  continues: companyCard,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Рейтинг магазинов товаров для животных',
+  create: async () => (await import('./mmb/lapas-card.mjs')).createCardPage(true),
+  onNext: async (page, signal) => (await import('./mmb/lapas-card.mjs')).dismissCard(page, signal),
+};
+const finalDashboard = {
+  continues: companyRanking,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Дашборд предпринимателя после просмотра LAPA’S',
   create: returnedDashboard.create,
 };
 export const slides = {
-  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat, returnedDashboard, surveyQuestion, surveyReply, finalDashboard],
+  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat,
+    returnedDashboard, surveyQuestion, surveyReply, operationsDashboard, companyCard, companyRanking, finalDashboard],
   ksb: [dashboard],
 };
 

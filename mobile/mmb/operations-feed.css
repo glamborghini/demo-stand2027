@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'Operations Styrene';
+  src: url('../media/mmb/operations/feed/styrenealc-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+.operations-feed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f2f3f5;
+  font-size: calc(100cqw / 440);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Keep the highlighted transaction above the floating tabs on shorter stages. */
+.operations-feed-content { position: relative; top: min(0px, 100% - 692em); height: 100%; }
+.operations-feed-content header { display: flex; align-items: center; gap: 12em; padding: 52em 16em 8em; }
+.operations-feed-content header img { width: 32em; }
+.operations-feed-content h1 { position: relative; top: -.1em; font: 700 30em/1.2 'Operations Styrene', Styrene, sans-serif; letter-spacing: -.02667em; }
+.operations-statement, .operations-search { display: flex; align-items: center; gap: 8em; padding-inline: 16em; border-radius: 24em; }
+.operations-statement { height: 56em; margin: 10em 20em 20em; background: white; }
+.operations-statement span, .operations-search span, .operations-amount { font-size: 17em; line-height: 1.411765; letter-spacing: -.02059em; }
+.operations-statement img, .operations-search img { width: 24em; }
+.operations-history { min-height: 100%; padding: 20em 20em 0; background: white; border-radius: 32em 32em 0 0; }
+.operations-search { justify-content: space-between; height: 48em; color: rgb(4 4 19 / 55%); background: rgb(38 55 88 / 6%); }
+.operations-filters { display: flex; gap: 12em; padding-block: 24em 16em; }
+.operations-filters > div { display: flex; align-items: center; justify-content: center; gap: 10em; height: 32em; padding-inline: 12em; border-radius: 8em; background: rgb(38 55 88 / 6%); }
+.operations-filters > div:first-child { position: relative; background: none; }
+.operations-filters img { width: 12em; }
+.operations-filters > div:first-child img:first-child { position: absolute; inset: 0; width: 48em; }
+.operations-filters > div:first-child img:last-child { width: 24em; }
+.operations-filters span, .operations-details p:not(.operations-amount) { font-size: 15em; line-height: 1.33333; letter-spacing: -.01em; }
+.operations-history h2 { color: #0e0e0e; padding-block: calc(20em / 17) calc(12em / 17); }
+.operations-row { display: grid; grid-template-columns: 48em minmax(0, 1fr); gap: 16em; padding-block: 12em; }
+.operations-row:first-of-type { padding-bottom: 32em; }
+.operations-row > img, .operations-lapas-logo { width: 48em; height: 48em; }
+.operations-lapas-logo { position: relative; }
+.operations-lapas-logo img:first-child { position: absolute; inset: -4em; width: 56em; }
+.operations-lapas-logo img:last-child { position: absolute; inset: -2em; width: 52em; }
+.operations-details { display: grid; gap: 2em; grid-template-columns: minmax(0, 1fr); }
+.operations-details p { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+.operations-amount strong { letter-spacing: .00588em; }
+.operations-details p:nth-child(2), .operations-details p:nth-child(3) { color: rgb(4 4 19 / 55%); }
+.operations-details .operations-status { margin-top: calc(2em / 15); color: #2a77ef; }
+.operations-row.executed :is(.operations-amount, .operations-status) { color: #0d9336; }
