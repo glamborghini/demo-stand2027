@@ -1,0 +1,101 @@
+/* One em is one design unit in the 440-wide content window. */
+.company-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100em;
+  padding: 30em 20em 10em;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+  color: rgb(3 3 6 / 88%);
+}
+.company-avatars { position: relative; width: 76.87em; height: 52em; }
+.company-avatars img { position: absolute; left: 40.7em; top: 7.91em; width: 36.174em; border-radius: 50%; }
+.company-avatars img:last-child { top: 1em; left: 1em; width: 50em; box-shadow: 0 8em 40em rgb(0 0 0 / 8%); }
+.company-tab, .company-notifications {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8f8f9, #f5f5f7);
+  box-shadow: inset 1em 1em 1em white, inset -2em -2em 8em white, 0 8em 40em rgb(0 0 0 / 8%);
+  border-radius: 60em;
+}
+.company-tab { width: 251em; height: 60em; padding-inline: 16em; flex-direction: column; }
+.company-tab span { max-width: 100%; font-size: 15em; line-height: 1.33333; letter-spacing: -.01em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.company-tab span:last-child { color: rgb(5 8 29 / 38%); }
+.company-notifications { width: 52em; height: 52em; }
+.company-notifications img { width: 24em; }
+
+.accountant-dashboard { position: relative; height: 100%; overflow: hidden; }
+.accountant-dashboard [data-dashboard-scroll] { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.accountant-dashboard [data-dashboard-scroll]::-webkit-scrollbar { display: none; }
+.accountant-dashboard .accounts-canvas { height: auto; }
+.accountant-dashboard .accounts-total { display: flex; align-items: center; height: 1.185185em; white-space: nowrap; }
+.accountant-dashboard .accounts-services { border-radius: 32em; }
+.accountant-dashboard .accounts-tasks { padding-bottom: 4em; }
+.accountant-dashboard .accounts-tasks li > div { min-width: 0; }
+.accountant-dashboard small { display: block; font-size: 13em; line-height: 1.38462; color: rgb(4 4 19 / 55%); }
+.accountant-work { display: flex; align-items: flex-end; gap: 8em; padding: 2em 20em 8em; }
+.accountant-work > * { flex: 0 0 158em; }
+.accountant-work strong { display: block; font-size: 13em; line-height: 1.38462; letter-spacing: .025em; }
+.accountant-work li, .accountant-tariff > div { padding: 12em; display: flex; flex-direction: column; justify-content: space-between; }
+.accountant-tariff { position: relative; isolation: isolate; height: 186em; padding: 6em 0 22em; }
+.accountant-tariff::before, .accountant-tariff::after { content: ''; position: absolute; z-index: -1; background: #edeef0; }
+.accountant-tariff::before { inset: 92em 32em 0; opacity: .5; border-radius: 16em; }
+.accountant-tariff::after { inset: 50em 16em 10em; border-radius: 20em; }
+.accountant-tariff > div { height: 100%; border-radius: 24em; background: #e7e8eb; }
+.accountant-tariff i { position: relative; width: 40em; height: 40em; }
+.accountant-tariff i img { width: 40em; }
+.accountant-tariff i img + img { position: absolute; inset: 8em; width: 24em; }
+.accountant-tariff mark { display: inline-block; font-size: 13em; line-height: 1.54; background: #ff9700; color: white; border-radius: 1em; padding: 0 .45em; margin-bottom: .3em; }
+.accountant-work ul { display: grid; gap: 8em; }
+.accountant-work li { height: 86em; border-radius: 24em; background: #f1f2f4; padding: 12em 16em; }
+.accountant-work li > div, .accountant-products strong, .accountant-totals { display: flex; align-items: flex-start; justify-content: space-between; }
+.accountant-work li b { font-size: 12em; line-height: 1.66667; min-width: 1.66667em; text-align: center; background: #dadce0; border-radius: 1em; }
+.accountant-work ul:nth-child(2) li:first-child b { background: #ff463c; color: white; }
+.accountant-products { display: grid; grid-template-columns: 191em 1fr; gap: 8em; padding: 8em 20em; }
+.accountant-products > div, .accountant-analytics > div { background: rgb(38 55 88 / 6%); border-radius: 24em; }
+.accountant-products > div { height: 118em; display: flex; flex-direction: column; padding: 16em; }
+.accountant-products strong, .accountant-totals strong { font-size: 17em; line-height: 1.17647; letter-spacing: .006em; }
+.accountant-products strong span { color: rgb(4 4 19 / 55%); font-weight: 400; }
+.accountant-products small { margin-top: auto; }
+.accountant-risk, .accountant-meter { display: flex; align-items: center; gap: 2.25em; height: 19em; }
+.accountant-risk { margin: 10em 0 -4em; }
+.accountant-risk i, .accountant-meter i { flex: 1; height: 11em; border-radius: 2em; background: rgb(38 55 88 / 6%); }
+.accountant-risk i:nth-child(1) { background: #26e09f; }
+.accountant-risk i:nth-child(2) { background: #16dbaa; }
+.accountant-risk i:nth-child(3) { background: #18cea1; }
+.accountant-risk i:nth-child(4) { background: #23c2a2; height: 14em; }
+.accountant-transfers { margin-top: 10em; display: flex; justify-content: space-between; }
+.accountant-transfers img { width: 16em; }
+.accountant-dashboard .accountant-partners { display: flex; gap: 12em; padding: 12em; height: 132em; }
+.accountant-partners li { flex: 0 0 89em; text-align: center; }
+.accountant-partners li > div { position: relative; width: 64em; height: 64em; margin: auto auto 8em; }
+.accountant-partners img { width: 64em; }
+.accountant-partners img + img { width: 32em; position: absolute; inset: 16em; }
+.accountant-partners li span { display: block; font-size: 13em; line-height: 1.38462; }
+.accountant-analytics { display: flex; gap: 8em; padding: 8em 20em 40em; }
+.accountant-analytics > div { flex: 0 0 351em; height: 136em; padding: 20em; }
+.accountant-analytics > div > span { color: rgb(4 4 19 / 55%); }
+.accountant-totals { margin: 24em 0 12em; }
+.accountant-meter i { background: #44e341; }
+.accountant-meter i:nth-child(1) { flex: 0 0 39em; height: 13em; background: #2cc552; }
+.accountant-meter i:nth-child(3) { flex: 0 0 32em; background: #21d07f; }
+.accountant-meter i:nth-child(4) { flex: 0 0 6em; }
+.accountant-meter i:nth-child(5), .accountant-meter i:nth-child(8) { background: #21d07f; }
+.accountant-meter i:nth-child(8) { flex: 0 0 27em; }
+.accountant-meter i:nth-child(n+12) { background: #ffad00; }
+.accountant-meter i:nth-child(15) { flex: 0 0 19em; }
+.accountant-meter i:nth-child(16) { background: #ff9a00; }
+.accountant-meter i:last-child { flex: 0 0 27em; height: 14em; background: #f70; }
+.accountant-analytics > div + div { flex-basis: 323em; padding: 16em; }
+.accountant-analytics > div > strong, .accountant-settings strong, .accountant-chart b { font-size: 15em; line-height: 1.33333; font-weight: 500; }
+.accountant-chart { position: relative; display: grid; place-items: center; width: 72em; height: 72em; margin-top: 16em; }
+.accountant-chart img, .accountant-chart b { grid-area: 1 / 1; }
+.accountant-chart img { width: 72em; }
+.accountant-settings { display: flex; gap: 6em; align-items: center; justify-content: center; padding: 24em 0 32em; }
+.accountant-settings img { width: 24em; }
+
+/* These exported glyphs take their foreground color from the Figma instance. */
+.accountant-settings img, .accountant-tariff i img + img { filter: brightness(0); opacity: .88; }
+.accountant-partners img + img { filter: brightness(0) invert(1); }

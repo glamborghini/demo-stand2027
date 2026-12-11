@@ -76,6 +76,7 @@ function clearLoadState() {
 
 function warmRoute() {
   const nextFrame = slides[role][index + 1];
+  if (nextFrame?.continues) return; // Its dashboard is already on screen.
   if (nextFrame) void loader.prepare([nextFrame], 0);
   else if (mode === 'playing') void screens.prepareFinal().catch(() => {});
 }
@@ -171,11 +172,14 @@ async function reveal(page, signal) {
 }
 
 async function showStep(target, playCurrent = false) {
+  const route = slides[role];
+  // Returning from an idle checkpoint needs no fade or repeated balance roll.
+  // A checkpoint interrupted during its exit may already have a menu over it.
+  const reuseOnBack = !loading && !retryAction && target === index - 1 && route[index]?.continues === route[target];
   clearLoadState();
   const token = revision;
   playback = new AbortController();
   const { signal } = playback;
-  const route = slides[role];
   loading = true;
   setBusy(true);
   let retryStep = target;
@@ -198,14 +202,15 @@ async function showStep(target, playCurrent = false) {
         return;
       }
       const frame = route[step];
-      const content = await loader.load(frame);
+      const samePage = (frame.continues && frame.continues === route[index]) || (step === target && reuseOnBack);
+      const content = samePage ? slide.lastElementChild.firstElementChild : await loader.load(frame);
       if (signal.aborted) return;
-      loader.consume(frame);
+      if (!samePage) loader.consume(frame);
       dismissLoadStatus();
       if (content instanceof HTMLImageElement) content.alt = frame.alt;
       controls.setStatus(frame.status);
       index = step;
-      const entering = reveal(content, signal);
+      const entering = samePage ? undefined : reveal(content, signal);
       const opening = mode === 'intro';
       if (opening) setMode('opening');
       const openCard = opening
@@ -217,14 +222,15 @@ async function showStep(target, playCurrent = false) {
         : undefined;
       progress.textContent = `Кадр ${step + 1} из ${route.length}. ${frame.alt}`;
       // Skip an entrance with the same action as Next on its settled frame.
-      const skip = frame.enter ? () => showStep(step + 1, Boolean(frame.onNext)) : null;
+      const enter = samePage ? undefined : frame.enter;
+      const skip = enter ? () => showStep(step + 1, Boolean(frame.onNext)) : null;
       setBusy(true, false, skip);
       const entrance = Promise.all([entering, openCard]).then(() => {
         if (signal.aborted) return;
         setBusy(true, true, skip);
         warmRoute();
       });
-      await Promise.all([entrance, frame.enter?.(content, signal)]);
+      await Promise.all([entrance, enter?.(content, signal)]);
       if (signal.aborted || !frame.autoAdvance) break;
     }
   } catch (error) {

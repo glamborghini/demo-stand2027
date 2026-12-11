@@ -70,7 +70,7 @@ export async function enterLogin(root, signal) {
 
 // The desktop TapCue ring starts the next animation at maximum pressure (550 ms).
 // Its release stays visible above the incoming state until the 1300 ms mark.
-export function playTapRing(target, signal) {
+export function playTapRing(target, signal, { stationaryRelease = false } = {}) {
   signal.throwIfAborted();
   if (reducedMotion()) return Promise.resolve();
   const overlay = document.createElement('div');
@@ -91,14 +91,19 @@ export function playTapRing(target, signal) {
   const press = 'cubic-bezier(.4,0,.6,1)';
   const spring = 'cubic-bezier(.34,1.56,.64,1)';
   const total = 1300;
+  const release = stationaryRelease ? [
+    { offset: 1, opacity: 0, transform: 'scale(.78)' },
+  ] : [
+    { offset: 620 / total, opacity: 1, transform: 'scale(.78)', easing: spring },
+    { offset: 1040 / total, opacity: 1, transform: 'scale(1)', easing: 'ease-in' },
+    { offset: 1, opacity: 0, transform: 'scale(1.08)' },
+  ];
   const ringAnimation = ring.animate([
     { offset: 0, opacity: 0, transform: 'scale(1.45)', easing: easeOut },
     { offset: 280 / total, opacity: 1, transform: 'scale(1)' },
     { offset: 420 / total, opacity: 1, transform: 'scale(1)', easing: press },
     { offset: 550 / total, opacity: 1, transform: 'scale(.78)' },
-    { offset: 620 / total, opacity: 1, transform: 'scale(.78)', easing: spring },
-    { offset: 1040 / total, opacity: 1, transform: 'scale(1)', easing: 'ease-in' },
-    { offset: 1, opacity: 0, transform: 'scale(1.08)' },
+    ...release,
   ], { duration: total });
   const waveAnimation = wave.animate([
     { opacity: .55, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(2)' },
@@ -150,7 +155,8 @@ export function playTapRing(target, signal) {
         target.style.scale = String(motion.scale);
         target.style.backgroundColor = `color-mix(in srgb, ${restingFill}, ${pressedFill} ${motion.appearance * 100}%)`;
       }
-      place();
+      // A morph can move or hide its trigger. Leave the released cue at contact.
+      if (!stationaryRelease || elapsed < 550) place();
       if (elapsed >= 550) resolve();
       raf = requestAnimationFrame(frame);
     };

@@ -24,14 +24,30 @@ const firstLogin = {
   autoAdvance: true,
   enter: async (page, signal) => (await import('./mmb/intro.mjs')).playIntro(page, signal),
 };
-const mmbDashboard = {
-  styles: [characterStyle, './mmb/dashboard.css'],
+const accountant = {
+  styles: [characterStyle, loginStyle, './dashboard.css', './mmb/accountant.css', './mmb/dashboard-tour.css', './mmb/role-transition.css'],
   status: 'done',
-  alt: 'Дашборд ММБ',
+  alt: 'Дашборд бухгалтера',
+  create: async () => (await import('./mmb/dashboard-tour.mjs')).createAccountant(),
+  enter: async (page, signal) => (await import('./mmb/accountant.mjs')).enterAccountantBalance(page, signal),
+  onNext: async (page, signal) => (await import('./mmb/dashboard-tour.mjs')).playDashboardTour(page, signal),
+};
+const roleChoice = {
+  continues: accountant,
+  create: accountant.create,
+  styles: accountant.styles,
+  status: 'done',
+  alt: 'Выбор роли на дашборде бухгалтера',
+  onNext: async (page, signal) => (await import('./mmb/role-transition.mjs')).playRoleTransition(page, signal),
+};
+const entrepreneur = {
+  styles: [characterStyle, './mmb/accountant.css', './mmb/dashboard.css'],
+  status: 'done',
+  alt: 'Дашборд предпринимателя',
   create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
   enter: async (page, signal) => (await import('./mmb/dashboard.mjs')).enterDashboard(page, signal),
 };
-export const slides = { mmb: [login, firstLogin, mmbDashboard], ksb: [dashboard] };
+export const slides = { mmb: [login, firstLogin, accountant, roleChoice, entrepreneur], ksb: [dashboard] };
 
 // Read just the RIFF header and the first WebP chunk header. Later frames can
 // be checked before going offline without expanding their pixels into memory.

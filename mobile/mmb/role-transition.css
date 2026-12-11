@@ -1,0 +1,86 @@
+.mmb-role-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+  color: rgb(3 3 6 / 88%);
+}
+.mmb-role-transition img { display: block; flex-shrink: 0; }
+.mmb-role-menus, .mmb-role-film { position: absolute; inset: 0; }
+.mmb-menu-underlay {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 471em;
+  background: rgb(255 255 255 / 85%);
+  -webkit-backdrop-filter: blur(3em);
+  backdrop-filter: blur(3em);
+}
+.mmb-company-menu, .mmb-role-menu {
+  position: absolute;
+  overflow: hidden;
+  background: linear-gradient(rgb(248 248 248 / 20%), rgb(248 248 248 / 20%)), rgb(255 255 255 / 25%);
+  -webkit-backdrop-filter: blur(7em);
+  backdrop-filter: blur(7em);
+  box-shadow: 1.25em 0 0 -.75em #d0d0d0, -1.25em 0 0 -.75em #d0d0d0, 0 0 0 .5em #e8e8e8, 0 8em 15em rgb(0 0 0 / 2%);
+}
+.mmb-company-menu { top: 62em; left: 10em; right: 10em; height: 409em; border-radius: 40em; }
+.mmb-role-menu { top: 132em; left: 18em; width: 280em; height: 172em; border-radius: 32em; }
+.mmb-company-menu-content { width: calc(100cqw - 20em); }
+.mmb-role-options { width: 280em; }
+.mmb-role-transition .mmb-menu-source-ink {
+  position: absolute;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.mmb-menu-source-hidden { visibility: hidden; }
+.mmb-role-wash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 36%);
+  pointer-events: none;
+}
+.mmb-role-transition .menu-body { font-size: 15em; line-height: 1.33333; letter-spacing: -.01em; }
+.mmb-role-transition .menu-secondary { color: rgb(4 4 19 / 55%); }
+.mmb-role-transition .menu-icon { width: 24em; height: 24em; }
+.mmb-profile-title, .mmb-current-role, .mmb-company-entry, .mmb-mode-title, .mmb-role-row {
+  display: flex;
+  align-items: center;
+}
+.mmb-profile-title { height: 60em; padding: 24em 20em 12em 28em; }
+.mmb-profile-title span { font-size: 17em; line-height: 1.17647; letter-spacing: .006em; font-weight: 500; }
+.mmb-current-role {
+  width: fit-content;
+  height: 48em;
+  margin: 4em 0 16em 20em;
+  padding: 4em;
+  border-radius: 24em;
+  background: rgb(38 55 88 / 6%);
+}
+.mmb-current-role .menu-body { padding-inline: .53333em; }
+.mmb-role-portrait { width: 40em; height: 40em; }
+.mmb-companies-label { position: relative; margin-inline: 24em; padding-block: 17em 8em; }
+.mmb-companies-divider { position: absolute; inset: 0 0 auto; height: 1em; background: rgb(30 43 68 / 8%); }
+.mmb-company-entry { height: 56em; padding-inline: 24em; gap: 10em; }
+.mmb-company-entry .menu-icon, .mmb-mode-title .menu-icon { margin-left: auto; }
+.mmb-company-logo { position: relative; overflow: hidden; width: 32em; height: 32em; border-radius: 50%; }
+.mmb-company-logo img { width: 100%; }
+.mmb-company-logo.centresvet img { position: absolute; width: 152.38%; top: -7.14%; left: -26.19%; }
+.mmb-company-all { display: grid; place-items: center; height: 40em; margin: 12em 16em 16em; background: rgb(38 55 88 / 6%); border-radius: 20em; }
+.mmb-mode-title { height: 48em; padding: 16em 16em 8em; }
+.mmb-role-row { height: 56em; padding: 8em 16em; gap: 12em; border-radius: 16em; }
+.mmb-role-description { font-size: 13em; line-height: 1.38462; color: rgb(4 4 19 / 55%); }
+.mmb-role-details { display: grid; gap: 2em; flex: 1; }
+.mmb-role-label { display: flex; align-items: center; justify-content: space-between; height: 20em; }
+.mmb-role-film { overflow: hidden; background: #101010; }
+#slide:has(.mmb-role-film:not([hidden])),
+.accountant-dashboard:has(.mmb-role-film.is-showing-film) { background: #101010; }
+.accountant-dashboard:has(.mmb-role-film.is-showing-film) [data-dashboard-scroll] { visibility: hidden; }
+.mmb-role-video-window { position: absolute; inset: 0; overflow: hidden; background: #101010; transform-origin: 0 0; }
+.mmb-role-video-window video { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
+.mmb-role-cover { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fbfbfc; }

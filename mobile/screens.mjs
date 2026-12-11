@@ -1,3 +1,4 @@
+import { cardRevealProgress, drawCardReveal, measureCardReveal } from './card-reveal.mjs';
 import { bindPress } from './controls.mjs';
 
 const segments = { mmb: 'ММБ', ksb: 'КСБ' };
@@ -198,8 +199,8 @@ export function createScreens(root, { onSelect }) {
     intro.hidden = false;
     if (reducedMotion.matches) return;
     const { surface } = entries.get(id);
-    const start = surface.getBoundingClientRect();
-    const end = slide.getBoundingClientRect();
+    const geometry = measureCardReveal(surface, slide);
+    const { start, end } = geometry;
     if (!start.width || !end.height) return;
 
     // Start can be pressed while the role-selection animation is still moving.
@@ -210,10 +211,6 @@ export function createScreens(root, { onSelect }) {
       }
     }
 
-    const x = start.left - end.left;
-    const y = start.top - end.top;
-    const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
-    const endRadius = parseFloat(getComputedStyle(slide.parentElement).borderBottomLeftRadius);
     const page = slide.firstElementChild;
     const cover = surface.cloneNode(true);
     cover.className = 'opening-card';
@@ -222,25 +219,10 @@ export function createScreens(root, { onSelect }) {
     cover.style.setProperty('--edge-padding', Math.abs(parseFloat(getComputedStyle(surface.querySelector('.segment-edge')).left)) + 'px');
     slide.append(cover);
     intro.inert = true;
-    const initialScale = Math.max(start.width / end.width, start.height / end.height);
     const started = performance.now();
 
     function draw(p) {
-      const remaining = 1 - p;
-      const left = x * remaining;
-      const top = y * remaining;
-      const right = (end.width - x - start.width) * remaining;
-      const bottom = (end.height - y - start.height) * remaining;
-      const width = end.width - left - right;
-      const height = end.height - top - bottom;
-      const corner = radius * remaining + endRadius * p;
-      slide.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round ${corner}px)`;
-      const scale = initialScale * remaining + p;
-      const dx = left + (width - end.width * scale) / 2;
-      page.style.transform = `translate(${dx}px, ${top}px) scale(${scale})`;
-      const zoom = Math.max(width / start.width, height / start.height) * (1 + .16 * p);
-      cover.style.transform = `translate(${left + width / 2}px, ${top + height / 2}px) scale(${zoom}) translate(-50%, -50%)`;
-      cover.style.opacity = String(Math.max(0, 1 - p * 1.28));
+      drawCardReveal(geometry, p, slide, page, cover);
       intro.style.opacity = String(1 - p);
       drawControls(p);
     }
@@ -249,11 +231,10 @@ export function createScreens(root, { onSelect }) {
       draw(closing ? 1 : 0);
       await new Promise(resolve => {
         function advance(now) {
-          const t = Math.min(1, Math.max(0, (now - started) / 350));
-          if (t === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
+          const progress = cardRevealProgress(now - started);
+          if (progress === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
               || slide.clientHeight !== Math.round(end.height)) return resolve();
-          const remaining = (1 - t) ** 3;
-          draw(closing ? remaining : 1 - remaining);
+          draw(closing ? 1 - progress : progress);
           requestAnimationFrame(advance);
         }
         requestAnimationFrame(advance);

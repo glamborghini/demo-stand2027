@@ -1,0 +1,10 @@
+.mmb-scroll-cue {
+  position: absolute;
+  z-index: 4;
+  top: 65%;
+  left: 62%;
+  width: 18%;
+  pointer-events: none;
+}
+
+.mmb-scroll-cue[data-direction="down"] { top: 38%; }

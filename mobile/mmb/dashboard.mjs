@@ -1,3 +1,4 @@
+import { createCompanyNav } from './accountant.mjs';
 import { playBalance } from './character/player.min.mjs';
 
 const artwork = new URL('../media/mmb/dashboard/', import.meta.url);
@@ -21,6 +22,10 @@ function task(title, file, base = sharedArtwork) {
     <div><span class="db-body">${title}</span>
       <div class="mmb-task-meta"><span>+500</span>${image('task-point.svg', '', sharedArtwork)}<span>· 1 мин</span></div>
     </div></li>`;
+}
+
+function recommendation(title, points, art) {
+  return `<li>${image(art)}<b>${points}${image('task-point.svg', '', sharedArtwork)}</b><span>${title}</span></li>`;
 }
 
 export function createDashboard() {
@@ -55,10 +60,13 @@ export function createDashboard() {
         </div>
       </section>
       <section class="mmb-offers" aria-label="Предложения">
+        <div class="mmb-foundation"><div class="mmb-foundation-card">
+          ${image('business-foundation.webp', 'mmb-foundation-portrait')}
+          <h2 class="db-title">Фонд немалого<br>бизнеса</h2><p>Поддержка бизнеса<br>по всей стране</p>
+        </div></div>
         <div class="mmb-guarantee"><div class="mmb-guarantee-art">${image('guarantee.webp')}</div>
           <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10+ лет</p>
         </div>
-        <div class="mmb-discount"><h2 class="db-title">Скидка 33%</h2><p class="db-body">Активные расчёты<br>3 месяца — 2690 ₽</p></div>
       </section>
       <section class="mmb-shortcuts" aria-label="Быстрые действия">
         <div class="mmb-shortcut"><div class="mmb-shortcut-card"><i>${image('card-mark.svg')}</i><b>••0980</b></div>
@@ -80,11 +88,45 @@ export function createDashboard() {
           ${task('Выберите дополнительный способ…', 'task-extra.webp', artwork)}
         </ul>
         <div class="mmb-work-items">
-          <div><i>${image('tax.svg')}</i><b>3</b></div>
+          <div class="mmb-loan-item"><i>${image('tax.svg')}</i><b>3</b><div><em>Завтра платёж</em><strong>Кредит</strong><small>от 3.07.2024</small></div></div>
           <div><strong>Подписать<br>и отправить</strong><small>Платежи</small><b>2</b></div>
-          <div><strong>Черновики</strong><small>Платежи, заявки</small></div>
+          <div><strong>В работе<br>у банка</strong><small>Платежи</small><b>4</b></div>
+          <div><strong>Черновики</strong><small>Платежи, заявки</small><b>3</b></div>
+          <div><strong>Отклонённые</strong><small>Реестры, платежи, заявки</small><b>2</b></div>
         </div>
       </section>
-    </div>`;
+      <div class="mmb-insights">
+        <section class="mmb-accounting">
+          <h2>Бухгалтерия${image('chevron.svg', '', sharedArtwork)}</h2>
+          <p class="db-caption db-secondary">К оплате</p><strong class="mmb-insight-amount">58 305,00 ₽</strong>
+          <div class="mmb-tax-meter"></div>
+          <div class="mmb-tax-row"><span>Налог УСН</span><span class="db-secondary">до 28.10.2026</span><strong>45 610,00 ₽</strong></div>
+          <div class="mmb-tax-row"><span>Страховой взнос</span><span class="db-secondary">до 3.11.2026</span><strong>12 695,00 ₽</strong></div>
+        </section>
+        <section class="mmb-orders">
+          <div><h2>Доля онлайн-заказов</h2>
+            <p><strong class="mmb-insight-amount">9%</strong><span class="db-caption">у вас</span></p><div class="mmb-orders-meter"></div>
+            <p><strong class="mmb-insight-amount">27%</strong><span class="db-caption">в среднем по отрасли</span></p><div class="mmb-orders-meter industry"></div>
+          </div>
+          <footer><span class="db-caption">Есть потенциал роста. Посмотрите, как увеличить долю онлайн-заказов до 27%</span>${image('chevron.svg', '', sharedArtwork)}</footer>
+        </section>
+        <section class="mmb-recommend">
+          <h2>Платим за рекомендации${image('chevron.svg', '', sharedArtwork)}</h2>
+          <ul>
+            ${recommendation('Регистрация бизнеса', '4 000', 'refer-business.webp')}
+            ${recommendation('Расчётный счёт', '1 500', 'refer-account.webp')}
+            ${recommendation('Alfa Only', '7 000', 'refer-only.webp')}
+            ${recommendation('Интернет-эквайринг', '3 000', 'refer-acquiring.webp')}
+            ${recommendation('Карта для бизнеса', '1 500', 'refer-card.webp')}
+          </ul>
+        </section>
+      </div>
+    </div>
+    ${image('assistant.svg', 'mmb-assistant')}`;
+  page.prepend(createCompanyNav({
+    company: 'ИП Высоцкий Виктор Владимирович',
+    role: 'Предприниматель',
+    avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),
+  }));
   return page;
 }

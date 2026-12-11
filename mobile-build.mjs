@@ -41,7 +41,8 @@ try {
   const required = new Set([
     ...Array.from(html.matchAll(/<link rel="stylesheet" href="\.\/(mobile\/[^"]+)"/g), match => match[1]),
     ...Object.values(slides).flat().flatMap(frame => frame.styles ?? []).map(path => join('mobile', path)),
-    ...['login', 'intro', 'dashboard'].map(scene => 'mobile/mmb/' + scene + '.mjs'),
+    media + 'mmb/portrait-transition-teal.mp4',
+    ...['login', 'intro', 'dashboard', 'accountant', 'dashboard-tour', 'role-transition'].map(scene => 'mobile/mmb/' + scene + '.mjs'),
     ...screenNames.map(name => media + 'screens/' + name + '.webp'),
     ...['home', 'back', 'forward'].map(name => media + 'controls/' + name + '.svg'),
     ...['styrenealc-medium', 'alfa-interface-sans_medium', 'alfa-interface-sans_regular'].map(name => media + 'fonts/' + name + '.woff2'),
