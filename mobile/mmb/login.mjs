@@ -70,7 +70,7 @@ export async function enterLogin(root, signal) {
 
 // The desktop TapCue ring starts the next animation at maximum pressure (550 ms).
 // Its release stays visible above the incoming state until the 1300 ms mark.
-export function playTapRing(target, signal, { stationaryRelease = false } = {}) {
+export function playTapRing(target, signal, { stationaryRelease = false, ringOnly = false, fitToTarget = false } = {}) {
   signal.throwIfAborted();
   if (reducedMotion()) return Promise.resolve();
   const overlay = document.createElement('div');
@@ -79,14 +79,23 @@ export function playTapRing(target, signal, { stationaryRelease = false } = {}) 
   overlay.innerHTML = '<i></i><i></i>';
   const [wave, ring] = overlay.children;
   const stage = target.closest('#slide') || target.parentElement;
+  // Position this cue in the icon's own coordinate system, above its paint layer.
+  const localHost = fitToTarget ? target.offsetParent : null;
+  overlay.classList.toggle('mmb-tap-ring-on-icon', Boolean(localHost));
   const place = () => {
+    if (localHost) {
+      overlay.style.left = target.offsetLeft + target.offsetWidth / 2 + 'px';
+      overlay.style.top = target.offsetTop + target.offsetHeight / 2 + 'px';
+      overlay.style.width = target.offsetWidth * 1.14 + 'px';
+      return;
+    }
     const rect = target.getBoundingClientRect();
     overlay.style.left = rect.left + rect.width / 2 + 'px';
     overlay.style.top = rect.top + rect.height / 2 + 'px';
     overlay.style.width = 79 / 440 * stage.getBoundingClientRect().width + 'px';
   };
   place();
-  document.body.append(overlay);
+  (localHost ?? document.body).append(overlay);
   const easeOut = 'cubic-bezier(.22,1,.36,1)';
   const press = 'cubic-bezier(.4,0,.6,1)';
   const spring = 'cubic-bezier(.34,1.56,.64,1)';
@@ -108,7 +117,7 @@ export function playTapRing(target, signal, { stationaryRelease = false } = {}) 
   const waveAnimation = wave.animate([
     { opacity: .55, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(2)' },
   ], { duration: 560, delay: 498, easing: easeOut });
-  const motion = createButtonMotion();
+  const motion = ringOnly ? null : createButtonMotion();
   const originalScale = target.style.scale;
   const originalFill = target.style.backgroundColor;
   const restingFill = getComputedStyle(target).backgroundColor;
@@ -125,8 +134,10 @@ export function playTapRing(target, signal, { stationaryRelease = false } = {}) 
     const teardown = () => {
       cancelAnimationFrame(raf);
       signal.removeEventListener('abort', abort);
-      target.style.scale = originalScale;
-      target.style.backgroundColor = originalFill;
+      if (motion) {
+        target.style.scale = originalScale;
+        target.style.backgroundColor = originalFill;
+      }
       ringAnimation.cancel();
       waveAnimation.cancel();
       overlay.remove();
@@ -142,7 +153,7 @@ export function playTapRing(target, signal, { stationaryRelease = false } = {}) 
         return;
       }
       const elapsed = now - start;
-      if (elapsed >= 420) {
+      if (motion && elapsed >= 420) {
         if (!pressed) {
           motion.set(true, 420);
           pressed = true;

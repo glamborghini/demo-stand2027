@@ -1,0 +1,108 @@
+.mmb-rewards-exchange {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  color: #212124;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+  --rx-secondary: rgb(4 4 19 / 55%);
+  --rx-muted: rgb(38 55 88 / 6%);
+}
+.rx-screen { position: absolute; inset: 0; overflow: hidden; }
+.rx-catalog { background: #e3e6fe; }
+.rx-form { transform-origin: 0 0; background: #f2f3f5; container-type: size; }
+.rx-result { background: #333; }
+.mmb-rewards-exchange h2 { font-size: 27em; font-weight: 500; line-height: 1.1852; letter-spacing: -.025em; }
+.mmb-rewards-exchange h3 { margin: 0; font-size: 22em; font-weight: 500; line-height: 1.2727; letter-spacing: -.012em; }
+.rx-nav { display: flex; align-items: center; gap: 8em; padding: 63em 16em 10em; }
+.rx-glass { background: rgb(248 248 248 / 44%); box-shadow: 0 0 0 .6em #d0d0d0, 0 8em 15em rgb(0 0 0 / 2%); border-radius: 40em; }
+.rx-back { display: grid; place-items: center; width: 44em; height: 44em; flex: none; }
+.rx-back img, .rx-heading img, .rx-how img, .rx-store img:last-child { width: 24em; }
+.rx-level { display: flex; align-items: center; gap: 8em; flex: 1; min-width: 0; height: 44em; padding: 4em 8em; }
+.rx-medal { width: 32em; height: 32em; border-radius: 50%; object-fit: cover; object-position: bottom; }
+.rx-level small { display: block; font-size: 13em; line-height: 1.23; color: var(--rx-secondary); }
+.rx-level-name, .rx-total { display: flex; align-items: center; gap: 4em; }
+.rx-level-name b { font-size: 15em; line-height: 1.2; }
+.rx-level-name img, .rx-total img { width: 18em; }
+.rx-total { margin-left: auto; height: 30em; padding: 4em 4em 4em 8em; border-radius: 50em; background: var(--rx-muted); }
+.rx-total b { font-size: 13em; }
+.rx-heading { display: flex; align-items: center; justify-content: space-between; padding: 32em 20em 12em; }
+.rx-offers, .rx-types, .rx-categories { display: flex; align-items: flex-start; gap: 8em; padding-inline: 20em; }
+.rx-offers { padding-block: 12em 24em; }
+.rx-widget, .rx-types > div { position: relative; display: flex; flex-direction: column; flex: 0 0 158em; width: 158em; height: 158em; padding: 16em; background: white; border-radius: 24em; }
+.rx-widget b, .rx-mini-offers b, .rx-types b { position: relative; font-size: 15em; line-height: 1.33333; }
+.rx-widget > span { margin-top: .2667em; color: var(--rx-secondary); font-size: 15em; line-height: 1.33333; }
+.rx-get, .rx-partners { display: flex; align-items: center; height: 32em; margin-top: auto; }
+.rx-get { border-radius: 8em; justify-content: center; background: var(--rx-muted); }
+.rx-partners { gap: 2em; }
+.rx-partners img { width: 32em; height: 32em; }
+.rx-mini-offers { display: grid; gap: 8em; flex: 0 0 163em; }
+.rx-mini-offers > div { position: relative; height: 75em; display: flex; align-items: center; padding-inline: 16em; overflow: hidden; background: #b6db76; border-radius: 24em; }
+.rx-mini-offers > div + div { background: #8ad4f3; }
+.rx-mini-offers img { position: absolute; width: 96em; height: 98em; object-fit: contain; right: -24em; }
+.rx-mini-offers > div + div img { width: 110em; height: 88em; right: -29em; }
+.rx-list { background: white; border-radius: 24em 24em 0 0; min-height: 100%; }
+.rx-list h3 { padding: calc(26em / 22) calc(24em / 22) calc(10em / 22); }
+.rx-types { padding-block: 12em 16em; }
+.rx-types > div { background: var(--rx-muted); overflow: hidden; }
+.rx-types span { margin-top: auto; color: var(--rx-secondary); font-size: 13em; line-height: 1.385; }
+.rx-types img { position: absolute; left: 53.61%; top: 17.72%; width: 64.56%; }
+.rx-types > :nth-child(2) img { left: 52.37%; top: 19.3%; width: 61.39%; }
+.rx-types > :nth-child(3) img { left: 42.11%; top: 12.66%; width: 74.68%; }
+.rx-categories { padding-top: 12em; }
+.rx-categories > div { flex: 0 0 101em; display: grid; justify-items: center; gap: 12em; text-align: center; }
+.rx-categories img { width: 80em; height: 80em; }
+.rx-categories span { font-size: 13em; font-weight: 500; line-height: 1.385; }
+.rx-industry { position: relative; margin: 24em 20em 16em; padding: 16em; height: 132em; border-radius: 24em; background: #d6ffe7; overflow: hidden; }
+.rx-industry > b { font-size: 17em; line-height: 1.177; }
+.rx-industry-icons { display: flex; align-items: center; gap: 8em; margin-top: 32em; }
+.rx-industry-icons img { width: 48em; }
+.rx-industry-icons b { font-size: 17em; background: var(--rx-muted); padding: .8em; border-radius: .65em; color: var(--rx-secondary); }
+.rx-briefcase { position: absolute; right: -10em; top: -3em; width: 160em; }
+.rx-widget-cover { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.rx-form-scroll { position: absolute; inset: 0 0 80em; overflow: hidden; }
+.rx-status { display: flex; align-items: center; justify-content: space-between; width: 393em; height: 62em; padding: 20em 36em 18em 30em; opacity: .9; }
+.rx-status b { font: 600 17em/1.29 -apple-system, system-ui, sans-serif; text-align: center; width: 4.824em; }
+.rx-status > div { display: flex; align-items: center; }
+.rx-status img { width: 24em; }
+.rx-status img:last-child { width: 33em; }
+.rx-form-nav { height: 54em; padding-inline: 16em; }
+.rx-intro { display: grid; justify-items: center; padding: 0 20em 16em; text-align: center; }
+.rx-hero { position: relative; width: min(120em, 15cqh); aspect-ratio: 1; }
+.rx-hero img { position: absolute; width: 100%; }
+.rx-hero::before { content: ''; position: absolute; inset: 0; background: url('../media/mmb/rewards-exchange/rubles.webp') center / cover; opacity: .3; filter: blur(24em); }
+.rx-intro h2 { padding: calc(16em / 27) 0 calc(8em / 27); }
+.rx-intro p { font-size: 17em; line-height: 1.412; color: var(--rx-secondary); letter-spacing: -.02em; }
+.rx-form-cards { padding: 8em 20em; display: grid; gap: 16em; }
+.rx-amount, .rx-how, .rx-store { background: white; padding: 16em; border-radius: 24em; }
+.rx-amount > b, .rx-how b, .rx-action b, .rx-receipt > b { font-size: 17em; line-height: 1.412; }
+.rx-amount p { margin-top: .53333em; font-size: 15em; line-height: 1.33333; }
+.rx-field { display: flex; align-items: center; justify-content: space-between; margin-top: 24em; padding: 4em 4em 4em 12em; height: 48em; border-radius: 8em; background: var(--rx-muted); }
+.rx-field > span { font-size: 17em; color: #030306e0; }
+.rx-field > div { display: flex; align-items: center; justify-content: space-evenly; width: 96em; height: 40em; background: white; border-radius: 8em; }
+.rx-field img { width: 24em; }
+.rx-field img:nth-child(2) { width: 1em; }
+.rx-amount small { display: block; margin-top: .4em; font-size: 15em; line-height: 1.33333; color: var(--rx-secondary); }
+.rx-how, .rx-store { display: flex; align-items: center; justify-content: space-between; }
+.rx-how { min-height: 52em; }
+.rx-store { gap: 16em; background: #e3e6fe; }
+.rx-store > img:first-child { width: 32em; height: 32em; }
+.rx-store > span { flex: 1; font-size: 15em; line-height: 1.3333; }
+.rx-footer { position: absolute; inset: auto 0 0; padding: 16em 20em; }
+.rx-form .rx-footer { background: #f2f3f5; }
+.rx-action { display: grid; place-items: center; height: 56em; border-radius: 12em; color: rgb(255 255 255 / 94%); background: #212124; }
+.rx-result .rx-action { background: rgb(255 255 255 / 14%); }
+.rx-close { position: absolute; display: grid; place-items: center; right: 20em; top: 59em; width: 44em; height: 44em; border-radius: 50%; z-index: 1; }
+.rx-close img { width: 24em; height: 24em; }
+.rx-result-center { position: absolute; left: 27em; right: 28em; top: calc(50% - 17em); transform: translateY(-50%); padding-top: 40em; }
+.rx-receipt { position: relative; display: flex; flex-direction: column; align-items: center; padding: 56em 20em 32em; border-radius: 28em; background: white; text-align: center; }
+.rx-success { position: absolute; display: grid; place-items: center; width: 80em; height: 80em; top: -40em; }
+.rx-success > img { width: 80em; }
+.rx-tick { position: absolute; width: 48em; height: 48em; }
+.rx-receipt p { padding-top: calc(8em / 15); color: var(--rx-secondary); font-size: 15em; line-height: 1.3333; }
+@container (min-aspect-ratio: 440 / 620) {
+  .rx-form-scroll .rx-status { height: 40em; padding-block: 4em; }
+  .rx-form-scroll .rx-hero { width: min(72em, 11cqh); }
+  .rx-form-scroll .rx-intro { padding-bottom: 4em; }
+  .rx-form-scroll .rx-intro h2 { padding-block: .15em; }
+}

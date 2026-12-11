@@ -1,0 +1,162 @@
+import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
+import { playTapRing } from './login.mjs';
+import { clearRewardsChat, setAnsweredChat } from './rewards-chat.mjs';
+import { waitFor } from './scene-time.mjs';
+
+const art = new URL('../media/mmb/rewards-exchange/', import.meta.url);
+const prepared = new WeakMap();
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
+
+function image(name, className = '') {
+  return `<img class="${className}" src="${new URL(name, art).href}" alt="" draggable="false">`;
+}
+
+const back = `<div class="rx-back rx-glass">${image('back.svg')}</div>`;
+
+function catalog() {
+  const types = [
+    ['Потратить<br>баллы', 'Выгодные<br>предложения', 'spend'],
+    ['Получить<br>баллы', 'Кэшбэк<br>до 50%', 'earn'],
+    ['Получить<br>скидки', 'До 100%', 'discount'],
+  ];
+  const categories = [
+    ['Все', 'categories'], ['Транспорт<br>и доставка', 'transport'],
+    ['Бухгалтерия<br>и финансы', 'accounting'], ['Управление', 'management'],
+  ];
+  return `<section class="rx-catalog rx-screen" aria-label="Альфа-Выгодно">
+    <header class="rx-nav">${back}<div class="rx-level rx-glass">${image('silver.webp', 'rx-medal')}
+      <div><small>Уровень в сентябре</small><span class="rx-level-name"><b>Серебряный</b>${image('level-expand.svg')}</span></div>
+      <div class="rx-total"><b>12 000</b>${image('points.svg')}</div></div></header>
+    <div class="rx-heading"><h2>Альфа-Выгодно</h2>${image('help.svg')}</div>
+    <div class="rx-offers"><div class="rx-widget" data-rx-widget>
+      <b>Рубли за баллы</b><span>1 балл = 1 ₽</span><div class="rx-get" data-rx-get data-card><b>Получить</b></div></div>
+      <div class="rx-widget"><b>Кэшбэк<br>в сентябре</b><span>3 категории</span><div class="rx-partners">${image('cafe.webp')}${image('shop.webp')}${image('delivery.svg')}</div></div>
+      <div class="rx-mini-offers"><div><b>Баллы<br>за друга</b>${image('friend.webp')}</div><div><b>Игры<br>с призами</b>${image('prizes.webp')}</div></div>
+    </div>
+    <div class="rx-list"><h3>Тип предложения</h3>
+      <div class="rx-types">${types.map(([title, subtitle, icon]) => `<div><b>${title}</b><span>${subtitle}</span>${image(icon + '.webp')}</div>`).join('')}</div>
+      <h3>Категории</h3><div class="rx-categories">${categories.map(([label, icon]) => `<div>${image(icon + '.webp')}<span>${label}</span></div>`).join('')}</div>
+      <div class="rx-industry"><b>Для вашей отрасли</b><div class="rx-industry-icons">${image('industry-payment.webp')}${image('industry-shop.webp')}${image('industry-cart.svg')}<b>+8</b></div>${image('briefcase.webp', 'rx-briefcase')}</div>
+      <h3>Получить скидки</h3>
+    </div></section>`;
+}
+
+function exchangeForm() {
+  return `<div class="rx-form-mask rx-screen" hidden><section class="rx-form rx-screen" aria-label="Получить рубли">
+    <div class="rx-form-scroll"><div class="rx-status"><b>9:41</b><div>${image('signal.svg')}${image('wifi.svg')}${image('battery.svg')}</div></div>
+    <header class="rx-form-nav">${back}</header>
+    <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}</div><h2>Получить рубли</h2><p>Зачисляется на основной счёт и облагается налогом как доход</p></div>
+    <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В июне можно получить ещё <strong>4 000 ₽</strong></p>
+      <div class="rx-field"><span>4 000</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
+      <small>От 3 000, кратно 1 000. 1 балл = 1 ₽</small></div>
+      <div class="rx-how"><b>Как это работает</b>${image('expand.svg')}</div>
+      <div class="rx-store">${image('coin.webp')}<span>Баллы можно потратить<br>ещё и на витрине</span>${image('chevron.svg')}</div></div></div>
+    <div class="rx-footer"><div class="rx-action" data-rx-submit><b>Получить</b></div></div>
+    </section></div>`;
+}
+
+function resultView() {
+  return `<section class="rx-result rx-screen" aria-label="Обмен завершён" hidden>
+    <div class="rx-close" aria-label="Закрыть" data-rx-close data-card>${image('close.svg')}</div>
+    <div class="rx-result-center"><div class="rx-receipt"><div class="rx-success">${image('success.svg')}
+      <svg class="rx-tick" viewBox="0 0 48 48" aria-hidden="true"><defs><mask id="rewards-tick-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+        <path d="M8 23 L20 35 L40 13" fill="none" stroke="white" stroke-width="12" />
+      </mask></defs><image href="${new URL('check.svg', art).href}" width="48" height="48" mask="url(#rewards-tick-mask)" /></svg></div>
+      <b>Получено 4 000 ₽</b><p>Деньги поступят на счёт сразу,<br>редко — в течение дня</p></div></div>
+    <div class="rx-footer"><div class="rx-action"><b>Ко всем предложениям</b></div></div></section>`;
+}
+
+export function warmExchange(page) {
+  if (prepared.has(page)) return prepared.get(page);
+  const layer = document.createElement('div');
+  layer.className = 'mmb-rewards-exchange';
+  layer.innerHTML = catalog() + exchangeForm() + resultView();
+  const ready = Promise.all(Array.from(layer.querySelectorAll('img'), img => img.decode()))
+    .then(() => layer).catch(error => { prepared.delete(page); throw error; });
+  prepared.set(page, ready);
+  return ready;
+}
+
+async function animate(element, frames, duration, signal, easing = 'cubic-bezier(.33,0,.2,1)', delay = 0) {
+  signal.throwIfAborted();
+  const preference = reducedMotion();
+  if (preference.matches) return;
+  const track = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
+  const stop = () => track.cancel();
+  const finish = () => track.finish();
+  signal.addEventListener('abort', stop, { once: true });
+  preference.addEventListener('change', finish, { once: true });
+  try { await track.finished; } finally {
+    signal.removeEventListener('abort', stop);
+    preference.removeEventListener('change', finish);
+  }
+}
+
+async function unfoldWidget(layer, signal) {
+  signal.throwIfAborted();
+  const mask = layer.querySelector('.rx-form-mask');
+  const form = mask.firstElementChild;
+  const source = layer.querySelector('[data-rx-widget]');
+  const geometry = measureCardReveal(source, layer);
+  const cover = source.cloneNode(true);
+  cover.removeAttribute('data-rx-widget');
+  cover.classList.add('rx-widget-cover');
+  mask.append(cover);
+  mask.hidden = false;
+  const preference = reducedMotion();
+  const start = performance.now();
+  await new Promise((resolve, reject) => {
+    let raf;
+    function abort() { cancelAnimationFrame(raf); reject(signal.reason); }
+    function draw(now) {
+      const resized = layer.clientWidth !== Math.round(geometry.end.width) || layer.clientHeight !== Math.round(geometry.end.height);
+      const p = preference.matches || resized ? 1 : cardRevealProgress(now - start);
+      drawCardReveal(geometry, p, mask, form, cover);
+      if (p < 1) raf = requestAnimationFrame(draw);
+      else { signal.removeEventListener('abort', abort); resolve(); }
+    }
+    signal.addEventListener('abort', abort, { once: true });
+    draw(start);
+  });
+  layer.querySelector('.rx-catalog').hidden = true;
+  cover.remove();
+  mask.style.clipPath = form.style.transform = '';
+}
+
+export async function playExchange(page, signal) {
+  const tap = target => playTapRing(target, signal, { stationaryRelease: true });
+  const layer = await warmExchange(page);
+  signal.throwIfAborted();
+  prepared.delete(page);
+  try {
+    const link = page.querySelector('[data-rewards-link]');
+    await playTapRing(link, signal, { stationaryRelease: true, ringOnly: true });
+    signal.throwIfAborted();
+    page.append(layer);
+    await animate(layer, [{ opacity: 0 }, { opacity: 1 }], 400, signal);
+    await waitFor(1100, signal);
+    await tap(layer.querySelector('[data-rx-get]'));
+    await unfoldWidget(layer, signal);
+    await waitFor(1350, signal);
+    await tap(layer.querySelector('[data-rx-submit]'));
+    signal.throwIfAborted();
+    const result = layer.querySelector('.rx-result');
+    result.hidden = false;
+    const tick = result.querySelector('.rx-tick path');
+    const length = tick.getTotalLength();
+    tick.setAttribute('stroke-dasharray', String(length));
+    await Promise.all([
+      animate(result, [{ opacity: 0 }, { opacity: 1 }], 600, signal, 'ease-in-out'),
+      animate(result.querySelector('.rx-receipt'), [{ scale: .97 }, { scale: 1 }], 720, signal, 'cubic-bezier(.22,.65,.25,1)'),
+      animate(tick, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], 620, signal, 'ease-in-out', 340),
+    ]);
+    await waitFor(750, signal);
+    await tap(result.querySelector('[data-rx-close]'));
+    signal.throwIfAborted();
+    clearRewardsChat(page);
+    await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 400, signal);
+  } catch (error) {
+    if (!signal.aborted) setAnsweredChat(page);
+    throw error;
+  } finally { layer.remove(); }
+}

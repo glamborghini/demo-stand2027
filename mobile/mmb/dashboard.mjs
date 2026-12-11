@@ -32,7 +32,9 @@ export function createDashboard() {
   const page = document.createElement('section');
   page.className = 'mmb-dashboard';
   page.setAttribute('aria-label', 'Главная — Предприниматель');
-  page.innerHTML = `
+  const surface = document.createElement('div');
+  surface.className = 'mmb-dashboard rewards-dashboard-depth';
+  surface.innerHTML = `
     <div class="mmb-dashboard-content">
       <header class="mmb-funds">
         <div class="mmb-account-line">
@@ -123,10 +125,11 @@ export function createDashboard() {
       </div>
     </div>
     ${image('assistant.svg', 'mmb-assistant')}`;
-  page.prepend(createCompanyNav({
+  surface.prepend(createCompanyNav({
     company: 'ИП Высоцкий Виктор Владимирович',
     role: 'Предприниматель',
     avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),
   }));
+  page.append(surface);
   return page;
 }

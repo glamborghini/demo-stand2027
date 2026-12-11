@@ -75,6 +75,8 @@ function clearLoadState() {
 }
 
 function warmRoute() {
+  const warm = slides[role][index]?.warm;
+  if (warm) void warm(slide.lastElementChild.firstElementChild).catch(() => {});
   const nextFrame = slides[role][index + 1];
   if (nextFrame?.continues) return; // Its dashboard is already on screen.
   if (nextFrame) void loader.prepare([nextFrame], 0);
@@ -175,7 +177,8 @@ async function showStep(target, playCurrent = false) {
   const route = slides[role];
   // Returning from an idle checkpoint needs no fade or repeated balance roll.
   // A checkpoint interrupted during its exit may already have a menu over it.
-  const reuseOnBack = !loading && !retryAction && target === index - 1 && route[index]?.continues === route[target];
+  const reuseOnBack = !loading && !retryAction && target === index - 1
+    && route[index]?.continues === route[target] && route[index].create === route[target].create;
   clearLoadState();
   const token = revision;
   playback = new AbortController();
@@ -202,7 +205,11 @@ async function showStep(target, playCurrent = false) {
         return;
       }
       const frame = route[step];
-      const samePage = (frame.continues && frame.continues === route[index]) || (step === target && reuseOnBack);
+      // When a morph is skipped, restore its destination from that checkpoint's
+      // factory. Only a completed transition or an identical view can reuse DOM.
+      const continued = frame.continues && frame.continues === route[index]
+        && ((step === target && playCurrent) || frame.create === frame.continues.create);
+      const samePage = continued || (step === target && reuseOnBack);
       const content = samePage ? slide.lastElementChild.firstElementChild : await loader.load(frame);
       if (signal.aborted) return;
       if (!samePage) loader.consume(frame);

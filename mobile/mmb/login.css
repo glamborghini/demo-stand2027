@@ -107,3 +107,10 @@
   opacity: 0;
   background: url('../media/mmb/login/tap-ring.svg') center / contain no-repeat;
 }
+
+.mmb-tap-ring-on-icon { position: absolute; }
+.mmb-tap-ring-on-icon i:last-child {
+  border-radius: 50%;
+  background-color: rgb(255 255 255 / 28%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 85%), 0 1px 3px rgb(35 12 38 / 35%);
+}

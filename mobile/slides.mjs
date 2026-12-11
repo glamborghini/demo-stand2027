@@ -41,13 +41,51 @@ const roleChoice = {
   onNext: async (page, signal) => (await import('./mmb/role-transition.mjs')).playRoleTransition(page, signal),
 };
 const entrepreneur = {
-  styles: [characterStyle, './mmb/accountant.css', './mmb/dashboard.css'],
+  styles: [characterStyle, loginStyle, './mmb/accountant.css', './mmb/dashboard.css',
+    './mmb/rewards-chat.css', './mmb/rewards-exchange.css'],
   status: 'done',
   alt: 'Дашборд предпринимателя',
   create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
+  warm: async page => (await import('./mmb/rewards-chat.mjs')).warmRewardsChat(page),
   enter: async (page, signal) => (await import('./mmb/dashboard.mjs')).enterDashboard(page, signal),
+  onNext: async (page, signal) => (await import('./mmb/rewards-chat.mjs')).openCompactChat(page, signal),
 };
-export const slides = { mmb: [login, firstLogin, accountant, roleChoice, entrepreneur], ksb: [dashboard] };
+const compactChat = {
+  continues: entrepreneur,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Компактный чат с Альфа-Интеллектом',
+  create: async () => {
+    const page = await entrepreneur.create();
+    (await import('./mmb/rewards-chat.mjs')).setCompactChat(page);
+    return page;
+  },
+  onNext: async (page, signal) => (await import('./mmb/rewards-chat.mjs')).expandChatAndReply(page, signal),
+};
+const answeredChat = {
+  continues: compactChat,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Ответ помощника об обмене баллов на рубли',
+  warm: async page => (await import('./mmb/rewards-exchange.mjs')).warmExchange(page),
+  create: async () => {
+    const page = await entrepreneur.create();
+    (await import('./mmb/rewards-chat.mjs')).setAnsweredChat(page);
+    return page;
+  },
+  onNext: async (page, signal) => (await import('./mmb/rewards-exchange.mjs')).playExchange(page, signal),
+};
+const returnedDashboard = {
+  continues: answeredChat,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Дашборд предпринимателя после обмена баллов',
+  create: entrepreneur.create,
+};
+export const slides = {
+  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, compactChat, answeredChat, returnedDashboard],
+  ksb: [dashboard],
+};
 
 // Read just the RIFF header and the first WebP chunk header. Later frames can
 // be checked before going offline without expanding their pixels into memory.
