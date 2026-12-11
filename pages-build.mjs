@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 // This function runs inline in the public entry and each immutable player page.
 function enterRelease(release) {
@@ -9,7 +9,7 @@ function enterRelease(release) {
   root.search = page.search;
   root.hash = page.hash;
 
-  async function check() {
+  async function getPlayerUpdateUrl() {
     try {
       const manifest = new URL('release.json', root);
       manifest.searchParams.set('check', crypto.randomUUID());
@@ -17,14 +17,20 @@ function enterRelease(release) {
       if (!response.ok) throw new Error('Release unavailable');
       const { revision } = await response.json();
       if (!/^[a-f0-9-]{32,64}$/.test(revision)) throw new Error('Invalid release');
-      if (revision === release) return;
+      if (revision === release) return null;
       const next = new URL('releases/' + revision + '/', root);
       next.search = page.search;
       next.hash = page.hash;
-      location.replace(next);
+      return next.href;
     } catch {
-      if (!release) document.querySelector('#retry').hidden = false;
+      return null;
     }
+  }
+
+  async function check() {
+    const update = await getPlayerUpdateUrl();
+    if (update) location.replace(update);
+    else if (!release) document.querySelector('#retry').hidden = false;
   }
 
   if (release) {
@@ -34,6 +40,7 @@ function enterRelease(release) {
     base.href = new URL('./', page).href;
     document.head.prepend(base);
     history.replaceState(history.state, '', root);
+    window.getPlayerUpdateUrl = getPlayerUpdateUrl;
   } else {
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelector('#retry').addEventListener('click', check);
@@ -45,11 +52,21 @@ function enterRelease(release) {
   });
 }
 
-export async function buildPages(directory, sourceRoot) {
-  const revision = process.env.GITHUB_SHA ?? randomUUID();
+export async function buildPages(directory, sourceRoot, {
+  revision = process.env.GITHUB_SHA ?? randomUUID(),
+  previousRelease = process.env.PAGES_PREVIOUS_RELEASE,
+} = {}) {
   if (!/^[a-f0-9-]{32,64}$/.test(revision)) throw new Error('Invalid build revision');
   const release = join(directory, 'releases', revision);
   await mkdir(release, { recursive: true });
+
+  if (previousRelease) {
+    const previousRevision = basename(previousRelease);
+    if (!/^[a-f0-9-]{32,64}$/.test(previousRevision)) throw new Error('Invalid previous release revision');
+    if (previousRevision !== revision) {
+      await cp(previousRelease, join(directory, 'releases', previousRevision), { recursive: true });
+    }
+  }
 
   const html = await readFile(join(directory, 'index.html'), 'utf8');
   const inlineCheck = value =>

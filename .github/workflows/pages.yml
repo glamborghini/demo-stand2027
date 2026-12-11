@@ -15,12 +15,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm run build -- --pages
+      - name: Build current and previous published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          previous=$(gh run list --workflow pages.yml --branch main --status success --limit 100 --json headSha,updatedAt |
+            jq -r --arg current "$GITHUB_SHA" '[.[] | select(.headSha != $current)] | max_by(.updatedAt).headSha // empty')
+          if [[ -n "$previous" ]]; then
+            [[ "$previous" =~ ^[0-9a-f]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$previous"
+            previous_tree=$(mktemp -d)
+            git archive "$previous" | tar -xf - -C "$previous_tree"
+            (cd "$previous_tree" && GITHUB_SHA="$previous" npm run build -- --pages)
+            export PAGES_PREVIOUS_RELEASE="$previous_tree/dist/releases/$previous"
+          fi
+          npm run build -- --pages
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

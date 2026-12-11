@@ -7,6 +7,7 @@ const progress = document.querySelector('#progress');
 const loadStatus = document.querySelector('#load-status');
 const loadText = document.querySelector('#load-text');
 const retry = document.querySelector('#retry');
+const retryText = retry.firstElementChild;
 // Turn off after content review to restore the release playback lock.
 const allowAnimationSkip = true;
 const showSlideStatus = false;
@@ -38,6 +39,7 @@ let index = -1;
 let revision = 0;
 let loading = false;
 let retryAction = null;
+let updateUrl = null;
 let failedSelection = false;
 let loadingTimer;
 let playback = null;
@@ -69,6 +71,7 @@ function clearLoadState() {
   loading = false;
   clearTimeout(loadingTimer);
   retryAction = null;
+  updateUrl = null;
   failedSelection = false;
   loadStatus.hidden = true;
   retry.hidden = true;
@@ -93,9 +96,16 @@ function showLoadingAfterDelay(message) {
 
 function showError(message, action) {
   retryAction = action;
+  retryText.textContent = 'Повторить';
   loadText.textContent = message;
   loadStatus.hidden = false;
   retry.hidden = false;
+  void window.getPlayerUpdateUrl?.().then(url => {
+    if (!url || retryAction !== action) return;
+    updateUrl = url;
+    loadText.textContent = 'Доступна новая версия демостенда.';
+    retryText.textContent = 'Открыть новую версию';
+  });
 }
 
 function selectRole(selected) {
@@ -198,9 +208,18 @@ async function showStep(target, playCurrent = false) {
   let retryStep = target;
   let retryPress = playCurrent;
   try {
-    if (playCurrent && route[index]?.onNext) {
-      setBusy(true, true, route[index].lockPlayback ? null : () => showStep(target));
-      transition = await route[index].onNext(slide.lastElementChild.firstElementChild, signal);
+    const current = route[index];
+    if (playCurrent && current?.onNext) {
+      const page = slide.lastElementChild.firstElementChild;
+      if (current.prepareNext) {
+        setBusy(true, true);
+        showLoadingAfterDelay('Загружаем кадр…');
+        await current.prepareNext(page, signal);
+        if (signal.aborted) return;
+        dismissLoadStatus();
+      }
+      setBusy(true, true, current.lockPlayback ? null : () => showStep(target));
+      transition = await current.onNext(page, signal);
       if (signal.aborted) return;
     }
     // A single accepted press owns the whole sequence, including both fades.
@@ -324,7 +343,7 @@ async function back() {
 
 window.addEventListener('online', () => {
   if (failedSelection) {
-    void retryAction();
+    if (!updateUrl) void retryAction();
   } else {
     if (!loading) warmRoute();
   }
@@ -337,6 +356,7 @@ window.addEventListener('storage', event => {
 });
 bindPress(retry);
 retry.addEventListener('click', () => {
-  if (retryAction) void retryAction();
+  if (updateUrl) location.replace(updateUrl);
+  else if (retryAction) void retryAction();
 });
 home();

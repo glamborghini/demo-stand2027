@@ -32,7 +32,7 @@ export function warmOperations(page) {
     const scene = { tabs: createTabs(), feed: createOperationsFeed(), card: createCard() };
     prepared.set(page, scene);
     for (const layer of Object.values(scene)) {
-      for (const img of layer.querySelectorAll('img')) void img.decode().catch(() => {});
+      for (const img of layer.querySelectorAll('img[src]')) void img.decode().catch(() => {});
     }
     void document.fonts.load('700 30px "Operations Styrene"').catch(() => {});
   }
@@ -92,6 +92,35 @@ export async function revealOperationsTabs(page, signal) {
     { opacity: 0, filter: 'blur(8em)' },
     { opacity: 1, filter: 'blur(0)' },
   ], 500, signal, 'cubic-bezier(.33,1,.67,1)');
+}
+
+export async function prepareOperations(page, signal) {
+  signal.throwIfAborted();
+  const scene = warmOperations(page);
+  const images = [...scene.feed.querySelectorAll('.operations-lapas-logo img')];
+  if (scene.logoRetry) {
+    for (const img of images) {
+      if (img.complete && img.naturalWidth) continue;
+      const url = new URL(img.src);
+      url.searchParams.set('retry', scene.logoRetry);
+      img.src = url.href;
+    }
+  }
+  const waiting = new AbortController();
+  const stop = () => waiting.abort(signal.reason);
+  signal.addEventListener('abort', stop, { once: true });
+  try {
+    await Promise.race([
+      Promise.all(images.map(img => img.decode())),
+      waitFor(30_000, waiting.signal).then(() => { throw new Error('Logo preparation timed out'); }),
+    ]);
+  } catch (error) {
+    if (!signal.aborted) scene.logoRetry = (scene.logoRetry ?? 0) + 1;
+    throw error;
+  } finally {
+    waiting.abort();
+    signal.removeEventListener('abort', stop);
+  }
 }
 
 export async function playOperations(page, signal) {

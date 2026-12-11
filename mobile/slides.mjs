@@ -120,6 +120,7 @@ const operationsDashboard = {
   status: 'done',
   alt: 'Дашборд предпринимателя с таббаром',
   create: async () => (await import('./mmb/operations.mjs')).createOperationsDashboard(),
+  prepareNext: async (page, signal) => (await import('./mmb/operations.mjs')).prepareOperations(page, signal),
   onNext: async (page, signal) => (await import('./mmb/operations.mjs')).playOperations(page, signal),
 };
 const companyCard = {

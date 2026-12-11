@@ -23,17 +23,37 @@ function rankingRow([logo, name, score], index) {
 
 // The same element stays connected across both presenter checkpoints.
 class LapasCard extends HTMLElement {
+  #playback;
+
   connectedCallback() {
     const video = this.querySelector('video');
+    const poster = this.querySelector('.lapas-poster');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const playback = this.#playback = new AbortController();
     video.muted = true;
-    void video.play().catch(() => {
-      // A browser that blocks inline playback keeps the first frame visible.
-      video.autoplay = true;
-    });
+    const syncMotion = () => {
+      const reduced = preference.matches;
+      if (reduced) {
+        video.autoplay = false;
+        video.pause();
+        if (!poster.src) poster.src = video.poster;
+      }
+      video.hidden = reduced;
+      poster.hidden = !reduced;
+      if (!reduced) void video.play().catch(() => {
+        // Keep the poster visible and let the browser start when it becomes eligible.
+        if (!playback.signal.aborted && !preference.matches) video.autoplay = true;
+      });
+    };
+    preference.addEventListener('change', syncMotion, { signal: playback.signal });
+    syncMotion();
   }
 
   disconnectedCallback() {
-    this.querySelector('video').pause();
+    this.#playback.abort();
+    const video = this.querySelector('video');
+    video.autoplay = false;
+    video.pause();
   }
 }
 customElements.define('lapas-card', LapasCard);
@@ -46,8 +66,10 @@ export function createCard(showRanking = false) {
     <div class="lapas-backdrop"><img src="${art}sheet-back.svg" alt=""></div>
     <div class="lapas-window"><section class="lapas-sheet">
       <div class="lapas-film">
-        <video muted playsinline loop disablepictureinpicture preload="auto" aria-hidden="true"
+        <video muted playsinline loop disablepictureinpicture
+          preload="${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'auto'}" aria-hidden="true"
           src="${art}lapas.mp4" poster="${art}poster.jpg"></video>
+        <img class="lapas-poster" alt="" data-optional-art hidden>
       </div>
       <div class="lapas-close" aria-label="Закрыть" data-card><img src="${art}close.svg" alt=""></div>
       <div class="lapas-details">
