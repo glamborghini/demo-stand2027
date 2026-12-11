@@ -120,7 +120,7 @@ export function setAnsweredChat(page) {
   return page;
 }
 
-async function motion(element, frames, duration, signal, easing = 'cubic-bezier(.22,.75,.19,1)', delay = 0) {
+export async function motion(element, frames, duration, signal, easing = 'cubic-bezier(.22,.75,.19,1)', delay = 0) {
   signal.throwIfAborted();
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   if (preference.matches) return;

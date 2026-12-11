@@ -42,7 +42,7 @@ const roleChoice = {
 };
 const entrepreneur = {
   styles: [characterStyle, loginStyle, './mmb/accountant.css', './mmb/dashboard.css',
-    './mmb/rewards-chat.css', './mmb/rewards-exchange.css'],
+    './mmb/rewards-chat.css', './mmb/rewards-exchange.css', './mmb/voc.css'],
   status: 'done',
   alt: 'Дашборд предпринимателя',
   create: async () => (await import('./mmb/dashboard.mjs')).createDashboard(),
@@ -77,6 +77,7 @@ const answeredChat = {
 };
 const returnedDashboard = {
   continues: answeredChat,
+  onNext: async (page, signal) => (await import('./mmb/voc.mjs')).openSurvey(page, signal),
   styles: entrepreneur.styles,
   status: 'done',
   alt: 'Дашборд предпринимателя после обмена баллов',
@@ -85,8 +86,32 @@ const returnedDashboard = {
     return createDashboard(rewards.remaining);
   },
 };
+const surveyQuestion = {
+  continues: returnedDashboard,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Опрос об обмене баллов на рубли',
+  create: async () => (await import('./mmb/voc.mjs')).createSurveyPage(false),
+  onNext: async (page, signal) => (await import('./mmb/voc.mjs')).rateSurvey(page, signal),
+  lockPlayback: true,
+};
+const surveyReply = {
+  continues: surveyQuestion,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Ответ на оценку обмена баллов',
+  create: async () => (await import('./mmb/voc.mjs')).createSurveyPage(true),
+  onNext: async (page, signal) => (await import('./mmb/voc.mjs')).closeSurvey(page, signal),
+};
+const finalDashboard = {
+  continues: surveyReply,
+  styles: entrepreneur.styles,
+  status: 'done',
+  alt: 'Дашборд предпринимателя после опроса',
+  create: returnedDashboard.create,
+};
 export const slides = {
-  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, compactChat, answeredChat, returnedDashboard],
+  mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, compactChat, answeredChat, returnedDashboard, surveyQuestion, surveyReply, finalDashboard],
   ksb: [dashboard],
 };
 

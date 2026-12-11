@@ -1,0 +1,50 @@
+.voc-card {
+  position: absolute;
+  z-index: 3;
+  inset: auto 8em 95em;
+  height: 259em;
+  overflow: hidden;
+  border-radius: 32em;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+  color: rgb(3 3 6 / 88%);
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0 1em rgb(255 255 255 / 56%), 0 8em 40em rgb(0 0 0 / 12%);
+  transform-origin: 88% 83%;
+}
+.voc-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 34% at 0% 85%, rgb(250 40 169 / 9%), transparent),
+    radial-gradient(ellipse 52% 32% at 53% 89%, rgb(116 96 239 / 13%), transparent),
+    radial-gradient(ellipse 38% 36% at 100% 85%, rgb(79 0 255 / 10%), transparent);
+}
+.voc-card[data-reply] { height: 196em; }
+.voc-card voc-character { position: absolute; top: 16em; left: 16em; width: 40em; height: 40em; }
+.voc-card .mmb-character, .voc-card .mmb-character > [data-background],
+.voc-card .mmb-character > [data-background] > :is(img, svg) { width: 100%; height: 100%; }
+.voc-card .mmb-character > [data-background] > img { display: block; }
+.voc-copy { position: absolute; inset: 73em 20em auto; }
+.voc-copy strong { font-size: 17em; line-height: 1.17647; font-weight: 500; letter-spacing: .006em; }
+.voc-lines { display: grid; margin-top: 8em; }
+.voc-lines p {
+  grid-area: 1 / 1; width: min(100%, calc(366em / 15)); margin: 0;
+  font-size: 15em; line-height: 1.33333; letter-spacing: -.01em;
+}
+.voc-card[data-reply] p:last-child { width: min(100%, calc(337em / 15)); }
+.voc-lines p > span { display: block; white-space: nowrap; }
+.voc-stars { position: absolute; inset: auto 8em 21em; display: flex; height: 64em; }
+.voc-stars[hidden] { display: none; }
+.voc-slot { position: relative; flex: 1; display: grid; place-items: center; }
+.voc-star { position: relative; display: grid; place-items: center; width: 64em; height: 64em; }
+.voc-star::before, .voc-star i {
+  content: ''; position: absolute; inset: 4.63% 6.61% 12.39%;
+  background: url('../media/mmb/voc/star-empty.svg') center / 100% 100% no-repeat;
+}
+.voc-star i { opacity: 0; background-image: url('../media/mmb/voc/star-filled.svg'); }
+.voc-star.filled i { opacity: 1; }
+.voc-star b { position: relative; font-size: 15em; }
+.voc-star.filled b { color: white; }
+.voc-star.picked { transform: scale(1.28); }
+.voc-spark { position: absolute; font-size: 10em; color: #ffbd36; opacity: 0; }

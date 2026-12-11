@@ -189,7 +189,7 @@ async function showStep(target, playCurrent = false) {
   let retryPress = playCurrent;
   try {
     if (playCurrent && route[index]?.onNext) {
-      setBusy(true, true, () => showStep(target));
+      setBusy(true, true, route[index].lockPlayback ? null : () => showStep(target));
       await route[index].onNext(slide.lastElementChild.firstElementChild, signal);
       if (signal.aborted) return;
     }
