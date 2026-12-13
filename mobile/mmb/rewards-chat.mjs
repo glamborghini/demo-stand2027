@@ -45,7 +45,7 @@ function modalContent() {
           <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
             `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
         <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
-          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел <span data-rewards-link>Получить рубли за баллы</span> → Обмен баллов → Получить рубли.</p>
+          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел <span data-rewards-link>Получить рубли за баллы</span> → Обмен баллов → Получить рубли</p>
           <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
         <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-dark')}<span>${text}</span></div>`).join('')}</div>
       </div>

@@ -101,8 +101,8 @@
   aspect-ratio: 1; transform: translate(50cqw, calc(100cqh + 13.3cqw)) translate(-50%, -50%);
 }
 .mmb-intro-rig[data-intro-logo] .mmb-character,
-.mmb-intro-rig:has(.mmb-wink-eyes:not([hidden])) .mmb-character { visibility: hidden; }
-.mmb-character, .mmb-wink-eyes, .mmb-orb-poster { position: absolute; inset: 0; }
+.mmb-intro-rig:has(:is(.mmb-opening-eyes, .mmb-wink-eyes):not([hidden])) .mmb-character { visibility: hidden; }
+.mmb-character, .mmb-opening-eyes, .mmb-wink-eyes, .mmb-orb-poster { position: absolute; inset: 0; }
 .mmb-orb-poster { width: 100%; height: 100%; }
 .mmb-intro-rig:not([data-intro-logo]) .mmb-orb-poster { display: none; }
 .mmb-orb-surface {

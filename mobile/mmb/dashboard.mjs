@@ -1,13 +1,9 @@
+import { balanceKopecks, balanceText } from './account-balance.mjs';
 import { createCompanyNav } from './accountant.mjs';
 import { playBalance } from './character/player.min.mjs';
 
 const artwork = new URL('../media/mmb/dashboard/', import.meta.url);
 const sharedArtwork = new URL('../media/dashboard/', import.meta.url);
-
-const balanceKopecks = 57_088_095;
-const balanceText = new Intl.NumberFormat('ru-RU', {
-  style: 'currency', currency: 'RUB',
-}).format(balanceKopecks / 100);
 
 const initialPoints = 12_000;
 const exchangeAmount = 4_000;
@@ -18,13 +14,45 @@ export const rewards = {
   remaining: formatPoints(initialPoints - exchangeAmount),
 };
 
-export function enterDashboard(page, signal) {
-  return playBalance(page.querySelector('.mmb-funds-total'), balanceKopecks, signal);
+export function enterDashboard(page, signal, revealDuration = 0) {
+  return playBalance(page.querySelector('.mmb-funds-total'), balanceKopecks, signal, revealDuration);
 }
 
 function image(name, className = '', base = artwork) {
   return `<img alt="" draggable="false" class="${className}" src="${new URL(name, base).href}">`;
 }
+
+// Slides are prepared off-DOM and can be reattached on Back.
+class FoundationCard extends HTMLElement {
+  #visibility;
+
+  connectedCallback() {
+    const video = this.querySelector('video');
+    video.muted = true;
+    const visibility = this.#visibility = new IntersectionObserver(entries => {
+      if (this.#visibility !== visibility) return;
+      if (entries.at(-1).isIntersecting) {
+        video.autoplay = true;
+        void video.play().catch(() => {
+          // Native autoplay can retry when the browser permits playback.
+        });
+      } else {
+        video.autoplay = false;
+        video.pause();
+      }
+    });
+    visibility.observe(video);
+  }
+
+  disconnectedCallback() {
+    this.#visibility.disconnect();
+    this.#visibility = undefined;
+    const video = this.querySelector('video');
+    video.autoplay = false;
+    video.pause();
+  }
+}
+customElements.define('foundation-card', FoundationCard);
 
 function task(title, file, base = sharedArtwork) {
   return `<li>${image(file, 'mmb-task-art', base)}
@@ -76,10 +104,17 @@ export function createDashboard(points = rewards.available) {
         </div>
       </section>
       <section class="mmb-offers" aria-label="Предложения">
-        <div class="mmb-foundation"><div class="mmb-foundation-card">
-          ${image('business-foundation.webp', 'mmb-foundation-portrait')}
+        <div class="mmb-foundation"><foundation-card class="mmb-foundation-card">
+          <span class="mmb-foundation-media" aria-hidden="true">
+            ${image('business-foundation.webp')}
+            <video class="mmb-foundation-portrait" muted playsinline loop disablepictureinpicture preload="none"
+              poster="${artwork}business-foundation.webp">
+              <source src="${artwork}business-foundation.webm" type='video/webm; codecs="vp9"'>
+              <source src="${artwork}business-foundation.mp4" type="video/mp4">
+            </video>
+          </span>
           <h2 class="db-title">Фонд немалого<br>бизнеса</h2><p>Поддержка бизнеса<br>по всей стране</p>
-        </div></div>
+        </foundation-card></div>
         <div class="mmb-guarantee"><div class="mmb-guarantee-art">${image('guarantee.webp')}</div>
           <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10+ лет</p>
         </div>
@@ -138,7 +173,7 @@ export function createDashboard(points = rewards.available) {
         </section>
       </div>
     </div>`;
-  viewport.prepend(createCompanyNav({
+  viewport.prepend(createCompanyNav(viewport, {
     company: 'ИП Высоцкий Виктор Владимирович',
     role: 'Предприниматель',
     avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),

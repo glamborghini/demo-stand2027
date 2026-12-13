@@ -5,11 +5,13 @@ import { flushSync } from 'react-dom';
 import { AIAssistant } from 'alchemy/src/components/AIAssistant/AIAssistant.tsx';
 import { AI_ASSISTANT_DEFAULTS } from 'alchemy/src/components/AIAssistant/AIAssistant.motion.ts';
 import { lottie } from 'alchemy/src/lib/lottie.ts';
+import openingEyes from 'alchemy/assets/components/ai-assistant/Logo-to-Idle.json';
 import setupEyes from '../../media/mmb/intro/alfie-setup-eyes.json';
 
 export function mountIntroCharacter(rig) {
   const component = createRoot(rig.querySelector('.mmb-character'));
-  const state = { logo: true, mode: 'idle', target: null, reaction: null, settings: AI_ASSISTANT_DEFAULTS };
+  const neutral = { ...AI_ASSISTANT_DEFAULTS, idleAmount: 0, blinkInterval: Infinity };
+  const state = { logo: false, mode: 'idle', target: null, reaction: null, settings: neutral };
   function render() {
     component.render(createElement(AIAssistant, {
       background: 'main', ...state,
@@ -17,6 +19,14 @@ export function mountIntroCharacter(rig) {
   }
   flushSync(render);
   const privacy = createPrivacyEyes(rig);
+  const openingHost = document.createElement('div');
+  openingHost.className = 'mmb-opening-eyes';
+  openingHost.hidden = true;
+  rig.append(openingHost);
+  const opening = lottie.loadAnimation({
+    container: openingHost, renderer: 'svg', animationData: structuredClone(openingEyes),
+    autoplay: false, loop: false, rendererSettings: { viewBoxSize: '280 280 560 560', focusable: false },
+  });
   const winkHost = document.createElement('div');
   winkHost.className = 'mmb-wink-eyes';
   winkHost.hidden = true;
@@ -30,16 +40,23 @@ export function mountIntroCharacter(rig) {
       // Let the gaze spring settle during the flight into the centered Lottie pose.
       state.mode = 'idle';
       state.target = null;
-      state.settings = { ...AI_ASSISTANT_DEFAULTS, idleAmount: 0, blinkInterval: Infinity };
+      state.settings = neutral;
       render();
     },
     showSetupEyes(progress) {
       wink.goToAndStop(progress * (wink.totalFrames - 1), true);
       winkHost.hidden = false;
     },
-    revealEyes() {
+    showOpeningEyes(progress) {
+      if (!opening.isLoaded) return;
+      opening.goToAndStop(progress * (opening.totalFrames - 1), true);
+      openingHost.hidden = false;
       delete rig.dataset.introLogo;
-      state.logo = false;
+    },
+    revealEyes() {
+      openingHost.hidden = true;
+      delete rig.dataset.introLogo;
+      state.settings = AI_ASSISTANT_DEFAULTS;
       render();
     },
     closeForInput(at) {
@@ -65,6 +82,8 @@ export function mountIntroCharacter(rig) {
       render();
     },
     destroy() {
+      opening.destroy();
+      openingHost.remove();
       wink.destroy();
       winkHost.remove();
       privacy.destroy();

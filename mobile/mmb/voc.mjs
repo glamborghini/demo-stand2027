@@ -5,7 +5,7 @@ import { playTapRing } from './login.mjs';
 import { waitFor } from './scene-time.mjs';
 
 const question = 'Поделитесь, насколько вы довольны обменом баллов на рубли. Ваши отзывы помогают нам улучшать удобство и функциональность для вас';
-const reply = 'Наши разработчики уже работают над решением. Мы обязательно сообщим<br>вам о результате.';
+const reply = 'Наши разработчики уже работают над решением. Мы обязательно сообщим<br>вам о результате';
 const selected = 3;
 
 class SurveyCharacter extends HTMLElement {

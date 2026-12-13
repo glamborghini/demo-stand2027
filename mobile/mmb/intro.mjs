@@ -3,6 +3,16 @@ import { mountIntroCharacter } from './character/player.min.mjs';
 
 const media = name => new URL('../media/mmb/intro/' + name, import.meta.url).href;
 
+const flyInEnd = 1.175;
+const eyesEnd = flyInEnd + 59 / 60; // Last frame of Alchemy’s 60 fps Logo-to-Idle clip.
+// Opening anchors in container units, shared by the keyframes and distance calculation.
+const startBelow = 13.3; // cqw below the bottom
+const centerHeight = 59; // cqh
+const dockX = 24.55; // cqw
+const dockY = 21.82; // cqw
+// The name appears as docking starts. Rebase the original copy/form beats together.
+const openingTrim = 4.98 - eyesEnd;
+
 // Mobile scene beats in seconds, with the editorial holds from the desktop introSceneTimeline.
 const holds = [
   [8.03, .3], [8.28, .7], [9.68, .5],
@@ -10,7 +20,7 @@ const holds = [
   [15.88, .3], [16.18, .7], [17.58, .5], [22.88, .5],
 ];
 function timeAt(seconds) {
-  return holds.reduce((time, [beat, hold]) => time + (seconds >= beat ? hold : 0), seconds);
+  return holds.reduce((time, [beat, hold]) => time + (seconds >= beat ? hold : 0), seconds - openingTrim);
 }
 const duration = timeAt(31.08);
 const setupArrival = 24.76;
@@ -21,9 +31,9 @@ const steps = [
   { title: 'Введите код', from: 6.82, until: 10.16, promptAt: 7.16,
     prompt: 'Отправил код в сообщении на +7\u00a0···\u00a0···\u00a082\u201131', replyAt: 8.88, reply: 'Отлично, код подходит' },
   { title: 'Установите пароль', from: 10.8, until: 14.48, promptAt: 11.14,
-    prompt: 'Вы вошли с временным паролем. Для безопасности создайте новый.', replyAt: 13.28, reply: 'Принято, спасибо' },
+    prompt: 'Вы вошли с временным паролем. Для безопасности создайте новый', replyAt: 13.28, reply: 'Принято, спасибо' },
   { title: 'Установите кодовое слово', from: 15.18, until: 17.78, promptAt: 15.33,
-    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт.', replyAt: 16.78, reply: 'Супер, сохранил' },
+    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт', replyAt: 16.78, reply: 'Супер, сохранил' },
   { title: 'Помогу настроить главный экран', from: 18.23, until: 23.24, promptAt: 18.63,
     prompt: 'Выберите один из вариантов. Потом можно будет поменять', replyAt: 22.41, reply: 'Отличный выбор' },
 ];
@@ -90,22 +100,31 @@ function setVisible(element, visible) {
 }
 
 const ease = 'cubic-bezier(.45,0,.55,1)';
-function orbFrames() {
+function dockArrivalTime(page) {
+  const { width, height } = page.getBoundingClientRect();
+  const cqw = width / 100;
+  const centerY = height * centerHeight / 100;
+  const flyDistance = height + startBelow * cqw - centerY;
+  const dockDistance = Math.hypot((50 - dockX) * cqw, centerY - dockY * cqw);
+  return eyesEnd + flyInEnd * dockDistance / flyDistance;
+}
+
+function orbFrames(dockArrival) {
   // Keep the vector scene at its original layout size. Move its center and
   // scale its rendered surface instead of resizing every child on each frame.
   const pose = (at, x, y, width) => ({
     transform: `translate(${x}, ${y}) translate(-50%, -50%) scale(${width / 89.32})`,
-    easing: ease, offset: timeAt(at) / duration,
+    easing: ease, offset: at / duration,
   });
   const center = (at, y, width) => pose(at, '50cqw', y, width);
-  const dock = at => pose(at, '24.55cqw', '21.82cqw', 10.91);
+  const dock = at => pose(at, `${dockX}cqw`, `${dockY}cqw`, 10.91);
   return [
-    center(0, 'calc(100cqh + 13.3cqw)', 89.32),
-    center(1.675, '56cqh', 90), center(2.335, '54cqh', 85),
-    center(4, '59cqh', 90),
-    center(4.5, '59cqh', 90), dock(6.46), dock(23.85),
-    center(setupArrival, '44cqh', 43), center(29.4, '44cqh', 43),
-    center(29.85, '46cqh', 45), center(30.36, '50cqh', 45), center(31.08, '50cqh', 45),
+    center(0, `calc(100cqh + ${startBelow}cqw)`, 89.32),
+    center(flyInEnd, `${centerHeight}cqh`, 90),
+    center(eyesEnd, `${centerHeight}cqh`, 90),
+    dock(dockArrival), dock(timeAt(23.85)),
+    center(winkStart, '44cqh', 43), center(timeAt(29.4), '44cqh', 43),
+    center(timeAt(29.85), '46cqh', 45), center(timeAt(30.36), '50cqh', 45), center(duration, '50cqh', 45),
   ];
 }
 
@@ -113,6 +132,7 @@ export async function playIntro(page, signal) {
   signal.throwIfAborted();
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const rig = page.querySelector('.mmb-intro-rig');
+  const dockArrival = dockArrivalTime(page);
   const characterHost = rig.querySelector('.mmb-character');
   const timed = Array.from(page.querySelectorAll('[data-in]'));
   delete page.dataset.finished;
@@ -145,8 +165,9 @@ export async function playIntro(page, signal) {
       });
     }, .55);
   }
-  cue(2.08, () => character.revealEyes());
-  cue(6.46, () => { rig.dataset.pose = 'dock'; });
+  // One clock drives the logo contour and the orb position through their shared endpoints.
+  events.push({ time: eyesEnd, action: () => character.revealEyes() },
+    { time: dockArrival, action: () => { rig.dataset.pose = 'dock'; } });
   // Acknowledge the prompt, then close and turn before the first value
   // appears. Keep both eyes closed until the confirmation beat.
   for (const [index, fill] of [8.1, 11.9, 16].entries()) {
@@ -178,7 +199,7 @@ export async function playIntro(page, signal) {
           movement?.cancel();
           movement = null;
           if (!preference.matches) {
-            movement = rig.animate(orbFrames(), { duration: duration * 1000, fill: 'both' });
+            movement = rig.animate(orbFrames(dockArrival), { duration: duration * 1000, fill: 'both' });
             movement.startTime = start;
           }
           clearTimeout(wake);
@@ -195,15 +216,18 @@ export async function playIntro(page, signal) {
         try {
           const sec = Math.max(0, (now - start) / 1000);
           while (next < events.length && events[next].time <= sec) events[next++].action(sec);
+          const duringOpening = sec >= flyInEnd && sec < eyesEnd;
+          if (duringOpening) character.showOpeningEyes(preference.matches ? 1 : (sec - flyInEnd) / (eyesEnd - flyInEnd));
           character.updatePrivacyEyes(sec, preference.matches);
           const duringWink = sec >= winkStart && sec < winkEnd;
           if (duringWink) {
             character.showSetupEyes(preference.matches ? 0 : (sec - winkStart) / (winkEnd - winkStart));
           }
           if (sec >= duration) return resolve();
-          const nextCue = Math.min(events[next]?.time ?? duration, sec < winkStart ? winkStart : duration);
+          const nextMotion = sec < flyInEnd ? flyInEnd : sec < winkStart ? winkStart : duration;
+          const nextCue = Math.min(events[next]?.time ?? duration, nextMotion);
           const delay = start + nextCue * 1000 - performance.now();
-          const animating = !preference.matches && (duringWink || rig.hasAttribute('data-private-eyes'));
+          const animating = !preference.matches && (duringOpening || duringWink || rig.hasAttribute('data-private-eyes'));
           // Wake ahead of the next cue and use the frame clock for the exact beat.
           if (animating || delay <= 32) frame = requestAnimationFrame(tick);
           else wake = setTimeout(() => { frame = requestAnimationFrame(tick); }, delay - 32);

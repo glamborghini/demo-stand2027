@@ -1,4 +1,5 @@
-import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
+import { cardRevealDuration, cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
+import { enterDashboard } from './dashboard.mjs';
 import { playTapRing } from './login.mjs';
 import { waitFor } from './scene-time.mjs';
 
@@ -207,7 +208,10 @@ function revealDashboard(row, layer, incoming, signal) {
   layer.append(coverLayer);
   incoming.style.transformOrigin = '0 0';
 
+  // Layout can take a frame. Give the prepared reels and the reveal the same time origin.
+  const reels = incoming.querySelector('.mmb-funds-total').getAnimations({ subtree: true });
   const started = performance.now();
+  for (const reel of reels) reel.startTime = started;
   return new Promise((resolve, reject) => {
     let frame;
     function cleanup() {
@@ -256,7 +260,10 @@ export async function playRoleTransition(page, signal) {
     const row = overlay.querySelector('[data-card="entrepreneur"]');
     await tap(row);
     signal.throwIfAborted();
-    return (layer, incoming, entranceSignal) => revealDashboard(row, layer, incoming, entranceSignal);
+    return {
+      enter: (incoming, entranceSignal) => enterDashboard(incoming, entranceSignal, cardRevealDuration),
+      reveal: (layer, incoming, entranceSignal) => revealDashboard(row, layer, incoming, entranceSignal),
+    };
   } catch (error) {
     if (!signal.aborted) {
       // Retry can replay onNext on this same dashboard after a failed scene.

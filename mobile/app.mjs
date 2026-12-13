@@ -153,12 +153,16 @@ function dismissLoadStatus() {
   loadStatus.hidden = true;
 }
 
-async function reveal(page, signal, transition) {
-  const previous = slide.firstElementChild;
+function mountPage(page) {
   const layer = document.createElement('div');
   layer.className = 'slide-page';
   layer.append(page);
   slide.append(layer);
+  return layer;
+}
+
+async function reveal(layer, page, signal, transition) {
+  const previous = layer.previousElementSibling;
   if (!previous) return;
 
   previous.inert = true;
@@ -246,7 +250,11 @@ async function showStep(target, playCurrent = false) {
       if (content instanceof HTMLImageElement) content.alt = frame.alt;
       controls.setStatus(showSlideStatus ? frame.status : null);
       index = step;
-      const entering = samePage ? undefined : reveal(content, signal, step === target ? transition : undefined);
+      const change = step === target ? transition : undefined;
+      const layer = samePage ? null : mountPage(content);
+      // Start the digit reels at full-size geometry before the role card scales the dashboard.
+      const transitionEntry = layer && change?.enter(content, signal);
+      const entering = layer ? reveal(layer, content, signal, change?.reveal) : undefined;
       const opening = mode === 'intro';
       if (opening) setMode('opening');
       const openCard = opening
@@ -266,13 +274,7 @@ async function showStep(target, playCurrent = false) {
         setBusy(true, true, skip);
         warmRoute();
       });
-      // Balance rolls measure digit cells in the dashboard's final geometry.
-      if (transition && step === target) {
-        await entrance;
-        if (!signal.aborted) await enter?.(content, signal);
-      } else {
-        await Promise.all([entrance, enter?.(content, signal)]);
-      }
+      await Promise.all([entrance, transitionEntry ?? enter?.(content, signal)]);
       if (signal.aborted || !frame.autoAdvance) break;
     }
   } catch (error) {

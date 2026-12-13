@@ -1,3 +1,4 @@
+import { balanceKopecks, balanceText } from './account-balance.mjs';
 import { playBalance } from './character/player.min.mjs';
 
 const artwork = new URL('../media/mmb/accountant/', import.meta.url);
@@ -5,7 +6,7 @@ const dashboardArt = new URL('../media/dashboard/', import.meta.url);
 const taskArt = new URL('../media/mmb/dashboard/', import.meta.url);
 const image = (name, base = artwork) => `<img alt="" draggable="false" src="${new URL(name, base).href}">`;
 
-export function createCompanyNav({ company, role, avatars }) {
+export function createCompanyNav(viewport, { company, role, avatars }) {
   const nav = document.createElement('header');
   nav.className = 'company-nav';
   nav.innerHTML = `<div class="company-avatars"></div>
@@ -20,6 +21,22 @@ export function createCompanyNav({ company, role, avatars }) {
   const [name, subtitle] = nav.querySelectorAll('.company-tab span');
   name.textContent = company;
   subtitle.textContent = role;
+  // CompanyHub's header follows travel since the last frame. Reversing the
+  // scroll expands it even when the dashboard is still well below the top.
+  let previousOffset = 0;
+  let collapse = 0;
+  viewport.addEventListener('scroll', () => {
+    const offset = viewport.scrollTop;
+    const distance = 80 * viewport.clientWidth / 440;
+    const next = offset > 0 && distance > 0
+      ? Math.min(1, Math.max(0, collapse + (offset - previousOffset) / distance))
+      : 0;
+    previousOffset = offset;
+    if (collapse !== next) {
+      collapse = next;
+      nav.style.setProperty('--nav-collapse', String(collapse));
+    }
+  }, { passive: true });
   return nav;
 }
 
@@ -69,11 +86,13 @@ export function createAccountant() {
   page.classList.add('accountant-dashboard');
   page.setAttribute('aria-label', 'Главная — Бухгалтер');
   const canvas = page.querySelector('.accounts-canvas');
+  canvas.querySelector('.accounts-total').textContent = balanceText;
   const viewport = document.createElement('div');
   viewport.dataset.dashboardScroll = '';
   page.append(viewport);
   viewport.append(canvas);
-  canvas.querySelector('.accounts-nav').replaceWith(createCompanyNav({
+  canvas.querySelector('.accounts-nav').remove();
+  viewport.prepend(createCompanyNav(viewport, {
     company: 'ООО «Умные и свободные»', role: 'Бухгалтер',
     avatars: ['user.webp', 'company.webp'].map(file => new URL(file, artwork).href),
   }));
@@ -90,5 +109,5 @@ export function createAccountant() {
 }
 
 export function enterAccountantBalance(page, signal) {
-  return playBalance(page.querySelector('.accounts-total'), 157_088_095, signal);
+  return playBalance(page.querySelector('.accounts-total'), balanceKopecks, signal);
 }

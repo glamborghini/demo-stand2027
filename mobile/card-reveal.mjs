@@ -1,6 +1,8 @@
 // Both role pickers open their selected card into the same player window.
+export const cardRevealDuration = 350;
+
 export function cardRevealProgress(elapsedMs) {
-  const t = Math.min(1, Math.max(0, elapsedMs / 350));
+  const t = Math.min(1, Math.max(0, elapsedMs / cardRevealDuration));
   return 1 - (1 - t) ** 3;
 }
 

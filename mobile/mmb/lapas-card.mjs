@@ -14,7 +14,7 @@ const companies = [
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>Вы в топ-14% магазинов для животных в&nbsp;Москве</small>' : '';
+  const hint = index === 0 ? '<small>Вы в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
@@ -73,13 +73,17 @@ export function createCard(showRanking = false) {
       </div>
       <div class="lapas-close" aria-label="Закрыть" data-card><img src="${art}close.svg" alt=""></div>
       <div class="lapas-details">
-        <div class="lapas-title"><div class="lapas-mark"><img src="${art}lapas.png" alt=""></div><h2>LAPA’S</h2></div>
-        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
-        <div class="lapas-category"><div class="lapas-badge" data-card><img src="${art}cup.svg" alt=""><span>#1</span></div>
-          <span>товары для животных</span></div>
+        <div class="lapas-badge" data-card>
+          <picture>
+            <source media="(prefers-reduced-motion: no-preference)" srcset="${art}lapas-trophy.webp">
+            <img src="${art}lapas-trophy.png" width="120" height="168" alt="LAPA’S, первое место">
+          </picture>
+        </div>
+        <h2 class="lapas-category">Товары для животных</h2>
+        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем<br>сезонные коллекции небольшими тиражами.</p>
       </div>
       <section class="lapas-ranking" aria-label="Рейтинг магазинов" ${showRanking ? '' : 'hidden'}>
-        <header><span>Москва</span><span>Товары для животных</span></header>
+        <header>Москва</header>
         <ol>${companies.map(rankingRow).join('')}</ol>
       </section>
     </section></div>`;

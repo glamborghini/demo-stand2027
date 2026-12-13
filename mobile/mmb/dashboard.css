@@ -13,7 +13,7 @@
 }
 
 .mmb-dashboard [data-dashboard-scroll] { position: relative; height: 100%; overflow: hidden; }
-.mmb-dashboard [data-dashboard-scroll] > .company-nav { position: absolute; z-index: 1; inset: 0 0 auto; }
+.mmb-dashboard [data-dashboard-scroll] > .company-nav { margin-bottom: -100em; }
 
 /* The 440-unit Figma artboard scales with the slide, independently of its crop height. */
 .mmb-dashboard-content {
@@ -80,8 +80,20 @@
 .mmb-guarantee-art img { position: absolute; width: 179.1%; height: 161.67%; top: -36.85%; left: -48.24%; }
 .mmb-foundation { background: rgb(239 49 36 / 30%); }
 .mmb-foundation-card { position: absolute; inset: 3em -2em -3em 2em; overflow: hidden; padding: 20em; border-radius: 24em; background: #db271b; transform: rotate(-3.25deg); color: rgb(255 255 255 / 94%); }
+.mmb-foundation-card :is(h2, p) { position: relative; }
 .mmb-foundation-card p { margin-top: calc(4em / 14); font-size: 14em; line-height: 1.43; }
-.mmb-foundation-portrait { position: absolute; left: 131em; top: -.8em; width: 219.62em; height: 127.62em; transform: rotate(-.56deg); mask: url('../media/mmb/dashboard/business-foundation-mask.svg') center / 100% 100% no-repeat; }
+.mmb-foundation-media {
+  position: absolute; left: 131em; top: -.8em; width: 219.62em; height: 127.62em;
+  transform: rotate(-.56deg);
+}
+.mmb-foundation-media > :is(img, video) {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%;
+}
+/* The poster and the playing film share the same red edge. */
+.mmb-foundation-media::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to right, #db271b 5.2%, transparent 31.7%);
+}
 
 .mmb-shortcuts { padding-block: 8em; height: 152em; }
 .mmb-shortcut, .mmb-quick-links > div { background: white; border-radius: 24em; }

@@ -41,8 +41,12 @@ try {
   const required = new Set([
     ...Array.from(html.matchAll(/<link rel="stylesheet" href="\.\/(mobile\/[^"]+)"/g), match => match[1]),
     ...Object.values(slides).flat().flatMap(frame => frame.styles ?? []).map(path => join('mobile', path)),
+    media + 'mmb/dashboard/business-foundation.webm',
+    media + 'mmb/dashboard/business-foundation.mp4',
     media + 'mmb/rewards-exchange/rubles-loop.mp4',
     media + 'mmb/operations/lapas.mp4',
+    media + 'mmb/operations/lapas-trophy.webp',
+    media + 'mmb/operations/lapas-trophy.png',
     media + 'mmb/operations/poster.jpg',
     media + 'mmb/operations/feed/styrenealc-bold.woff2',
     ...['login', 'intro', 'dashboard', 'accountant', 'dashboard-tour', 'role-transition',

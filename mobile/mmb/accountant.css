@@ -1,11 +1,15 @@
 /* One em is one design unit in the 440-wide content window. */
 .company-nav {
+  --nav-collapse: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   height: 100em;
-  padding: 30em 20em 10em;
+  padding: 30em 20em calc(10em + 17em * var(--nav-collapse));
   font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
   color: rgb(3 3 6 / 88%);
 }
@@ -25,6 +29,23 @@
 .company-tab span:last-child { color: rgb(5 8 29 / 38%); }
 .company-notifications { width: 52em; height: 52em; }
 .company-notifications img { width: 24em; }
+
+/* The three controls converge on the pinned 184 × 43 capsule. */
+.company-nav > .company-tab {
+  position: relative;
+  z-index: 1;
+  width: calc(251em - 67em * var(--nav-collapse));
+  height: calc(60em - 17em * var(--nav-collapse));
+  translate: calc(-12.435em * var(--nav-collapse)) 0;
+}
+.company-nav .company-tab span:first-child { font-size: calc(15em - 2em * var(--nav-collapse)); }
+.company-nav .company-tab span:last-child { font-size: calc(15em - 3em * var(--nav-collapse)); }
+.company-nav > :is(.company-avatars, .company-notifications) {
+  opacity: clamp(0, calc(1 - var(--nav-collapse) / .65), 1);
+  scale: calc(1 - .35 * var(--nav-collapse));
+}
+.company-nav > .company-avatars { translate: calc(91.065em * var(--nav-collapse)) 0; }
+.company-nav > .company-notifications { translate: calc(-103.5em * var(--nav-collapse)) 0; }
 
 .accountant-dashboard { position: relative; height: 100%; overflow: hidden; }
 .accountant-dashboard [data-dashboard-scroll] { height: 100%; overflow: hidden; }
