@@ -1,24 +1,76 @@
 import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
-import { createDashboard, rewards } from './dashboard.mjs';
+import { afterExchange } from './account-balance.mjs';
+import { createDashboard } from './dashboard.mjs';
 import { playTapRing } from './login.mjs';
 import { motion } from './rewards-chat.mjs';
 
 const art = new URL('../media/mmb/operations/', import.meta.url);
 
 const companies = [
-  ['lapas', 'ИП Царева Кристина Дмитриевна', '92.4'],
-  ['staya', 'ООО «Стая»', '91.7'],
-  ['temp', 'ООО «ТЕМП»', '90.8'],
-  ['strelka', 'ООО «Стрелка»', '87.9'],
-  ['gravity', 'ООО «Гравити Шлейки»', '82.7'],
+  ['lapas', 'ИП Царева Кристина Дмитриевна', '92,4'],
+  ['staya', 'ООО «Стая»', '91,7'],
+  ['temp', 'ООО «ТЕМП»', '90,8'],
+  ['strelka', 'ООО «Стрелка»', '87,9'],
+  ['gravity', 'ООО «Гравити Шлейки»', '82,7'],
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>Вы в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
+  const hint = index === 0 ? '<small>LAPA’S в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
     <div class="lapas-score"><span>${score}</span>${medal}</div></li>`;
+}
+
+const films = [
+  ['lapas.webm', 'video/webm; codecs="vp9"'],
+  ['lapas.mp4', 'video/mp4'],
+];
+let cachedFilm;
+let download;
+
+function canWarmFilm() {
+  return !navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function createFilm() {
+  const film = document.createElement('video');
+  film.defaultMuted = true;
+  film.muted = true;
+  film.playsInline = true;
+  film.loop = true;
+  film.disablePictureInPicture = true;
+  film.setAttribute('aria-hidden', 'true');
+  film.preload = canWarmFilm() ? 'auto' : 'none';
+  film.poster = new URL('poster.jpg', art).href;
+  for (const [file, type] of films) {
+    const source = document.createElement('source');
+    source.type = type;
+    source.src = cachedFilm?.file === file ? cachedFilm.url : new URL(file, art).href;
+    film.append(source);
+  }
+  return film;
+}
+
+export async function warmLapasVideo() {
+  if (cachedFilm || download || !canWarmFilm()) return;
+  const probe = document.createElement('video');
+  const supported = films.find(([, type]) => probe.canPlayType(type));
+  if (!supported) return;
+  const [file] = supported;
+  const controller = download = new AbortController();
+  try {
+    // A full response can be reused by the HTTP cache across visits. Native
+    // media range responses are not consistently cached across browsers.
+    const response = await fetch(new URL(file, art), { priority: 'low', signal: controller.signal });
+    if (!response.ok) return;
+    const blob = await response.blob();
+    if (!controller.signal.aborted && blob.size) cachedFilm = { file, url: URL.createObjectURL(blob) };
+  } catch {
+    // On a miss or interruption the card streams from its normal sources.
+  } finally {
+    download = undefined;
+  }
 }
 
 // The same element stays connected across both presenter checkpoints.
@@ -26,7 +78,12 @@ class LapasCard extends HTMLElement {
   #playback;
 
   connectedCallback() {
-    const video = this.querySelector('video');
+    let video = this.querySelector('video');
+    if (!video) {
+      download?.abort();
+      video = createFilm();
+      this.querySelector('.lapas-film').prepend(video);
+    }
     const poster = this.querySelector('.lapas-poster');
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const playback = this.#playback = new AbortController();
@@ -66,9 +123,6 @@ export function createCard(showRanking = false) {
     <div class="lapas-backdrop"><img src="${art}sheet-back.svg" alt=""></div>
     <div class="lapas-window"><section class="lapas-sheet">
       <div class="lapas-film">
-        <video muted playsinline loop disablepictureinpicture
-          preload="${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'auto'}" aria-hidden="true"
-          src="${art}lapas.mp4" poster="${art}poster.jpg"></video>
         <img class="lapas-poster" alt="" data-optional-art hidden>
       </div>
       <div class="lapas-close" aria-label="Закрыть" data-card><img src="${art}close.svg" alt=""></div>
@@ -87,11 +141,12 @@ export function createCard(showRanking = false) {
         <ol>${companies.map(rankingRow).join('')}</ol>
       </section>
     </section></div>`;
+  if (!download) card.querySelector('.lapas-film').prepend(createFilm());
   return card;
 }
 
 export function createCardPage(showRanking) {
-  const page = createDashboard(rewards.remaining);
+  const page = createDashboard(afterExchange);
   page.firstElementChild.inert = true;
   page.append(createCard(showRanking));
   return page;

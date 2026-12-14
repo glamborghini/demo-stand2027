@@ -76,7 +76,10 @@ const answeredChat = {
   styles: entrepreneur.styles,
   status: 'done',
   alt: 'Ответ помощника об обмене баллов на рубли',
-  warm: async page => (await import('./mmb/rewards-exchange.mjs')).warmExchange(page),
+  warm: page => Promise.all([
+    import('./mmb/rewards-exchange.mjs').then(scene => scene.warmExchange(page)),
+    import('./mmb/lapas-card.mjs').then(scene => scene.warmLapasVideo()),
+  ]),
   create: async () => {
     const page = await entrepreneur.create();
     (await import('./mmb/rewards-chat.mjs')).setAnsweredChat(page);
@@ -91,8 +94,8 @@ const returnedDashboard = {
   status: 'done',
   alt: 'Дашборд предпринимателя после обмена баллов',
   create: async () => {
-    const { createDashboard, rewards } = await import('./mmb/dashboard.mjs');
-    return createDashboard(rewards.remaining);
+    const { afterExchange } = await import('./mmb/account-balance.mjs');
+    return (await import('./mmb/dashboard.mjs')).createDashboard(afterExchange);
   },
 };
 const surveyQuestion = {

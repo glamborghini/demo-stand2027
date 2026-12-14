@@ -1,4 +1,5 @@
-import { balanceKopecks, balanceText } from './account-balance.mjs';
+import './scenario-date.mjs';
+import { beforeExchange } from './account-balance.mjs';
 import { playBalance } from './character/player.min.mjs';
 
 const artwork = new URL('../media/mmb/accountant/', import.meta.url);
@@ -6,20 +7,20 @@ const dashboardArt = new URL('../media/dashboard/', import.meta.url);
 const taskArt = new URL('../media/mmb/dashboard/', import.meta.url);
 const image = (name, base = artwork) => `<img alt="" draggable="false" src="${new URL(name, base).href}">`;
 
-export function createCompanyNav(viewport, { company, role, avatars }) {
+export function createCompanyNav(viewport, role) {
   const nav = document.createElement('header');
   nav.className = 'company-nav';
   nav.innerHTML = `<div class="company-avatars"></div>
     <div class="company-tab" data-company-tab><span></span><span></span></div>
     <div class="company-notifications" aria-label="Уведомления">${image('bell.svg', dashboardArt)}</div>`;
-  for (const url of avatars) {
+  for (const file of ['user.webp', 'company.webp']) {
     const portrait = document.createElement('img');
     portrait.alt = '';
-    portrait.src = url;
+    portrait.src = new URL(file, artwork).href;
     nav.firstElementChild.append(portrait);
   }
   const [name, subtitle] = nav.querySelectorAll('.company-tab span');
-  name.textContent = company;
+  name.textContent = 'ООО «Умные и свободные»';
   subtitle.textContent = role;
   // CompanyHub's header follows travel since the last frame. Reversing the
   // scroll expands it even when the dashboard is still well below the top.
@@ -73,10 +74,10 @@ function partners() {
 
 function analytics() {
   return `${heading('Финансовая аналитика')}<div class="accountant-analytics">
-    <div><span class="accounts-text">Доходы и списания за октябрь</span>
+    <div><span class="accounts-text">Доходы и списания за <scenario-date kind="previous-month"></scenario-date></span>
       <div class="accountant-totals"><strong>158 970,22 ₽</strong><strong>72 309,13 ₽</strong></div>
       <div class="accountant-meter" aria-hidden="true">${'<i></i>'.repeat(20)}</div></div>
-    <div><strong>Комиссии в сентябрь</strong><div class="accountant-chart">${image('fees-chart.svg')}<b>4 503</b></div></div>
+    <div><strong>Комиссии за <scenario-date kind="previous-month"></scenario-date></strong><div class="accountant-chart">${image('fees-chart.svg')}<b>4 503</b></div></div>
   </div>`;
 }
 
@@ -86,16 +87,14 @@ export function createAccountant() {
   page.classList.add('accountant-dashboard');
   page.setAttribute('aria-label', 'Главная — Бухгалтер');
   const canvas = page.querySelector('.accounts-canvas');
-  canvas.querySelector('.accounts-total').textContent = balanceText;
+  canvas.querySelector('.accounts-total').textContent = beforeExchange.balanceText;
+  canvas.querySelector('.accounts-score strong').textContent = beforeExchange.pointsText;
   const viewport = document.createElement('div');
   viewport.dataset.dashboardScroll = '';
   page.append(viewport);
   viewport.append(canvas);
   canvas.querySelector('.accounts-nav').remove();
-  viewport.prepend(createCompanyNav(viewport, {
-    company: 'ООО «Умные и свободные»', role: 'Бухгалтер',
-    avatars: ['user.webp', 'company.webp'].map(file => new URL(file, artwork).href),
-  }));
+  viewport.prepend(createCompanyNav(viewport, 'Бухгалтер'));
   const tasks = canvas.querySelector('.accounts-tasks');
   for (const [title, file] of [['Индикатор риска', 'task-risk.webp'], ['Выберите дополнительный способ…', 'task-extra.webp']]) {
     const item = tasks.firstElementChild.cloneNode(true);
@@ -109,5 +108,5 @@ export function createAccountant() {
 }
 
 export function enterAccountantBalance(page, signal) {
-  return playBalance(page.querySelector('.accounts-total'), balanceKopecks, signal);
+  return playBalance(page.querySelector('.accounts-total'), beforeExchange.kopecks, signal);
 }

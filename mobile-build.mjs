@@ -44,6 +44,7 @@ try {
     media + 'mmb/dashboard/business-foundation.webm',
     media + 'mmb/dashboard/business-foundation.mp4',
     media + 'mmb/rewards-exchange/rubles-loop.mp4',
+    media + 'mmb/operations/lapas.webm',
     media + 'mmb/operations/lapas.mp4',
     media + 'mmb/operations/lapas-trophy.webp',
     media + 'mmb/operations/lapas-trophy.png',

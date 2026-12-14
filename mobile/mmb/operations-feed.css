@@ -45,4 +45,4 @@
 .operations-amount strong { letter-spacing: .00588em; }
 .operations-details p:nth-child(2), .operations-details p:nth-child(3) { color: rgb(4 4 19 / 55%); }
 .operations-details .operations-status { margin-top: calc(2em / 15); color: #2a77ef; }
-.operations-row.executed :is(.operations-amount, .operations-status) { color: #0d9336; }
+.operations-row.executed :is(.operations-amount.incoming, .operations-status) { color: #0d9336; }

@@ -31,7 +31,7 @@ const steps = [
   { title: 'Введите код', from: 6.82, until: 10.16, promptAt: 7.16,
     prompt: 'Отправил код в сообщении на +7\u00a0···\u00a0···\u00a082\u201131', replyAt: 8.88, reply: 'Отлично, код подходит' },
   { title: 'Установите пароль', from: 10.8, until: 14.48, promptAt: 11.14,
-    prompt: 'Вы вошли с временным паролем. Для безопасности создайте новый', replyAt: 13.28, reply: 'Принято, спасибо' },
+    prompt: 'Замените временный пароль на постоянный', replyAt: 13.28, reply: 'Принято, спасибо' },
   { title: 'Установите кодовое слово', from: 15.18, until: 17.78, promptAt: 15.33,
     prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт', replyAt: 16.78, reply: 'Супер, сохранил' },
   { title: 'Помогу настроить главный экран', from: 18.23, until: 23.24, promptAt: 18.63,
@@ -68,7 +68,7 @@ export function createIntro() {
       ${steps.map(sceneText).join('')}
       <div class="mmb-intro-form" data-in="7.8" data-out="9.2">
         <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="8.1">0</span></i>').join('')}</div>
-        <p>Запросить повторно 00:58</p>
+        <p>Запросить код повторно через <span data-resend-countdown>00:58</span></p>
       </div>
       <div class="mmb-intro-form" data-in="11.6" data-out="13.6">
         ${field('Временный пароль', 8, 11.9)}${field('Новый пароль', 12, 12.2)}${field('Повторите новый пароль', 12, 12.5)}
@@ -154,6 +154,13 @@ export async function playIntro(page, signal) {
         for (const child of el.querySelectorAll('.mmb-shown')) setVisible(child, false);
       });
     }
+  }
+  const countdown = page.querySelector('[data-resend-countdown]');
+  const countdownStart = timeAt(7.8);
+  for (let elapsed = 0; countdownStart + elapsed < timeAt(9.2); elapsed++) {
+    events.push({ time: countdownStart + elapsed, action: () => {
+      countdown.textContent = '00:' + String(58 - elapsed).padStart(2, '0');
+    } });
   }
   for (const el of page.querySelectorAll('[data-submit], [data-card="accountant"]')) {
     const beat = el.dataset.submit ? Number(el.dataset.submit) : 21.7;

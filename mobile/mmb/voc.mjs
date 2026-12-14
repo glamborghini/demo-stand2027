@@ -1,11 +1,12 @@
-import { createDashboard, rewards } from './dashboard.mjs';
+import { afterExchange } from './account-balance.mjs';
+import { createDashboard } from './dashboard.mjs';
 import { mountIntroCharacter } from './character/player.min.mjs';
 import { motion } from './rewards-chat.mjs';
 import { playTapRing } from './login.mjs';
 import { waitFor } from './scene-time.mjs';
 
-const question = 'Поделитесь, насколько вы довольны обменом баллов на рубли. Ваши отзывы помогают нам улучшать удобство и функциональность для вас';
-const reply = 'Наши разработчики уже работают над решением. Мы обязательно сообщим<br>вам о результате';
+const question = 'Насколько удобно было обменять баллы на рубли? Оцените обмен от 1 до 5.';
+const reply = 'Спасибо за оценку! Учтём её, когда будем улучшать обмен баллов.';
 const selected = 3;
 
 class SurveyCharacter extends HTMLElement {
@@ -26,7 +27,7 @@ function showCard(page, answered) {
   card.setAttribute('aria-label', 'Опрос об обмене баллов');
   card.toggleAttribute('data-reply', answered);
   card.innerHTML = `<voc-character aria-hidden="true"></voc-character>
-    <div class="voc-copy"><strong>Ваше мнение – это важно</strong>
+    <div class="voc-copy"><strong>Обмен баллов</strong>
     <div class="voc-lines" aria-live="polite"><p>${answered ? reply : question}</p></div></div>
     <div class="voc-stars" role="img" aria-label="Оценка не выбрана" ${answered ? 'hidden' : ''}>
     ${[1,2,3,4,5].map(n => `<div class="voc-slot"><span class="voc-star"><i></i><b>${n}</b></span></div>`).join('')}</div>`;
@@ -35,7 +36,7 @@ function showCard(page, answered) {
 }
 
 export function createSurveyPage(answered) {
-  const page = createDashboard(rewards.remaining);
+  const page = createDashboard(afterExchange);
   showCard(page, answered);
   return page;
 }

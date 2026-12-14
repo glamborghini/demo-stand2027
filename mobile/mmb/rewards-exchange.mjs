@@ -1,5 +1,6 @@
+import './scenario-date.mjs';
 import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
-import { rewards } from './dashboard.mjs';
+import { afterExchange, beforeExchange, displayAccount, exchangeAmount } from './account-balance.mjs';
 import { playTapRing } from './login.mjs';
 import { clearRewardsChat, setAnsweredChat } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
@@ -26,12 +27,12 @@ function catalog() {
   ];
   return `<section class="rx-catalog rx-screen" aria-label="Альфа-Выгодно">
     <header class="rx-nav">${back}<div class="rx-level rx-glass">${image('silver.webp', 'rx-medal')}
-      <div><small>Уровень в сентябре</small><span class="rx-level-name"><b>Серебряный</b>${image('level-expand.svg')}</span></div>
-      <div class="rx-total"><b>${rewards.available}</b>${image('points.svg')}</div></div></header>
+      <div><small>Уровень в <scenario-date kind="current-month-in"></scenario-date></small><span class="rx-level-name"><b>Серебряный</b>${image('level-expand.svg')}</span></div>
+      <div class="rx-total"><b>${beforeExchange.pointsText}</b>${image('points.svg')}</div></div></header>
     <div class="rx-heading"><h2>Альфа-Выгодно</h2>${image('help.svg')}</div>
     <div class="rx-offers"><div class="rx-widget" data-rx-widget>
       <b>Рубли за баллы</b><span>1 балл = 1 ₽</span><div class="rx-get" data-rx-get data-card><b>Получить</b></div></div>
-      <div class="rx-widget"><b>Кэшбэк<br>в сентябре</b><span>3 категории</span><div class="rx-partners">${image('cafe.webp')}${image('shop.webp')}${image('delivery.svg')}</div></div>
+      <div class="rx-widget"><b>Кэшбэк<br>в <scenario-date kind="current-month-in"></scenario-date></b><span>3 категории</span><div class="rx-partners">${image('cafe.webp')}${image('shop.webp')}${image('delivery.svg')}</div></div>
       <div class="rx-mini-offers"><div><b>Баллы<br>за друга</b>${image('friend.webp')}</div><div><b>Игры<br>с призами</b>${image('prizes.webp')}</div></div>
     </div>
     <div class="rx-list"><h3>Тип предложения</h3>
@@ -44,13 +45,13 @@ function catalog() {
 
 function exchangeForm() {
   return `<div class="rx-form-mask rx-screen" hidden><section class="rx-form rx-screen" aria-label="Получить рубли">
-    <div class="rx-form-scroll"><div class="rx-status"><b>9:41</b><div>${image('signal.svg')}${image('wifi.svg')}${image('battery.svg')}</div></div>
+    <div class="rx-form-scroll"><div class="rx-status"><b><scenario-date kind="clock"></scenario-date></b><div>${image('signal.svg')}${image('wifi.svg')}${image('battery.svg')}</div></div>
     <header class="rx-form-nav">${back}</header>
     <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}
-      <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
-    </div><h2>Получить рубли</h2><p>Зачисляется на основной счёт и облагается налогом как доход</p></div>
-    <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В июне можно получить ещё <strong>${rewards.amount} ₽</strong></p>
-      <div class="rx-field"><span>${rewards.amount}</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
+      <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="${reducedMotion().matches || navigator.connection?.saveData ? 'none' : 'auto'}" disablepictureinpicture aria-hidden="true"></video>
+    </div><h2>Получить рубли</h2><p>Деньги поступят на основной счёт. Сумма обмена облагается налогом как доход</p></div>
+    <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В <scenario-date kind="current-month-in"></scenario-date> можно получить ещё <strong>${exchangeAmount} ₽</strong></p>
+      <div class="rx-field"><span>${exchangeAmount}</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
       <small>От 3 000, кратно 1 000. 1 балл = 1 ₽</small></div>
       <div class="rx-how"><b>Как это работает</b>${image('expand.svg')}</div>
       <div class="rx-store">${image('coin.webp')}<span>Баллы можно потратить<br>ещё и на витрине</span>${image('chevron.svg')}</div></div></div>
@@ -65,7 +66,7 @@ function resultView() {
       <svg class="rx-tick" viewBox="0 0 48 48" aria-hidden="true"><defs><mask id="rewards-tick-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
         <path d="M8 23 L20 35 L40 13" fill="none" stroke="white" stroke-width="12" />
       </mask></defs><image href="${new URL('check.svg', art).href}" width="48" height="48" mask="url(#rewards-tick-mask)" /></svg></div>
-      <b>Получено ${rewards.amount} ₽</b><p>Деньги поступят на счёт сразу,<br>редко — в течение дня</p></div></div>
+      <b>Получено ${exchangeAmount} ₽</b><p>Деньги зачислены на основной счёт</p></div></div>
     <div class="rx-footer"><div class="rx-action"><b>Ко всем предложениям</b></div></div></section>`;
 }
 
@@ -199,12 +200,12 @@ export async function playExchange(page, signal) {
     await waitFor(750, signal);
     await tap(result.querySelector('[data-rx-close]'));
     signal.throwIfAborted();
-    page.querySelector('.mmb-score b').textContent = rewards.remaining;
+    displayAccount(page, afterExchange);
     await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 400, signal);
     page.querySelector('.rewards-dashboard-content').inert = false;
   } catch (error) {
     if (!signal.aborted) {
-      page.querySelector('.mmb-score b').textContent = rewards.available;
+      displayAccount(page, beforeExchange);
       setAnsweredChat(page);
     }
     throw error;

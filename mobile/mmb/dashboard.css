@@ -70,7 +70,7 @@
 .mmb-risk-meter i { flex: 1; border-radius: 2em; background: rgb(38 55 88 / 6%); }
 .mmb-risk-meter i:nth-child(-n+4) { background: #23c27d; }
 .mmb-transfer-meter { height: 12em; border-radius: 12em; background: rgb(38 55 88 / 6%); overflow: hidden; }
-.mmb-transfer-meter::before { content: ''; display: block; height: 100%; width: 40em; background: linear-gradient(90deg, #298ac0, #3da8ea 25%, #21d07f 68%); }
+.mmb-transfer-meter::before { content: ''; display: block; height: 100%; width: 20%; background: linear-gradient(90deg, #298ac0, #3da8ea 25%, #21d07f 68%); }
 
 .mmb-offers { position: relative; gap: 12em; padding-block: 20em; height: 160em; }
 .mmb-offers > div { position: relative; flex: 0 0 282em; height: 120em; padding: 20em; border-radius: 24em; }
@@ -140,8 +140,8 @@
 .mmb-insight-amount { font-size: 22em; line-height: 1.2727; }
 .mmb-tax-meter { display: flex; height: 8em; gap: 4em; margin: 16em 0; }
 .mmb-tax-meter::before, .mmb-tax-meter::after { content: ''; border-radius: 4em; }
-.mmb-tax-meter::before { flex: 82; background: #9281ff; }
-.mmb-tax-meter::after { flex: 17; background: #ff54bd; }
+.mmb-tax-meter::before { flex: 45610; background: #9281ff; }
+.mmb-tax-meter::after { flex: 12695; background: #ff54bd; }
 .mmb-tax-row { display: flex; align-items: center; gap: .55em; font-size: 13em; line-height: 1.385; }
 .mmb-tax-row + .mmb-tax-row { margin-top: .62em; }
 .mmb-tax-row::before { content: ''; width: .62em; height: .62em; margin-right: .38em; border-radius: 50%; background: #9281ff; }
@@ -150,7 +150,7 @@
 .mmb-insights .mmb-orders { background: #d9eaff; }
 .mmb-orders > div { border-radius: 24em; background: white; }
 .mmb-orders p { display: flex; align-items: baseline; gap: 8em; margin-top: 16em; }
-.mmb-orders-meter { display: flex; align-items: center; height: 20em; margin-top: 4em; border-radius: 4em; background: linear-gradient(90deg, #8ad4f3 10%, white 10% 11%, #eceef0 11%); }
+.mmb-orders-meter { display: flex; align-items: center; height: 20em; margin-top: 4em; border-radius: 4em; background: linear-gradient(90deg, #8ad4f3 9%, white 9% 10%, #eceef0 10%); }
 .mmb-orders-meter.industry { background: linear-gradient(90deg, #0bb1e7 27%, white 27% 28%, #eceef0 28%); }
 .mmb-orders footer { display: flex; align-items: center; gap: 8em; min-height: 64em; padding: 12em 16em; }
 .mmb-orders footer img { width: 18em; }

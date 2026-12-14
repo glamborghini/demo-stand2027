@@ -1,21 +1,13 @@
-import { balanceKopecks, balanceText } from './account-balance.mjs';
+import './scenario-date.mjs';
+import { beforeExchange } from './account-balance.mjs';
 import { createCompanyNav } from './accountant.mjs';
 import { playBalance } from './character/player.min.mjs';
 
 const artwork = new URL('../media/mmb/dashboard/', import.meta.url);
 const sharedArtwork = new URL('../media/dashboard/', import.meta.url);
 
-const initialPoints = 12_000;
-const exchangeAmount = 4_000;
-const formatPoints = value => value.toLocaleString('ru-RU', { useGrouping: 'always' }).replaceAll('\u00a0', ' ');
-export const rewards = {
-  available: formatPoints(initialPoints),
-  amount: formatPoints(exchangeAmount),
-  remaining: formatPoints(initialPoints - exchangeAmount),
-};
-
 export function enterDashboard(page, signal, revealDuration = 0) {
-  return playBalance(page.querySelector('.mmb-funds-total'), balanceKopecks, signal, revealDuration);
+  return playBalance(page.querySelector('.mmb-funds-total'), beforeExchange.kopecks, signal, revealDuration);
 }
 
 function image(name, className = '', base = artwork) {
@@ -25,13 +17,14 @@ function image(name, className = '', base = artwork) {
 // Slides are prepared off-DOM and can be reattached on Back.
 class FoundationCard extends HTMLElement {
   #visibility;
+  #overlays;
 
   connectedCallback() {
     const video = this.querySelector('video');
     video.muted = true;
-    const visibility = this.#visibility = new IntersectionObserver(entries => {
-      if (this.#visibility !== visibility) return;
-      if (entries.at(-1).isIntersecting) {
+    let inViewport = false;
+    const syncPlayback = () => {
+      if (inViewport && !this.closest('[inert]')) {
         video.autoplay = true;
         void video.play().catch(() => {
           // Native autoplay can retry when the browser permits playback.
@@ -40,11 +33,22 @@ class FoundationCard extends HTMLElement {
         video.autoplay = false;
         video.pause();
       }
+    };
+    const visibility = this.#visibility = new IntersectionObserver(entries => {
+      if (this.#visibility !== visibility) return;
+      inViewport = entries.at(-1).isIntersecting;
+      syncPlayback();
     });
+    this.#overlays = new MutationObserver(syncPlayback);
+    // An open chat or company sheet can cover a video that still intersects the viewport.
+    for (const selector of ['.rewards-dashboard-content', '.rewards-dashboard-depth']) {
+      this.#overlays.observe(this.closest(selector), { attributeFilter: ['inert'] });
+    }
     visibility.observe(video);
   }
 
   disconnectedCallback() {
+    this.#overlays.disconnect();
     this.#visibility.disconnect();
     this.#visibility = undefined;
     const video = this.querySelector('video');
@@ -65,7 +69,7 @@ function recommendation(title, points, art) {
   return `<li>${image(art)}<b>${points}${image('task-point.svg', '', sharedArtwork)}</b><span>${title}</span></li>`;
 }
 
-export function createDashboard(points = rewards.available) {
+export function createDashboard(account = beforeExchange) {
   const page = document.createElement('div');
   page.className = 'mmb-dashboard';
   // The catalog shares the depth animation but stays accessible above the inert dashboard.
@@ -81,10 +85,10 @@ export function createDashboard(points = rewards.available) {
       <header class="mmb-funds">
         <div class="mmb-account-line">
           <div class="mmb-card-pair">${image('black-card.webp')}${image('red-card.webp')}</div>
-          <div class="mmb-score"><b>${points}</b>${image('points.svg', '', sharedArtwork)}</div>
-          <span class="db-body db-secondary">2 счёта</span>
+          <div class="mmb-score"><b>${account.pointsText}</b>${image('points.svg', '', sharedArtwork)}</div>
+          <span class="db-body db-secondary">4 счёта</span>
         </div>
-        <h1 class="mmb-funds-total" aria-label="${balanceText}">${balanceText}</h1>
+        <h1 class="mmb-funds-total" aria-label="${account.balanceText}">${account.balanceText}</h1>
         <div class="mmb-credit">${image('credit-percent.svg')}<span class="db-body">Кредит наличными 5 000 000 ₽</span>${image('credit-close.svg')}</div>
       </header>
       <div class="mmb-pay-actions">
@@ -116,7 +120,7 @@ export function createDashboard(points = rewards.available) {
           <h2 class="db-title">Фонд немалого<br>бизнеса</h2><p>Поддержка бизнеса<br>по всей стране</p>
         </foundation-card></div>
         <div class="mmb-guarantee"><div class="mmb-guarantee-art">${image('guarantee.webp')}</div>
-          <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10+ лет</p>
+          <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10 лет</p>
         </div>
       </section>
       <section class="mmb-shortcuts" aria-label="Быстрые действия">
@@ -139,10 +143,10 @@ export function createDashboard(points = rewards.available) {
           ${task('Выберите дополнительный способ…', 'task-extra.webp', artwork)}
         </ul>
         <div class="mmb-work-items">
-          <div class="mmb-loan-item"><i>${image('tax.svg')}</i><b>3</b><div><em>Завтра платёж</em><strong>Кредит</strong><small>от 3.07.2024</small></div></div>
+          <div class="mmb-loan-item"><i>${image('tax.svg')}</i><b>3</b><div><em>Завтра платёж</em><strong>Кредит</strong><small>от <scenario-date kind="loan-issued"></scenario-date></small></div></div>
           <div><strong>Подписать<br>и отправить</strong><small>Платежи</small><b>2</b></div>
           <div><strong>В работе<br>у банка</strong><small>Платежи</small><b>4</b></div>
-          <div><strong>Черновики</strong><small>Платежи, заявки</small><b>3</b></div>
+          <div><strong>Черновики</strong><small>Платежи, заявки</small><b>2</b></div>
           <div><strong>Отклонённые</strong><small>Реестры, платежи, заявки</small><b>2</b></div>
         </div>
       </section>
@@ -151,8 +155,8 @@ export function createDashboard(points = rewards.available) {
           <h2>Бухгалтерия${image('chevron.svg', '', sharedArtwork)}</h2>
           <p class="db-caption db-secondary">К оплате</p><strong class="mmb-insight-amount">58 305,00 ₽</strong>
           <div class="mmb-tax-meter"></div>
-          <div class="mmb-tax-row"><span>Налог УСН</span><span class="db-secondary">до 28.10.2026</span><strong>45 610,00 ₽</strong></div>
-          <div class="mmb-tax-row"><span>Страховой взнос</span><span class="db-secondary">до 3.11.2026</span><strong>12 695,00 ₽</strong></div>
+          <div class="mmb-tax-row"><span>Налог УСН</span><span class="db-secondary">до <scenario-date kind="tax-due"></scenario-date></span><strong>45 610,00 ₽</strong></div>
+          <div class="mmb-tax-row"><span>Страховой взнос</span><span class="db-secondary">до <scenario-date kind="contribution-due"></scenario-date></span><strong>12 695,00 ₽</strong></div>
         </section>
         <section class="mmb-orders">
           <div><h2>Доля онлайн-заказов</h2>
@@ -173,11 +177,7 @@ export function createDashboard(points = rewards.available) {
         </section>
       </div>
     </div>`;
-  viewport.prepend(createCompanyNav(viewport, {
-    company: 'ИП Высоцкий Виктор Владимирович',
-    role: 'Предприниматель',
-    avatars: ['owner-avatar.webp', 'owner-company.webp'].map(file => new URL(file, artwork).href),
-  }));
+  viewport.prepend(createCompanyNav(viewport, 'Предприниматель'));
   surface.append(viewport);
   surface.insertAdjacentHTML('beforeend', image('assistant.svg', 'mmb-assistant'));
   depth.append(surface);

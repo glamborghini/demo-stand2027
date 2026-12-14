@@ -22,8 +22,8 @@ function compactContent() {
   return `<div class="rewards-compact-content">
     ${character()}
     <span class="rewards-expand" data-card="expand" aria-label="Развернуть чат">${art('expand')}</span>
-    <div class="rewards-compact-copy"><strong>Виктор, дела идут хорошо</strong>
-      <p>Куда можно потратить баллы лояльности</p>
+    <div class="rewards-compact-copy"><strong>Анна, у вас есть баллы</strong>
+      <p>На что потратить баллы лояльности?</p>
       <span>${art('neuro-assistant-sign')}Узнать подробнее</span></div>
     <div class="rewards-compact-input"><span>Спросите меня</span><i>${art('compact-mic')}</i></div>
   </div>`;
@@ -37,7 +37,7 @@ function modalContent() {
       <i>${art('kebab')}</i><i>${art('cross')}</i>
     </header>
     <div class="rewards-chat-body">
-      <div class="rewards-chat-greeting"><strong>Виктор, дела идут хорошо</strong><span>Куда можно потратить баллы лояльности</span></div>
+      <div class="rewards-chat-greeting"><strong>Анна, у вас есть баллы</strong><span>На что потратить баллы лояльности?</span></div>
       <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite" hidden>
         <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
         <div class="rewards-thinking-status" role="status" hidden></div>
@@ -45,7 +45,7 @@ function modalContent() {
           <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
             `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
         <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
-          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел <span data-rewards-link>Получить рубли за баллы</span> → Обмен баллов → Получить рубли</p>
+          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Перейдите по ссылке <span data-rewards-link>Получить рубли за баллы</span> и нажмите «Получить» в карточке «Рубли за баллы».</p>
           <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
         <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-dark')}<span>${text}</span></div>`).join('')}</div>
       </div>
