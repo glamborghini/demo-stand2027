@@ -73,17 +73,18 @@
   width: fit-content;
   height: 48em;
   margin: 4em 0 16em 20em;
-  padding: 4em;
-  border-radius: 16em;
+  padding: 4em 8em 4em 4em;
+  border-radius: 32em;
   background: rgb(38 55 88 / 6%);
 }
+.mmb-current-role .mmb-role-portrait { border-radius: 50%; }
 .mmb-current-role .menu-body { padding-inline: .53333em; }
 .mmb-role-portrait {
   width: 40em;
   height: 40em;
   object-fit: cover;
 }
-.mmb-role-portrait:not(.ksb-role-portrait) {
+.mmb-role-row .mmb-role-portrait:not(.ksb-role-portrait) {
   mask: url('../media/mmb/roles/portrait-mask.png') center / contain no-repeat;
 }
 .mmb-companies-label { position: relative; margin-inline: 24em; padding-block: 17em 8em; }
