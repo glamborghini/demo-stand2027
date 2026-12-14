@@ -120,7 +120,6 @@
 .ksb-boss .mmb-role-wash { background:#0002; }
 .ksb-boss :is(.mmb-current-role,.mmb-company-all) { background:#ffffff11; }
 .ksb-boss .mmb-company-entry > b { margin-left:auto; font-size:20em; }
-.ksb-boss .mmb-role-portrait, .mmb-role-cover[data-card="expert"] .mmb-role-portrait { object-fit:cover; border-radius:12em; }
 .ksb-boss .mmb-company-logo img { width:100%; top:0; left:0; }
 
 .ksb-expert .ksb-status { display:none; }

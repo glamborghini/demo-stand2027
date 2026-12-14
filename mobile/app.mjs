@@ -10,7 +10,7 @@ const loadText = document.querySelector('#load-text');
 const retry = document.querySelector('#retry');
 const retryText = retry.firstElementChild;
 // Turn off after content review to restore the release playback lock.
-const allowAnimationSkip = true;
+const allowAnimationSkip = false;
 const showSlideStatus = false;
 const legacyStorageKey = 'alfa.board.mobile.completed.v1';
 

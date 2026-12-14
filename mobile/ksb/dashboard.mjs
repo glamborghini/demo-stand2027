@@ -64,15 +64,17 @@ function bossContent() {
 
 function prepareRoleMenu(page) {
   const overlay = warmRoleTransition(page);
+  // The KSB exports already include the Figma portrait mask.
+  for (const portrait of overlay.querySelectorAll('.mmb-role-portrait')) portrait.classList.add('ksb-role-portrait');
   const chip = overlay.querySelector('.mmb-current-role');
-  chip.querySelector('img').src = new URL('boss-portrait.webp', media);
+  chip.querySelector('img').src = new URL('boss-role.png', media);
   chip.querySelector('.menu-body').textContent = 'Альфа-Босс';
   const options = overlay.querySelector('.mmb-role-options');
   const [expert, boss] = options.children;
   options.prepend(boss);
   for (const [row, id, label, detail] of [[boss,'boss','Альфа-Босс','Для руководителя'],[expert,'expert','Финансовый эксперт','Для финансиста']]) {
     row.dataset.card = id;
-    row.querySelector('.mmb-role-portrait').src = new URL(id + '-portrait.webp', media);
+    row.querySelector('.mmb-role-portrait').src = new URL(id + '-role.png', media);
     row.querySelector('.menu-body').textContent = label;
     row.querySelector('.mmb-role-description').textContent = detail;
   }

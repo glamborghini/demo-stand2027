@@ -156,7 +156,7 @@ async function openMenu(overlay, menu, source, signal) {
     const transition = (el, frames) => animate(el, frames, 250, 0, 'cubic-bezier(.22,.72,.23,1)');
     transition(menu, [
       { transform: `translate(${start.left - end.left}px,${start.top - end.top}px)`, width: start.width + 'px',
-        height: start.height + 'px', borderRadius: start.height / 2 + 'px' },
+        height: start.height + 'px', borderRadius: material.borderRadius },
       { transform: 'none', width: end.width + 'px', height: end.height + 'px', borderRadius: '32em' },
     ]);
     transition(surface, [{ opacity: 1 }, { opacity: 0 }]);
