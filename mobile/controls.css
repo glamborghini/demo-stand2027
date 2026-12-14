@@ -80,8 +80,8 @@
 .player-controls__button:focus-visible { outline: 2px solid #957dff; outline-offset: 3px; }
 
 .player-controls__button[aria-disabled='true'] { cursor: default; }
-#app[data-mode='playing'] [data-action='next'][aria-disabled='true']:not([data-pressed]) .player-controls__caption {
-  color: rgb(3 3 6 / 54%);
+#app:is([data-mode='opening'], [data-mode='playing']) [data-action='next'][aria-disabled='true'] .player-controls__caption--forward {
+  color: rgb(0 0 0 / 35%);
 }
 
 .player-controls__caption {
@@ -92,6 +92,14 @@
   gap: calc(var(--control-height) * .069);
   white-space: nowrap;
   pointer-events: none;
+}
+
+.player-controls__caption--forward::after {
+  content: '';
+  width: calc(var(--control-height) * .34483);
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: url('./media/controls/forward.svg') center / contain no-repeat;
 }
 
 .player-controls__button img {

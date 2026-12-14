@@ -319,7 +319,8 @@ export function createControls(root, {onNext, onBack, onHome}) {
   const caption = document.createElement('span');
   caption.className = 'player-controls__caption';
   const word = document.createElement('span');
-  caption.append(word, makeIcon('forward'));
+  caption.append(word);
+  caption.classList.add('player-controls__caption--forward');
   const finalCaption = document.createElement('span');
   finalCaption.className = 'player-controls__caption';
   finalCaption.textContent = 'На главную';
