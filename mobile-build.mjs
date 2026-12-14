@@ -54,7 +54,7 @@ try {
     media + 'mmb/operations/poster.jpg',
     media + 'mmb/operations/feed/styrenealc-bold.woff2',
     ...['login', 'intro', 'dashboard', 'accountant', 'dashboard-tour', 'role-transition',
-      'rewards-chat', 'rewards-thinking', 'rewards-exchange', 'voc', 'operations', 'operations-feed',
+      'rewards-chat', 'rewards-thinking', 'rewards-exchange', 'voc', 'reminder-chat', 'payroll-plan', 'payroll-transfer', 'operations', 'operations-feed',
       'lapas-card'].map(scene => 'mobile/mmb/' + scene + '.mjs'),
     ...screenNames.map(name => media + 'screens/' + name + '.webp'),
     ...['home', 'back', 'forward'].map(name => media + 'controls/' + name + '.svg'),

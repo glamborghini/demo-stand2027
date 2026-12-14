@@ -85,6 +85,8 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
 }
 #slide:empty { background: transparent; }
 #slide[aria-hidden="true"] { visibility: hidden; }
+/* Keep the outgoing scene under the final screen until its fade is opaque. */
+#app[data-mode="final"] #slide { visibility: visible; }
 .slide-page { position: absolute; inset: 0; overflow: hidden; }
 .slide-page > img {
   display: block;

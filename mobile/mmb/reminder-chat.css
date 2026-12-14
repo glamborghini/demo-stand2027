@@ -1,0 +1,40 @@
+.mmb-assistant-sheet .mmb-assistant-thread {
+  height: 100%; padding: 74em 0 0; overflow: hidden auto; overscroll-behavior: contain;
+  justify-content: safe flex-end; scrollbar-width: none; font-size: 1em;
+}
+.mmb-assistant-thread > * { flex-shrink: 0; }
+.mmb-assistant-sheet .ksb-chat-header::after {
+  content: ''; position: absolute; top: 4em; left: 50%; width: 36em; height: 4em;
+  transform: translateX(-50%); border-radius: 2em; background: #fff;
+}
+.mmb-reminder-history { display: flex; flex-direction: column; padding: 0 0 8em; }
+.mmb-reminder-answer { margin: 28em 0 0; overflow: hidden; }
+.mmb-reminder-answer h2 { margin: 0 0 0 calc(20em / 17); font-size: 17em; line-height: 1.18; font-weight: 500; }
+.mmb-reminder-answer p {
+  margin: 0 calc(20em / 17) calc(16em / 17); font-size: 17em; line-height: 1.412; letter-spacing: -.019em;
+}
+.mmb-reminder-answer .ksb-chat-actions { margin: 16em 20em 8em; padding-top: 8em; }
+.mmb-reminder-link { color: #2a77ef; }
+.mmb-reminder-links-row {
+  display: flex; gap: 8em; overflow: hidden; margin: 14em 0 26em; padding-left: 20em;
+}
+.mmb-reminder-chip {
+  flex: none; display: inline-flex; align-items: center; gap: .53em;
+  border-radius: 1.6em; background: #f1f2f4; padding: 0 .8em; min-height: 3.2em;
+  font-size: 15em; line-height: 1.33; white-space: nowrap;
+}
+.mmb-reminder-links-row .mmb-reminder-chip { padding: 0 1.07em; }
+.mmb-reminder-chip img { width: 1.6em; height: 1.6em; }
+.mmb-reminder-chip:first-of-type {
+  border-top-left-radius: .27em;
+  background: linear-gradient(#f1f2f4,#f1f2f4) padding-box,
+    linear-gradient(110deg,#fbdce0,#eceaf0,#e5e0ff) border-box;
+  border: 1px solid transparent;
+}
+.mmb-reminder-options { display: grid; justify-items: start; gap: 8em; margin: 28em 20em 24em; }
+.mmb-reminder-options h2 { margin: 0 0 calc(6em / 17); }
+.mmb-reminder-confirmation > h2 { margin-bottom: calc(20em / 17); }
+.mmb-reminder-confirmation p { margin-bottom: calc(10em / 17); }
+.mmb-reminder-confirmation .ksb-chat-suggestion { margin: 28em 20em 0; padding-bottom: 4em; align-items: flex-start; }
+
+.mmb-assistant-sheet .mmb-reminder-reading { justify-content: flex-start; overflow-anchor: none; }

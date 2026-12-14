@@ -30,7 +30,7 @@
 .ksb-intro-submit { display: grid; place-items: center; height: calc(56 * var(--u)); border-radius: calc(16 * var(--u)); background: #f2f3f5; color: #161619; font-size: calc(17 * var(--u)); font-weight: 600; }
 .ksb-phone-form { display: flex; align-items: center; gap: 2cqw; }
 .ksb-phone-form label { display: grid; gap: .3em; flex: 1; padding: 2.3cqw 4cqw; min-height: 14cqw; border-radius: 4cqw; color: #eeeefb99; background: #e1e1f817; font-size: 3.2cqw; }
-.ksb-phone-form strong { color: white; font-size: 4.55cqw; }
+.ksb-phone-form strong { min-height: 1lh; color: white; font-size: 4.55cqw; }
 .ksb-phone-form [data-phone-send] { display: grid; place-items: center; border-radius: 50%; width: 12cqw; aspect-ratio: 1; background: #f2f3f5; color: #17171b; font-size: 6cqw; }
 .ksb-benefits > div { display: grid; gap: 2cqw; margin-top: calc(16 * var(--u)); }
 .ksb-benefits article { background: #e1e1f817; border: 1px solid #d6d6e512; border-radius: calc(20 * var(--u)); padding: calc(12 * var(--u)) calc(18 * var(--u)); }

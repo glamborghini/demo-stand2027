@@ -1,3 +1,4 @@
+import { revealChatReply } from '../chat-reply.mjs';
 import { motion } from '../mmb/rewards-chat.mjs';
 import { waitFor } from '../mmb/scene-time.mjs';
 import { rateStars, revealSurvey, surveyTitle, surveyQuestion } from '../mmb/voc.mjs';
@@ -70,11 +71,16 @@ export async function rateSurvey(page, signal) {
   await rateStars(row, signal);
   await waitFor(520, signal);
   const from = getComputedStyle(card).height;
+  const rowTop = getComputedStyle(row).top;
+  const picked = row.querySelector('.picked');
+  const starTransform = getComputedStyle(picked).transform;
   card.dataset.stage = 'comment';
   const details = form();
   card.querySelector('.ksb-voc-content').append(details);
   await Promise.all([
     motion(card, [{ height: from }, { height: getComputedStyle(card).height }], 520, signal),
+    motion(row, [{ top: rowTop }, { top: getComputedStyle(row).top }], 520, signal),
+    motion(picked, [{ transform: starTransform }, { transform: 'none' }], 280, signal),
     revealGroups(details.children, signal),
   ]);
 }
@@ -91,6 +97,6 @@ export async function submitSurvey(page, signal) {
   card.dataset.stage = 'help';
   await Promise.all([
     motion(card, [{ height: from }, { height: getComputedStyle(card).height }], 520, signal),
-    revealGroups(next.children, signal),
+    revealChatReply(next.children, signal),
   ]);
 }

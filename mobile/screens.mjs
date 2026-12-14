@@ -270,13 +270,15 @@ export function createScreens(root, { onSelect }) {
       cards.classList.add('is-entering');
       return selection;
     },
-    showFinal() {
+    async showFinal() {
       ++presentation;
       stopPortraitAnimations();
       intro.hidden = true;
       finish.inert = false;
       finish.removeAttribute('aria-hidden');
       finish.hidden = false;
+      const fade = finish.getAnimations().find(animation => animation.animationName === 'screen-fade');
+      if (fade) await fade.finished.catch(() => {});
     },
     hide() {
       ++presentation;

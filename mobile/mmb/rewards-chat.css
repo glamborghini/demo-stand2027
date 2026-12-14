@@ -46,7 +46,7 @@
 .rewards-compact-copy { position: absolute; left: 20em; top: 73em; }
 .rewards-compact-copy strong { display: block; font-size: 17em; line-height: 1.17647; letter-spacing: .006em; }
 .rewards-compact-copy p { margin: calc(8em / 15) 0 calc(4em / 15); font-size: 15em; line-height: 1.33333; letter-spacing: -.01em; }
-.rewards-compact-copy span {
+.rewards-compact-copy > [data-rewards-cta] {
   display: inline-block; font-size: 16em; line-height: 1.5; font-weight: 500;
   background: linear-gradient(175.285deg, #ef3124 32.833%, #f859c5 79.58%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -69,7 +69,7 @@
   font-size: calc(100cqw / 390);
 }
 .rewards-chat-header {
-  display: flex; align-items: center; gap: 10em; padding: 16em 16em 10em;
+  position: relative; display: flex; align-items: center; gap: 10em; padding: 16em 16em 10em;
   background: rgb(248 248 250 / 38%);
 }
 .rewards-chat-header i {
@@ -79,12 +79,12 @@
     0 0 0 .5em #e8e8e8, 0 8em 15em rgb(0 0 0 / 2%);
 }
 .rewards-chat-header img, .rewards-composer img, .rewards-message-actions img { width: 24em; height: 24em; }
-.rewards-chat-title { flex: 1; min-width: 0; margin-left: 2em; }
-.rewards-chat-title b {
-  display: block; font-size: 17em; line-height: 1.29412;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+.rewards-chat-title {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  color: #7a63f1; font-size: 17em; line-height: 1.29412; font-weight: 500;
+  letter-spacing: .006em; white-space: nowrap;
 }
-.rewards-chat-title span { font-size: 13em; line-height: 1.38462; color: rgb(4 4 19 / 55%); }
+.rewards-chat-title + i { margin-left: auto; }
 .rewards-chat-body {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; margin-bottom: calc(var(--composer-bottom) + 82em);
@@ -132,6 +132,7 @@
   box-shadow: 0 .05882em .11765em rgb(28 28 36 / 7%), 0 .17647em .47059em rgb(28 28 36 / 3.5%);
   font-size: 17em; line-height: 1.41176;
 }
+.rewards-user-message, .rewards-chat-feed [data-answer-step="message"] p { letter-spacing: -.02059em; }
 .rewards-thinking-status { display: flex; align-items: center; gap: .75em; margin: 1.41176em 1.41176em 0; font-size: 17em; color: #81818b; }
 .rewards-thinking-status svg { width: 1.5em; height: 1.5em; }
 .rewards-chat-feed h2, .rewards-chat-feed p, .rewards-chip-row span, .rewards-suggestion span {

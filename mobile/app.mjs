@@ -307,6 +307,8 @@ async function showStep(target, playCurrent = false) {
 }
 
 function finish() {
+  const outgoing = slide.lastElementChild;
+  if (outgoing) outgoing.inert = true;
   clearLoadState();
   sessionCompleted.add(role);
   try {
@@ -314,9 +316,8 @@ function finish() {
   } catch {
     // The in-memory mark still works when browser storage is unavailable.
   }
-  slide.replaceChildren();
   setMode('final');
-  screens.showFinal(role);
+  void screens.showFinal().then(() => outgoing?.remove());
   progress.textContent = 'Просмотр завершён';
 }
 

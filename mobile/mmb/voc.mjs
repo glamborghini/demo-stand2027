@@ -1,13 +1,17 @@
-import { afterExchange } from './account-balance.mjs';
-import { createDashboard } from './dashboard.mjs';
+import { revealChatReply } from '../chat-reply.mjs';
 import { mountIntroCharacter } from './character/player.min.mjs';
 import { motion } from './rewards-chat.mjs';
 import { playTapRing } from './login.mjs';
+import { element, typeText } from '../ksb/chat-shell.mjs';
 import { waitFor } from './scene-time.mjs';
 
 export const surveyTitle = 'Ваше мнение – это важно';
 export const surveyQuestion = 'Поделитесь, насколько вы довольны обменом баллов на рубли';
-const reply = 'Спасибо за оценку! Учтём её, когда будем улучшать обмен баллов.';
+const fullQuestion = surveyQuestion + '. Ваши отзывы помогают нам улучшать удобство и функциональность для вас';
+const reasons = ['наличие нужных функций', 'стабильность', 'полнота информации', 'удобство использования'];
+const comment = 'Всё хорошо, но нет предела совершенству) Я вообще забыла про эти баллы. Было бы здорово, если бы они обменивались автоматически';
+const reminderTitle = 'Увидел ваш отзыв об обмене баллов';
+const reminderText = 'Пока автоматического обмена нет, но я могу напоминать вам, когда накопится нужное количество баллов';
 const selected = 3;
 
 class SurveyCharacter extends HTMLElement {
@@ -22,34 +26,63 @@ class SurveyCharacter extends HTMLElement {
 }
 customElements.define('voc-character', SurveyCharacter);
 
-function showCard(page, answered) {
-  const card = document.createElement('section');
-  card.className = 'voc-card';
-  card.setAttribute('aria-label', 'Опрос об обмене баллов');
-  card.toggleAttribute('data-reply', answered);
-  card.innerHTML = `<voc-character aria-hidden="true"></voc-character>
-    <div class="voc-copy"><strong>${surveyTitle}</strong>
-    <div class="voc-lines" aria-live="polite"><p>${answered ? reply : surveyQuestion}</p></div></div>
-    <div class="voc-stars" role="img" aria-label="Оценка не выбрана" ${answered ? 'hidden' : ''}>
-    ${[1,2,3,4,5].map(n => `<div class="voc-slot"><span class="voc-star"><i></i><b>${n}</b></span></div>`).join('')}</div>`;
-  page.append(card);
-  return card;
+function cardCopy(title, description) {
+  const copy = element('div', 'voc-copy');
+  const lines = element('div', 'voc-lines');
+  lines.append(element('p', '', description));
+  copy.append(element('strong', '', title), lines);
+  return copy;
 }
 
-export function createSurveyPage(answered) {
-  const page = createDashboard(afterExchange);
-  showCard(page, answered);
-  return page;
+function reminderContent() {
+  const content = element('div', 'mmb-voc-content');
+  content.append(cardCopy(reminderTitle, reminderText),
+    element('span', 'mmb-voc-action', 'Настроить напоминание'));
+  return content;
+}
+
+function ratingContent() {
+  const content = element('div', 'mmb-voc-content');
+  const row = element('div', 'voc-stars');
+  row.setAttribute('role', 'img');
+  row.setAttribute('aria-label', 'Оценка не выбрана');
+  for (let n = 1; n <= 5; n++) {
+    const slot = element('div', 'voc-slot');
+    const star = element('span', 'voc-star');
+    star.append(element('i', ''), element('b', '', String(n)));
+    slot.append(star);
+    row.append(slot);
+  }
+  content.append(cardCopy(surveyTitle, surveyQuestion), row);
+  return content;
+}
+
+function showCard(page, stage) {
+  const card = element('section', 'voc-card mmb-voc');
+  card.dataset.stage = stage;
+  card.setAttribute('aria-label', 'Опрос об обмене баллов');
+  const character = document.createElement('voc-character');
+  character.setAttribute('aria-hidden', 'true');
+  card.append(character, stage === 'rating' ? ratingContent() : reminderContent());
+  page.querySelector('.rewards-dashboard-depth').append(card);
+  return card;
 }
 
 export async function revealSurvey(page, signal, mount) {
   await waitFor(500, signal);
   const card = mount(page);
-  await motion(card, [{ opacity: 0, scale: .84 }, { opacity: 1, scale: 1 }], 520, signal, 'cubic-bezier(.25,.05,.22,1)');
+  await Promise.all([
+    motion(card, [{ opacity: 0, scale: .84 }, { opacity: 1, scale: 1 }], 520, signal, 'cubic-bezier(.25,.05,.22,1)'),
+    revealChatReply([card.querySelector('.voc-copy')], signal),
+  ]);
 }
 
 export function openSurvey(page, signal) {
-  return revealSurvey(page, signal, target => showCard(target, false));
+  return revealSurvey(page, signal, target => showCard(target, 'rating'));
+}
+
+export function mountReminderOffer(page) {
+  return showCard(page, 'reminder');
 }
 
 function sparkle(slot, signal, delay) {
@@ -86,43 +119,71 @@ export async function rateStars(row, signal) {
   await Promise.all(tasks);
 }
 
-// Read the browser's line breaks before replacing either paragraph's content.
-function splitLines(paragraph) {
-  const range = document.createRange();
-  const lines = [];
-  let top;
-  for (const node of paragraph.childNodes) {
-    if (node.nodeType !== Node.TEXT_NODE) continue;
-    for (const match of node.textContent.matchAll(/\S+/g)) {
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      const wordTop = range.getBoundingClientRect().top;
-      if (!lines.length || Math.abs(wordTop - top) > 1) {
-        lines.push([]);
-        top = wordTop;
-      }
-      lines.at(-1).push(match[0]);
-    }
-  }
-  const spans = lines.map(words => {
-    const span = document.createElement('span');
-    span.textContent = words.join(' ');
-    return span;
-  });
-  paragraph.replaceChildren(...spans);
-  return spans;
+function pollForm() {
+  const form = element('div', 'mmb-voc-form');
+  const chips = element('div', 'mmb-voc-chips');
+  chips.append(...reasons.map(reason => element('span', 'mmb-voc-chip', reason)));
+  const entry = element('div', 'mmb-voc-entry');
+  entry.setAttribute('aria-label', 'Комментарий');
+  form.append(element('strong', 'mmb-voc-prompt', 'Что вас разочаровало?'), chips,
+    element('div', 'mmb-voc-label', 'Расскажите подробнее'), entry,
+    element('span', 'mmb-voc-action', 'Отправить'));
+  return form;
 }
 
-const lineEase = 'cubic-bezier(.22,.65,.3,1)';
-const lineStagger = 85;
-function animateLines(lines, entering, start, signal) {
-  const visible = { opacity: 1, transform: 'translateY(0)' };
-  const hidden = { opacity: 0, transform: `translateY(${entering ? .35 : -.25}em)` };
-  return lines.map((line, index) => {
-    line.style.opacity = entering ? 1 : 0;
-    return motion(line, entering ? [hidden, visible] : [visible, hidden],
-      entering ? 480 : 340, signal, lineEase, start + lineStagger * index);
-  });
+const morphEase = 'cubic-bezier(.38,0,.2,1)';
+
+function characterPose(character) {
+  const { fontSize, left } = getComputedStyle(character);
+  return { fontSize, left };
+}
+
+async function expandPoll(card, row, signal) {
+  const before = getComputedStyle(card).height;
+  const rowStyle = getComputedStyle(row);
+  const initialRow = { top: row.offsetTop + 'px', fontSize: rowStyle.fontSize };
+  const character = card.querySelector('voc-character');
+  const initialCharacter = characterPose(character);
+  const content = card.querySelector('.mmb-voc-content');
+  const previousCopy = content.querySelector('.voc-copy');
+  const expandedCopy = cardCopy(surveyTitle, fullQuestion);
+  previousCopy.replaceWith(expandedCopy);
+  card.append(previousCopy);
+  previousCopy.setAttribute('aria-hidden', 'true');
+  previousCopy.style.opacity = '0';
+  const details = pollForm();
+  content.classList.add('mmb-voc-rated');
+  content.append(details);
+  card.dataset.stage = 'details';
+  await Promise.all([
+    motion(card, [{ height: before }, { height: getComputedStyle(card).height }], 580, signal, morphEase),
+    motion(character, [initialCharacter, characterPose(character)], 580, signal, morphEase),
+    motion(row, [initialRow, { top: rowStyle.top, fontSize: rowStyle.fontSize }], 580, signal, morphEase),
+    motion(row.querySelector('.picked'), [{ transform: 'scale(1.28)' }, { transform: 'none' }], 280, signal),
+    motion(previousCopy, [{ opacity: 1 }, { opacity: 0 }], 210, signal),
+    motion(expandedCopy, [{ opacity: 0 }, { opacity: 1 }], 300, signal, 'ease-out', 80),
+    motion(details, [{ opacity: 0 }, { opacity: 1 }], 340, signal, 'ease-out', 220),
+  ]);
+  previousCopy.remove();
+  return details;
+}
+
+async function submitPoll(card, signal) {
+  const previous = card.querySelector('.mmb-voc-content');
+  const next = reminderContent();
+  const before = getComputedStyle(card).height;
+  const character = card.querySelector('voc-character');
+  const initialCharacter = characterPose(character);
+  card.append(next);
+  card.dataset.stage = 'reminder';
+  previous.style.opacity = '0';
+  await Promise.all([
+    motion(card, [{ height: before }, { height: getComputedStyle(card).height }], 620, signal, morphEase),
+    motion(character, [initialCharacter, characterPose(character)], 620, signal, morphEase),
+    motion(previous, [{ opacity: 1 }, { opacity: 0 }], 210, signal),
+    revealChatReply(next.children, signal, 150, 80),
+  ]);
+  previous.remove();
 }
 
 export async function rateSurvey(page, signal) {
@@ -135,28 +196,14 @@ export async function rateSurvey(page, signal) {
     rateStars(row, signal),
     matchMedia('(prefers-reduced-motion: reduce)').matches ? undefined : waitFor(1350, signal),
   ]);
-  await motion(row, [{ opacity: 1 }, { opacity: 0 }], 240, signal);
-  row.hidden = true;
-  const previous = card.querySelector('p');
-  const next = document.createElement('p');
-  next.innerHTML = reply;
-  previous.setAttribute('aria-hidden', 'true');
-  previous.after(next);
-  const from = getComputedStyle(card).height;
-  card.setAttribute('data-reply', '');
-  const outgoing = splitLines(previous);
-  const incoming = splitLines(next);
-  await Promise.all([
-    motion(card, [{ height: from }, { height: getComputedStyle(card).height }], 480, signal, lineEase),
-    ...animateLines(outgoing, false, 0, signal),
-    ...animateLines(incoming, true, 200, signal),
-  ]);
-  previous.remove();
-  next.innerHTML = reply;
-}
-
-export async function closeSurvey(page, signal) {
-  const card = page.querySelector('.voc-card');
-  await motion(card, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .84 }], 400, signal);
-  card.remove();
+  const form = await expandPoll(card, row, signal);
+  await waitFor(600, signal);
+  const chip = form.querySelector('.mmb-voc-chip');
+  await playTapRing(chip, signal, { stationaryRelease: true, ringOnly: true });
+  chip.classList.add('selected');
+  await waitFor(600, signal);
+  await typeText(form.querySelector('.mmb-voc-entry'), comment, signal);
+  await waitFor(300, signal);
+  await playTapRing(form.querySelector('.mmb-voc-action'), signal, { stationaryRelease: true, ringOnly: true });
+  await submitPoll(card, signal);
 }

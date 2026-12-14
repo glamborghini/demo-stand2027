@@ -83,9 +83,11 @@ const answeredChat = {
   },
   onNext: async (page, signal) => (await import('./mmb/rewards-exchange.mjs')).playExchange(page, signal),
 };
+const assistantStyles = [...entrepreneur.styles, './ksb/chat.css', './mmb/reminder-chat.css',
+  './mmb/payroll-plan.css', './mmb/payroll-transfer.css'];
 const surveyQuestion = {
   continues: answeredChat,
-  styles: entrepreneur.styles,
+  styles: assistantStyles,
   status: 'done',
   alt: 'Опрос об обмене баллов на рубли',
   create: async () => {
@@ -96,18 +98,32 @@ const surveyQuestion = {
   onNext: async (page, signal) => (await import('./mmb/voc.mjs')).rateSurvey(page, signal),
   lockPlayback: true,
 };
-const surveyReply = {
+const reminderOffer = {
   continues: surveyQuestion,
-  styles: entrepreneur.styles,
+  styles: assistantStyles,
   status: 'done',
-  alt: 'Ответ на оценку обмена баллов',
-  create: async () => (await import('./mmb/voc.mjs')).createSurveyPage(true),
+  alt: 'Предложение настроить напоминание о баллах',
+  create: async () => {
+    const page = await surveyQuestion.create();
+    (await import('./mmb/voc.mjs')).mountReminderOffer(page);
+    return page;
+  },
+  onNext: async (page, signal) => (await import('./mmb/reminder-chat.mjs')).playReminder(page, signal),
+  lockPlayback: true,
+};
+const reminderReady = {
+  continues: reminderOffer,
+  styles: assistantStyles,
+  status: 'done',
+  alt: 'Напоминание о 3 000 баллах настроено',
+  create: async () => (await import('./mmb/reminder-chat.mjs')).createReminderPage(),
+  arrive: async page => (await import('./mmb/reminder-chat.mjs')).alignReminder(page),
   warm: async page => (await import('./mmb/operations.mjs')).warmOperations(page),
-  onNext: async (page, signal) => (await import('./mmb/operations.mjs')).revealOperationsTabs(page, signal),
+  onNext: async (page, signal) => (await import('./mmb/reminder-chat.mjs')).playPayroll(page, signal),
   lockPlayback: true,
 };
 const operationsDashboard = {
-  continues: surveyReply,
+  continues: reminderReady,
   styles: entrepreneur.styles,
   status: 'done',
   alt: 'Дашборд предпринимателя с таббаром',
@@ -133,7 +149,7 @@ const companyRanking = {
 };
 export const slides = {
   mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat,
-    surveyQuestion, surveyReply, operationsDashboard, companyCard, companyRanking],
+    surveyQuestion, reminderOffer, reminderReady, operationsDashboard, companyCard, companyRanking],
   ksb: ksbSlides(login),
 };
 

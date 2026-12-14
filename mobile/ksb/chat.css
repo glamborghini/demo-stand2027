@@ -1,5 +1,5 @@
-.ksb-dashboard.ksb-chat-open { background: #000; }
-.ksb-dashboard.ksb-chat-open > [data-ksb-depth] {
+:is(.ksb-dashboard, .mmb-dashboard).ksb-chat-open { background: #000; }
+:is(.ksb-dashboard, .mmb-dashboard).ksb-chat-open > :is([data-ksb-depth], .rewards-dashboard-depth) {
   background: #f1f2f4;
   transform: translateY(10cqw) scale(.86); transform-origin: top center;
   border-radius: 6cqw; opacity: .83;

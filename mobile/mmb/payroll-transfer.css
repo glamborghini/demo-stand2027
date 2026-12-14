@@ -1,0 +1,60 @@
+.mmb-transfer-proposal { margin-top: .47em; }
+
+.mmb-transfer-question { margin-bottom: 18em; }
+.mmb-transfer-question[data-step="1"] .ksb-question-title {
+  white-space: pre-line; text-align: left; letter-spacing: .006em; line-height: calc(20 / 17);
+}
+.mmb-transfer-question .ksb-chat-progress { letter-spacing: -.02em; }
+.mmb-transfer-question .ksb-progress-ring {
+  position: relative; flex: none; mask: none;
+  background: url('../media/mmb/payroll-transfer/stroke.svg') center / contain no-repeat;
+}
+.mmb-transfer-question .ksb-progress-ring::after {
+  content: ''; position: absolute; inset: 0;
+  background-position: top right; background-repeat: no-repeat;
+}
+.mmb-transfer-question[data-step="1"] .ksb-progress-ring::after {
+  background-image: url('../media/mmb/payroll-transfer/progress-1.svg'); background-size: 59.4% 59.4%;
+}
+.mmb-transfer-question[data-step="2"] .ksb-progress-ring::after {
+  background-image: url('../media/mmb/payroll-transfer/progress-2.svg'); background-size: 88.1% 100%;
+}
+.mmb-transfer-question[data-step="3"] .ksb-progress-ring::after {
+  background-image: url('../media/mmb/payroll-transfer/progress-3.svg'); background-size: contain;
+}
+.mmb-transfer-question .ksb-chat-choices { align-items: flex-start; }
+.mmb-transfer-question:not([data-step="1"]) .ksb-chat-choices { flex-direction: column; }
+.mmb-transfer-question .ksb-chat-chip { letter-spacing: .006em; }
+.mmb-transfer-question[data-step="1"] .ksb-chat-chip { gap: .71em; padding-left: .94em; }
+
+.mmb-transfer-mark {
+  display: block; flex: none; width: 1.18em; height: 1.18em;
+  overflow: hidden; border-radius: 50%; background-repeat: no-repeat;
+}
+.mmb-transfer-mark.mark-alfa {
+  width: 1.41em; height: 1.41em;
+  background: url('../media/mmb/payroll-transfer/alfa.svg') center / contain no-repeat;
+}
+.mmb-transfer-mark.mark-vtb {
+  background-image: url('../media/mmb/payroll-transfer/vtb.webp');
+  background-size: 120% 180%; background-position: 53.55% 47.325%;
+}
+.mmb-transfer-mark.mark-sovcombank {
+  background-image: url('../media/mmb/payroll-transfer/sovcombank.webp');
+  background-size: 170% 112.51%; background-position: center;
+}
+.ksb-user-message.mmb-transfer-summary {
+  font-size: 16em; line-height: 1.25; letter-spacing: -.015em;
+  max-width: 16.56em; padding: .625em 1em; margin: .5em .5em 0 0;
+}
+.mmb-transfer-thinking {
+  display: flex; align-items: center; gap: .25em;
+  margin: .5em 1.25em 1em; font-size: 16em; line-height: 1.5; color: #777780;
+}
+.mmb-transfer-thinking::before {
+  content: ''; width: 1.25em; height: 1.25em;
+  background: url('../media/mmb/payroll-transfer/thinking.svg') center / contain no-repeat;
+}
+.mmb-transfer-result { margin-bottom: 16em; }
+.mmb-transfer-result p { white-space: pre-line; }
+.mmb-transfer-result .ksb-chat-actions { padding-top: 24em; }

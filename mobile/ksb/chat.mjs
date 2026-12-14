@@ -87,12 +87,11 @@ export async function openBalances(page, signal) {
   await tap(chat.send, signal);
   chat.field.textContent = '';
   chat.feed.append(dateMarker());
-  await Promise.all([
-    enterFeed(chat.feed, userMessage(balancesRequest), signal),
-    showThinking(chat.feed, 'Считаю остатки', 2000, signal),
-  ]);
+  const status = await showThinking(chat.feed, 'Считаю остатки', 2000, signal, {
+    message: userMessage(balancesRequest),
+  });
   const answer = balancesAnswer();
-  await enterFeed(chat.feed, answer, signal, answer.children);
+  await enterFeed(chat.feed, answer, signal, { parts: answer.children, replacing: status });
 }
 
 export async function requestStatement(page, signal) {
@@ -100,9 +99,9 @@ export async function requestStatement(page, signal) {
   const suggestion = feed.querySelector('.ksb-chat-suggestion');
   await tap(suggestion, signal);
   await fadeOut(suggestion, signal);
-  await Promise.all([enterFeed(feed, userMessage(statementRequest), signal), waitFor(750, signal)]);
+  await Promise.all([enterFeed(feed, userMessage(statementRequest), signal, { replacing: suggestion }), waitFor(750, signal)]);
   const question = formatQuestion();
-  await enterFeed(feed, question, signal, question.children);
+  await enterFeed(feed, question, signal, { parts: question.children });
 }
 
 export async function finishStatement(page, signal) {
@@ -110,9 +109,9 @@ export async function finishStatement(page, signal) {
   const question = feed.querySelector('.ksb-format-question');
   await tap(question.querySelector('.ksb-chat-chip'), signal);
   await fadeOut(question, signal);
-  await showThinking(feed, 'Формирую выписку', 2000, signal);
+  const status = await showThinking(feed, 'Формирую выписку', 2000, signal, { replacing: question });
   const answer = statementResult('accounts');
-  await enterFeed(feed, answer, signal, answer.children);
+  await enterFeed(feed, answer, signal, { parts: answer.children, replacing: status });
 }
 
 export function restoreStatementResult(page) {
@@ -134,12 +133,13 @@ export async function openDeposit(page, signal) {
   const survey = page.querySelector('.ksb-voc');
   await tap(survey.querySelector('.ksb-voc-action'), signal);
   await fadeOut(survey, signal);
+  survey.remove();
   const chat = mountChat(page);
   chat.field.dataset.placeholder = 'Введите свой вариант';
   chat.feed.append(dateMarker(), userMessage(depositRequest));
   await enterChat(page, signal);
   const question = depositQuestion(0);
-  await enterFeed(chat.feed, question, signal, question.children);
+  await enterFeed(chat.feed, question, signal, { parts: question.children });
 }
 
 async function nextQuestion(feed, index, pick, signal) {
@@ -179,8 +179,8 @@ export async function finishDeposit(page, signal) {
   await tap(question.querySelector('[data-chat-option]'), signal);
   await fadeOut(question, signal);
   field.dataset.placeholder = 'Спросите что угодно';
-  await enterFeed(feed, userMessage(depositSummary), signal);
-  await showThinking(feed, 'Думаю…', 2000, signal);
+  await enterFeed(feed, userMessage(depositSummary), signal, { replacing: question });
+  const status = await showThinking(feed, 'Думаю…', 2000, signal);
   const answer = statementResult('deposit');
-  await enterFeed(feed, answer, signal, answer.children);
+  await enterFeed(feed, answer, signal, { parts: answer.children, replacing: status });
 }

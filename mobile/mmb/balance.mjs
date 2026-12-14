@@ -6,13 +6,26 @@ import { AnimatedAmount } from 'alchemy/src/components/AnimaAmount/AnimatedAmoun
 // Preserve the starting slope and flatten the tangent at the resting digit.
 const balanceRollEase = [0.36, 0.305, 0.34, 1];
 
+// A dashboard can stay visible across several playback signals.
+class BalanceRoll extends HTMLElement {
+  connectedCallback() {
+    this.root = createRoot(this);
+  }
+
+  disconnectedCallback() {
+    this.root.unmount();
+  }
+}
+customElements.define('balance-roll', BalanceRoll);
+
 export async function playBalance(heading, kopecks, signal, revealDuration = 0, fromKopecks) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (signal.aborted || reduced.matches) return;
 
-  const settledText = heading.textContent;
-  const root = createRoot(heading);
-  const render = value => flushSync(() => root.render(createElement(AnimatedAmount, {
+  const roll = document.createElement('balance-roll');
+  roll.style.display = 'contents';
+  heading.replaceChildren(roll);
+  const render = value => flushSync(() => roll.root.render(createElement(AnimatedAmount, {
     value, currency: 'RUB', minority: 100, view: 'withZeroMinorPart', transparentMinor: false,
     duration: 750 + revealDuration, ease: balanceRollEase, trend: 'up',
   })));
@@ -25,16 +38,12 @@ export async function playBalance(heading, kopecks, signal, revealDuration = 0, 
   const settle = () => {
     for (const animation of animations) animation.finish();
   };
-  const dispose = () => {
-    settle();
-    root.unmount();
-    heading.textContent = settledText;
-  };
-  signal.addEventListener('abort', dispose, { once: true });
+  signal.addEventListener('abort', settle, { once: true });
   reduced.addEventListener('change', settle, { once: true });
   try {
     await Promise.allSettled(animations.map(animation => animation.finished));
   } finally {
+    signal.removeEventListener('abort', settle);
     reduced.removeEventListener('change', settle);
   }
 }

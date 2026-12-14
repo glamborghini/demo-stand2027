@@ -5,7 +5,6 @@ import { motion } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
 import { createOperationsFeed } from './operations-feed.mjs';
 import { createCard, showCard } from './lapas-card.mjs';
-import { closeSurvey } from './voc.mjs';
 
 const art = new URL('../media/mmb/operations/', import.meta.url);
 const prepared = new WeakMap();
@@ -74,7 +73,7 @@ async function switchTab(tabs, feed, signal) {
   ]);
 }
 
-function attachTabs(page) {
+export function attachTabs(page) {
   const { tabs } = warmOperations(page);
   page.querySelector('.mmb-assistant').before(tabs);
   return tabs;
@@ -84,15 +83,6 @@ export function createOperationsDashboard() {
   const page = createDashboard(afterExchange);
   attachTabs(page);
   return page;
-}
-
-export async function revealOperationsTabs(page, signal) {
-  await closeSurvey(page, signal);
-  signal.throwIfAborted();
-  await motion(attachTabs(page), [
-    { opacity: 0, filter: 'blur(8em)' },
-    { opacity: 1, filter: 'blur(0)' },
-  ], 500, signal, 'cubic-bezier(.33,1,.67,1)');
 }
 
 export async function prepareOperations(page, signal) {

@@ -103,11 +103,25 @@ export async function playOnboarding(page, signal) {
     [19.8, () => { rig.dataset.pose = 'setup'; character.prepareSetup(); }],
     [logoAt, () => character.returnToLogo()],
   ];
+  for (const field of fields) {
+    const setVisible = visible => {
+      field.classList.toggle('mmb-shown', visible);
+      field.setAttribute('aria-hidden', String(!visible));
+    };
+    setVisible(false);
+    cues.push([Number(field.dataset.in), () => setVisible(true)],
+      [Number(field.dataset.out ?? endTime), () => setVisible(false)]);
+  }
+  const phoneNumber = '+7 (926) 322-65-67';
+  for (let length = 1; length <= phoneNumber.length; length++) {
+    cues.push([10.4 + length / 15, () => { phone.textContent = phoneNumber.slice(0, length); }]);
+  }
+  cues.sort(([a], [b]) => a - b);
   let next = 0;
   let completed = false;
   try {
     await new Promise((resolve, reject) => {
-      const start = performance.now();
+      const start = Number(document.timeline.currentTime ?? performance.now());
       const syncMotion = () => {
         movement?.cancel();
         if (!preference.matches) {
@@ -122,15 +136,9 @@ export async function playOnboarding(page, signal) {
       const tick = now => {
         const sec = (now - start) / 1000;
         while (next < cues.length && cues[next][0] <= sec) cues[next++][1]();
-        for (const el of fields) {
-          const visible = sec >= Number(el.dataset.in) && sec < Number(el.dataset.out ?? endTime);
-          el.classList.toggle('mmb-shown', visible);
-          el.setAttribute('aria-hidden', String(!visible));
-        }
         if (sec >= openingEyesAt && sec < eyesEnd) character.showOpeningEyes((sec - openingEyesAt) / (eyesEnd - openingEyesAt));
         if (sec >= 9.85 && sec < 13.2) {
           character.updatePrivacyEyes(sec, preference.matches);
-          phone.textContent = '+7 (926) 322-65-67'.slice(0, Math.max(0, Math.floor((sec - 10.4) * 15)));
         }
         if (sec >= setupAt && sec < logoAt) character.showSetupEyes(preference.matches ? 0 : (sec - setupAt) / setupDuration);
         if (sec < endTime) frameId = requestAnimationFrame(tick);

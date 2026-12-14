@@ -121,7 +121,7 @@ export async function openForecast(page, signal) {
   await enterChat(page, signal);
   notice.remove();
   const reply = answer();
-  await enterFeed(feed, reply, signal, reply.children);
+  await enterFeed(feed, reply, signal, { parts: reply.children });
 }
 
 export async function chooseReminder(page, signal) {
@@ -129,7 +129,7 @@ export async function chooseReminder(page, signal) {
   const suggestions = feed.querySelector('.ksb-forecast-suggestions');
   await tap(suggestions.firstElementChild, signal);
   await fadeOut(suggestions, signal);
-  await enterFeed(feed, userMessage(suggestion), signal);
+  await enterFeed(feed, userMessage(suggestion), signal, { replacing: suggestions });
   let card = reminderQuestion(0);
   await enterFeed(feed, card, signal);
   for (let index = 0; index < steps.length - 1; index++) {
@@ -149,7 +149,7 @@ export async function chooseReminder(page, signal) {
   ]);
   await tap(submit, signal);
   await fadeOut(card, signal);
-  await enterFeed(feed, summaryMessage(), signal);
-  await showThinking(feed, 'Создаю напоминание…', 2000, signal);
-  await enterFeed(feed, reminderResult(), signal);
+  await enterFeed(feed, summaryMessage(), signal, { replacing: card });
+  const status = await showThinking(feed, 'Создаю напоминание…', 2000, signal);
+  await enterFeed(feed, reminderResult(), signal, { replacing: status });
 }

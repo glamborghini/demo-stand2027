@@ -1,10 +1,13 @@
 import { playTapRing } from './login.mjs';
 import { createThinkingStatus } from './rewards-thinking.mjs';
-import { waitFor } from './scene-time.mjs';
+import { motion, waitFor } from './scene-time.mjs';
+import { revealChatReply } from '../chat-reply.mjs';
 import { beforeExchange, exchangeAmount } from './account-balance.mjs';
 
+export { motion };
+
 const media = new URL('../media/mmb/rewards-chat/', import.meta.url);
-const question = 'У меня накопились баллы. Можно перевести их в рубли?';
+const question = 'У меня накопились баллы, давай переведем их в рубли';
 const rewardTitle = `У тебя накопилось ${beforeExchange.pointsText} баллов`;
 const rewardOffer = `${exchangeAmount} из них можно обменять на ${exchangeAmount} ₽`;
 const suggestions = [
@@ -36,7 +39,7 @@ function modalContent() {
   return `<div class="rewards-modal-content">
     <header class="rewards-chat-header">
       <i>${art('back')}</i>
-      <div class="rewards-chat-title"><b>Обмен баллов</b><span>Диалог</span></div>
+      <b class="rewards-chat-title">Альфа-Интеллект</b>
       <i>${art('kebab')}</i><i>${art('cross')}</i>
     </header>
     <div class="rewards-chat-body">
@@ -47,7 +50,7 @@ function modalContent() {
           <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
             `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
         <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
-          <p>Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Перейдите по ссылке <span data-rewards-link>Получить рубли за баллы</span> и нажмите «Получить» в карточке «Рубли за баллы».</p>
+          <p>Да, у тебя уже есть ${beforeExchange.pointsText.replaceAll(' ', '')} баллов, их можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейди в раздел — <span data-rewards-link>Получить рубли за баллы</span> → выбери сумму кратную 1000 → получить рубли.</p>
           <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
         <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-dark')}<span>${text}</span></div>`).join('')}</div>
       </div>
@@ -113,32 +116,17 @@ export function setAnsweredChat(page) {
   return page;
 }
 
-export async function motion(element, frames, duration, signal, easing = 'cubic-bezier(.22,.75,.19,1)', delay = 0) {
-  signal.throwIfAborted();
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  if (preference.matches) return;
-  const animation = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
-  const cancel = () => animation.cancel();
-  const finish = () => { if (preference.matches) animation.finish(); };
-  signal.addEventListener('abort', cancel, { once: true });
-  preference.addEventListener('change', finish);
-  try {
-    await animation.finished;
-  } finally {
-    signal.removeEventListener('abort', cancel);
-    preference.removeEventListener('change', finish);
-  }
-}
-
 export async function openCompactChat(page, signal) {
   warmRewardsChat(page);
   await playTapRing(page.querySelector('.mmb-assistant'), signal, { fitToTarget: true });
   signal.throwIfAborted();
   setCompactChat(page);
   const card = page.querySelector('.rewards-compact-content');
-  await motion(card, [
-    { opacity: 0, transform: 'scale(.84)' }, { opacity: 1, transform: 'scale(1)' },
-  ], 520, signal, 'cubic-bezier(.25,.05,.22,1)');
+  await Promise.all([
+    motion(card, [{ opacity: 0, transform: 'scale(.84)' }, { opacity: 1, transform: 'scale(1)' }],
+      520, signal, 'cubic-bezier(.25,.05,.22,1)'),
+    revealChatReply(card.querySelector('.rewards-compact-copy').children, signal),
+  ]);
 }
 
 async function expand(page, shell, signal) {
@@ -185,48 +173,14 @@ async function expand(page, shell, signal) {
   } finally { compact.hidden = true; }
 }
 
-// Split only the copy, preserving whitespace and the inline exchange target.
-function splitWords(container) {
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  const words = [];
-  for (const node of nodes) {
-    node.replaceWith(...node.data.split(/(\s+)/).map(part => {
-      if (!part.trim()) return part;
-      const word = document.createElement('span');
-      word.textContent = part;
-      words.push(word);
-      return word;
-    }));
-  }
-  return words;
-}
-
 async function revealAnswer(feed, top, signal) {
   const [chips, message, prompts] = feed.querySelectorAll('[data-answer-step]');
-  const words = [...splitWords(message.querySelector('h2')), ...splitWords(message.querySelector('p'))];
   chips.hidden = message.hidden = prompts.hidden = false;
-  // Measure the full reply once. Slide the bottom-aligned history up as it grows.
   const shift = top - feed.getBoundingClientRect().top;
-  const fade = [{ opacity: 0 }, { opacity: 1 }];
-  const firstWord = 200;
-  const wordInterval = 34;
-  const actionsStart = firstWord + words.length * wordInterval;
-  try {
-    await Promise.all([
-      motion(feed, [{ transform: `translateY(${shift}px)` }, { transform: 'none' }], 800, signal, 'cubic-bezier(.65,0,.35,1)'),
-      motion(chips, fade, 460, signal),
-      ...words.map((word, index) => motion(word, [
-        { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' },
-      ], 720, signal, 'cubic-bezier(.22,1,.36,1)', firstWord + index * wordInterval)),
-      motion(message.querySelector('.rewards-message-actions'), fade, 240, signal, 'ease-out', actionsStart),
-      motion(prompts, fade, 460, signal, 'ease-out', actionsStart + 150),
-    ]);
-  } finally {
-    for (const word of words) word.replaceWith(word.textContent);
-    message.normalize();
-  }
+  await Promise.all([
+    motion(feed, [{ transform: 'translateY(' + shift + 'px)' }, { transform: 'none' }], 800, signal, 'cubic-bezier(.65,0,.35,1)'),
+    revealChatReply([chips, ...message.children, prompts], signal),
+  ]);
 }
 
 export async function expandChatAndReply(page, signal) {
