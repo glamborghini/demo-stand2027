@@ -14,7 +14,7 @@
 .ksb-intro-heading, .ksb-benefits { position: absolute; inset: var(--ksb-heading-top) 6.1cqw auto; }
 .ksb-intro h2 { font-size: calc(34 * var(--u)); line-height: 1.2; letter-spacing: .01em; }
 .ksb-intro-heading > p { margin-top: calc(12 * var(--u)); font-size: calc(17 * var(--u)); line-height: 1.41; color: #eeeefb8c; }
-.ksb-intro-heading > .ksb-confirmation { color: #fff; }
+.ksb-intro .intro-chat-reply { background: #373438; color: #fff; }
 .ksb-role-cards { position: absolute; inset: auto 5.09cqw 16.4%; display: grid; gap: calc(16 * var(--u)); }
 .ksb-role-card { position: relative; overflow: hidden; border-radius: calc(32 * var(--u)); background: #e1e1f817; border: 1px solid #d6d6e512; padding: calc(24 * var(--u)); }
 .ksb-role-card.selected { box-shadow: inset 0 0 0 2px #ffffffe8; }

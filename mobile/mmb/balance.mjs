@@ -6,7 +6,7 @@ import { AnimatedAmount } from 'alchemy/src/components/AnimaAmount/AnimatedAmoun
 // Preserve the starting slope and flatten the tangent at the resting digit.
 const balanceRollEase = [0.36, 0.305, 0.34, 1];
 
-export async function playBalance(heading, kopecks, signal, revealDuration = 0) {
+export async function playBalance(heading, kopecks, signal, revealDuration = 0, fromKopecks) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (signal.aborted || reduced.matches) return;
 
@@ -19,7 +19,7 @@ export async function playBalance(heading, kopecks, signal, revealDuration = 0) 
 
   // Each reel needs a different starting digit, including reels that end on zero.
   const startingDigits = String(kopecks).replace(/\d/g, digit => digit === '1' ? '2' : '1');
-  render(Number(startingDigits));
+  render(fromKopecks ?? Number(startingDigits));
   render(kopecks);
   const animations = heading.getAnimations({ subtree: true });
   const settle = () => {

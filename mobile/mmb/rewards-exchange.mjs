@@ -1,6 +1,7 @@
 import './scenario-date.mjs';
 import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
 import { afterExchange, beforeExchange, displayAccount, exchangeAmount } from './account-balance.mjs';
+import { playBalance } from './character/player.min.mjs';
 import { playTapRing } from './login.mjs';
 import { clearRewardsChat, setAnsweredChat } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
@@ -68,6 +69,40 @@ function resultView() {
       </mask></defs><image href="${new URL('check.svg', art).href}" width="48" height="48" mask="url(#rewards-tick-mask)" /></svg></div>
       <b>Получено ${exchangeAmount} ₽</b><p>Деньги зачислены на основной счёт</p></div></div>
     <div class="rx-footer"><div class="rx-action"><b>Ко всем предложениям</b></div></div></section>`;
+}
+
+// The web reference launches two 24-piece fans from behind the checkmark.
+async function playSuccessConfetti(badge, signal) {
+  if (reducedMotion().matches) return;
+  const colors = ['#f888ac', '#c293ef', '#f7de8c', '#8ddcd7', '#759df2'];
+  const burst = document.createElement('span');
+  burst.className = 'rx-confetti';
+  burst.setAttribute('aria-hidden', 'true');
+  badge.prepend(burst);
+  try {
+    await Promise.all(Array.from({ length: 48 }, (_, index) => {
+      const piece = document.createElement('i');
+      piece.style.backgroundColor = colors[index % colors.length];
+      burst.append(piece);
+
+      const side = index % 2 ? 1 : -1;
+      const reach = 20 + (index * 70) % 229;
+      const lift = 88 + (index * 67) % 157;
+      const drop = reach < 130 ? 34 : reach < 222 ? 94 : 200;
+      const frames = Array.from({ length: 21 }, (_, frame) => {
+        const t = frame / 20;
+        const x = side * reach * (1 - (1 - t) ** 3) + 16 * t * Math.sin(index + 10 * t);
+        const y = drop * t * t - 4 * lift * t * (1 - t);
+        const spin = side * (index * 37 + (240 + (index * 47) % 360) * t);
+        const flip = Math.cos(index + t * (7 + index % 6));
+        return {
+          transform: `translate(${x}em, ${y}em) rotate(${spin}deg) scaleX(${flip})`,
+          opacity: Math.min(1, t * 10, (1 - t) * 3),
+        };
+      });
+      return animate(piece, frames, 1180 + (index * 71) % 400, signal, 'linear', 150 + (index * 17) % 110);
+    }));
+  } finally { burst.remove(); }
 }
 
 export function warmExchange(page) {
@@ -192,15 +227,24 @@ export async function playExchange(page, signal) {
     const length = tick.getTotalLength();
     tick.setAttribute('stroke-dasharray', String(length));
     await Promise.all([
+      playSuccessConfetti(result.querySelector('.rx-success'), signal),
       animate(result, [{ opacity: 0 }, { opacity: 1 }], 600, signal, 'ease-in-out'),
       animate(result.querySelector('.rx-receipt'), [{ scale: .97 }, { scale: 1 }], 720, signal, 'cubic-bezier(.22,.65,.25,1)'),
-      animate(tick, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], 620, signal, 'ease-in-out', 340),
+      animate(tick, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], 620, signal, 'ease-in-out', 340)
+        .then(() => waitFor(750, signal)),
     ]);
     heroPlayback.abort();
-    await waitFor(750, signal);
     await tap(result.querySelector('[data-rx-close]'));
     signal.throwIfAborted();
     displayAccount(page, afterExchange);
+    const total = page.querySelector('.mmb-funds-total');
+    // Let the reels settle on the dashboard while its survey timer is already running.
+    void playBalance(total, afterExchange.kopecks, signal, 0, beforeExchange.kopecks).catch(error => {
+      if (!signal.aborted) {
+        displayAccount(page, afterExchange);
+        console.error('Unable to animate the credited balance', error);
+      }
+    });
     await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 400, signal);
     page.querySelector('.rewards-dashboard-content').inert = false;
   } catch (error) {

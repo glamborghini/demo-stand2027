@@ -12,6 +12,7 @@ const login = {
   onNext: async (page, signal) => (await import('./mmb/login.mjs')).playLogin(page, signal),
 };
 const firstLogin = {
+  firstLogin: true,
   styles: [loginStyle, characterStyle, './mmb/intro.css'],
   status: 'done',
   alt: 'Первый вход и выбор вида главной',
@@ -82,23 +83,16 @@ const answeredChat = {
   },
   onNext: async (page, signal) => (await import('./mmb/rewards-exchange.mjs')).playExchange(page, signal),
 };
-const returnedDashboard = {
+const surveyQuestion = {
   continues: answeredChat,
-  onNext: async (page, signal) => (await import('./mmb/voc.mjs')).openSurvey(page, signal),
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Дашборд предпринимателя после обмена баллов',
+  alt: 'Опрос об обмене баллов на рубли',
   create: async () => {
     const { afterExchange } = await import('./mmb/account-balance.mjs');
     return (await import('./mmb/dashboard.mjs')).createDashboard(afterExchange);
   },
-};
-const surveyQuestion = {
-  continues: returnedDashboard,
-  styles: entrepreneur.styles,
-  status: 'done',
-  alt: 'Опрос об обмене баллов на рубли',
-  create: async () => (await import('./mmb/voc.mjs')).createSurveyPage(false),
+  arrive: async (page, signal) => (await import('./mmb/voc.mjs')).openSurvey(page, signal),
   onNext: async (page, signal) => (await import('./mmb/voc.mjs')).rateSurvey(page, signal),
   lockPlayback: true,
 };
@@ -136,18 +130,10 @@ const companyRanking = {
   status: 'done',
   alt: 'Рейтинг магазинов товаров для животных',
   create: async () => (await import('./mmb/lapas-card.mjs')).createCardPage(true),
-  onNext: async (page, signal) => (await import('./mmb/lapas-card.mjs')).dismissCard(page, signal),
-};
-const finalDashboard = {
-  continues: companyRanking,
-  styles: entrepreneur.styles,
-  status: 'done',
-  alt: 'Дашборд предпринимателя после просмотра LAPA’S',
-  create: returnedDashboard.create,
 };
 export const slides = {
   mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat,
-    returnedDashboard, surveyQuestion, surveyReply, operationsDashboard, companyCard, companyRanking, finalDashboard],
+    surveyQuestion, surveyReply, operationsDashboard, companyCard, companyRanking],
   ksb: ksbSlides(login),
 };
 
@@ -357,7 +343,7 @@ export function createSlideLoader() {
 
   // Animated scenes must start with fresh DOM when the presenter returns.
   function consume(frame) {
-    if (frame.onNext || frame.enter) pages.delete(frame);
+    pages.delete(frame);
   }
 
   return { load, prepare, prepareStyles, consume };

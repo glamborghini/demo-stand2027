@@ -13,7 +13,8 @@ export function createCompanyNav(viewport, role) {
   nav.innerHTML = `<div class="company-avatars"></div>
     <div class="company-tab" data-company-tab><span></span><span></span></div>
     <div class="company-notifications" aria-label="Уведомления">${image('bell.svg', dashboardArt)}</div>`;
-  for (const file of ['user.webp', 'company.webp']) {
+  const rolePortrait = role === 'Предприниматель' ? 'entrepreneur.png' : 'accountant.png';
+  for (const file of ['../roles/' + rolePortrait, 'company.webp']) {
     const portrait = document.createElement('img');
     portrait.alt = '';
     portrait.src = new URL(file, artwork).href;
@@ -21,7 +22,7 @@ export function createCompanyNav(viewport, role) {
   }
   const [name, subtitle] = nav.querySelectorAll('.company-tab span');
   name.textContent = 'ООО «Умные и свободные»';
-  subtitle.textContent = role;
+  subtitle.textContent = 'Высоцкая Анна Ивановна';
   // CompanyHub's header follows travel since the last frame. Reversing the
   // scroll expands it even when the dashboard is still well below the top.
   let previousOffset = 0;

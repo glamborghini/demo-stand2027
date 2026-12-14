@@ -41,8 +41,10 @@ const steps = [
 function sceneText(step, index) {
   return `<section class="mmb-intro-copy" data-phase="${index}" data-in="${step.from}" data-out="${step.until}">
     <h2>${step.title}</h2><p data-in="${step.promptAt}">${step.prompt}</p>
-    <p class="mmb-success" data-in="${step.replyAt}">${step.reply}</p>
   </section>`;
+}
+function replyBubble(step) {
+  return `<div class="intro-chat-reply" data-in="${step.replyAt}" role="status">${step.reply}</div>`;
 }
 function field(label, count, fill) {
   return `<div class="mmb-entry"><span>${label}</span><strong data-in="${fill}">${'•'.repeat(count)}</strong></div>`;
@@ -66,19 +68,23 @@ export function createIntro() {
       <section class="mmb-intro-welcome" data-in="3.43" data-out="4.57"><h2>Добро пожаловать,<br>Анна</h2></section>
       <section class="mmb-intro-copy" data-in="4.98" data-out="6.45"><h2>Я — Альфа-Интеллект</h2></section>
       ${steps.map(sceneText).join('')}
-      <div class="mmb-intro-form" data-in="7.8" data-out="9.2">
+      <div class="mmb-intro-form" data-in="7.8" data-out="${steps[0].until}">
+        ${replyBubble(steps[0])}
         <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="8.1">0</span></i>').join('')}</div>
         <p>Запросить код повторно через <span data-resend-countdown>00:58</span></p>
       </div>
-      <div class="mmb-intro-form" data-in="11.6" data-out="13.6">
+      <div class="mmb-intro-form" data-in="11.6" data-out="${steps[1].until}">
+        ${replyBubble(steps[1])}
         ${field('Временный пароль', 8, 11.9)}${field('Новый пароль', 12, 12.2)}${field('Повторите новый пароль', 12, 12.5)}
         <div class="mmb-submit" data-submit="12.8">Сохранить пароль</div>
       </div>
-      <div class="mmb-intro-form" data-in="15.7" data-out="17.1">
+      <div class="mmb-intro-form" data-in="15.7" data-out="${steps[2].until}">
+        ${replyBubble(steps[2])}
         ${field('Кодовое слово', 7, 16)}
         <div class="mmb-submit" data-submit="16.3">Сохранить кодовое слово</div>
       </div>
-      <div class="mmb-persona-cards" data-in="18.32" data-out="23.28">
+      <div class="mmb-persona-cards" data-in="18.32" data-out="${steps[3].until}">
+        ${replyBubble(steps[3])}
         ${card('accountant', 'Бухгалтер', 'Продвинутый интерфейс для работы с финансами')}
         ${card('entrepreneur', 'Предприниматель', 'Лёгкий интерфейс для ведения бизнеса')}
       </div>
@@ -157,7 +163,7 @@ export async function playIntro(page, signal) {
   }
   const countdown = page.querySelector('[data-resend-countdown]');
   const countdownStart = timeAt(7.8);
-  for (let elapsed = 0; countdownStart + elapsed < timeAt(9.2); elapsed++) {
+  for (let elapsed = 0; countdownStart + elapsed < timeAt(steps[0].until); elapsed++) {
     events.push({ time: countdownStart + elapsed, action: () => {
       countdown.textContent = '00:' + String(58 - elapsed).padStart(2, '0');
     } });

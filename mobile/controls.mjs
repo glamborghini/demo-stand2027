@@ -322,7 +322,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   caption.append(word, makeIcon('forward'));
   const finalCaption = document.createElement('span');
   finalCaption.className = 'player-controls__caption';
-  finalCaption.textContent = 'На Главную';
+  finalCaption.textContent = 'На главную';
   buttons.next.append(caption, finalCaption);
 
   function draw() {
@@ -444,7 +444,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const startsWide = morph ? returning : mode === 'final';
     progress = morphTime = startsWide ? 1 : 0;
     word.textContent = mode === 'intro' || mode === 'closing' ? 'Начать' : 'Далее';
-    buttons.next.setAttribute('aria-label', mode === 'final' ? 'На Главную' : word.textContent);
+    buttons.next.setAttribute('aria-label', mode === 'final' ? 'На главную' : word.textContent);
     updateInput();
     resize();
     if (morph || leavingCard) wake();

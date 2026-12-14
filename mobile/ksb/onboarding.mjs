@@ -42,9 +42,9 @@ export function createOnboarding() {
     <div class="ksb-intro-submit" data-in="4.25" data-out="8.05" data-continue>Продолжить</div>
     <section class="ksb-intro-heading" data-in="8.4" data-out="14.8">
       <h2>Повысьте защиту</h2><p>Надёжнее и безопаснее, когда у сотрудника есть свой доступ. Укажите телефон — отправлю ему приглашение.</p>
-      <p class="ksb-confirmation" data-in="12.6">Я отправил приглашение. После того, как сотрудник его примет, добавлю его в систему.</p>
     </section>
     <section class="ksb-phone-form" data-in="9.05" data-out="14.8">
+      <div class="intro-chat-reply" data-in="12.6" role="status">Я отправил приглашение. После того, как сотрудник его примет, добавлю его в систему.</div>
       <label>Телефон<strong data-phone></strong></label><div data-phone-send aria-label="Отправить">→</div>
     </section>
     <section class="ksb-benefits" data-in="15.1" data-out="19.8"><h2>Встречайте,<br>Альфа-Босс</h2>

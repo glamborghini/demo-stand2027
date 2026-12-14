@@ -86,7 +86,7 @@ export function createDashboard(account = beforeExchange) {
         <div class="mmb-account-line">
           <div class="mmb-card-pair">${image('black-card.webp')}${image('red-card.webp')}</div>
           <div class="mmb-score"><b>${account.pointsText}</b>${image('points.svg', '', sharedArtwork)}</div>
-          <span class="db-body db-secondary">4 счёта</span>
+          <span class="db-body db-secondary">1 счёт</span>
         </div>
         <h1 class="mmb-funds-total" aria-label="${account.balanceText}">${account.balanceText}</h1>
         <div class="mmb-credit">${image('credit-percent.svg')}<span class="db-body">Кредит наличными 5 000 000 ₽</span>${image('credit-close.svg')}</div>

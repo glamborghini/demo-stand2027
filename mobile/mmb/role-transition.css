@@ -78,7 +78,7 @@
   background: rgb(38 55 88 / 6%);
 }
 .mmb-current-role .menu-body { padding-inline: .53333em; }
-.mmb-role-portrait { width: 40em; height: 40em; }
+.mmb-role-portrait { width: 40em; height: 40em; border-radius: 12em; }
 .mmb-companies-label { position: relative; margin-inline: 24em; padding-block: 17em 8em; }
 .mmb-companies-divider { position: absolute; inset: 0 0 auto; height: 1em; background: rgb(30 43 68 / 8%); }
 .mmb-company-entry { height: 56em; padding-inline: 24em; gap: 10em; }

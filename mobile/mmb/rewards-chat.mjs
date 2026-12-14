@@ -1,9 +1,12 @@
 import { playTapRing } from './login.mjs';
-import { createThinkingLoop } from './rewards-thinking.mjs';
+import { createThinkingStatus } from './rewards-thinking.mjs';
 import { waitFor } from './scene-time.mjs';
+import { beforeExchange, exchangeAmount } from './account-balance.mjs';
 
 const media = new URL('../media/mmb/rewards-chat/', import.meta.url);
 const question = 'У меня накопились баллы. Можно перевести их в рубли?';
+const rewardTitle = `У тебя накопилось ${beforeExchange.pointsText} баллов`;
+const rewardOffer = `${exchangeAmount} из них можно обменять на ${exchangeAmount} ₽`;
 const suggestions = [
   'Как обменять баллы на предложения партнёров?',
   'Сколько баллов я могу обменять?',
@@ -22,9 +25,9 @@ function compactContent() {
   return `<div class="rewards-compact-content">
     ${character()}
     <span class="rewards-expand" data-card="expand" aria-label="Развернуть чат">${art('expand')}</span>
-    <div class="rewards-compact-copy"><strong>Анна, у вас есть баллы</strong>
-      <p>На что потратить баллы лояльности?</p>
-      <span>${art('neuro-assistant-sign')}Узнать подробнее</span></div>
+    <div class="rewards-compact-copy"><strong>${rewardTitle}</strong>
+      <p>${rewardOffer}</p>
+      <span>Обменять на рубли</span></div>
     <div class="rewards-compact-input"><span>Спросите меня</span><i>${art('compact-mic')}</i></div>
   </div>`;
 }
@@ -37,7 +40,7 @@ function modalContent() {
       <i>${art('kebab')}</i><i>${art('cross')}</i>
     </header>
     <div class="rewards-chat-body">
-      <div class="rewards-chat-greeting"><strong>Анна, у вас есть баллы</strong><span>На что потратить баллы лояльности?</span></div>
+      <div class="rewards-chat-greeting"><strong>${rewardTitle}</strong><span>${rewardOffer}</span></div>
       <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite" hidden>
         <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
         <div class="rewards-thinking-status" role="status" hidden></div>
@@ -196,9 +199,9 @@ async function sendQuestion(shell, signal) {
   const greeting = shell.querySelector('.rewards-chat-greeting');
   const previousHeight = getComputedStyle(composer).height;
   const status = shell.querySelector('.rewards-thinking-status');
-  status.replaceChildren(createThinkingLoop(), document.createTextNode('Считаю баллы'));
   status.hidden = false;
   showConversation(shell);
+  status.replaceChildren(...createThinkingStatus('Считаю баллы'));
   const height = getComputedStyle(composer).height;
   const enter = (element, distance) => motion(element, [
     { opacity: 0, transform: `translateY(${distance})` },

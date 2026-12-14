@@ -1,5 +1,24 @@
 import { buildLoopFrame, LOOP_DEFAULTS } from '../vendor/alfy-loop.mjs';
 
+import { mountThinkingLabel } from './character/player.min.mjs';
+
+class ThinkingLabel extends HTMLElement {
+  connectedCallback() {
+    this.unmount = mountThinkingLabel(this, this.getAttribute('label'));
+  }
+
+  disconnectedCallback() {
+    this.unmount();
+  }
+}
+customElements.define('thinking-label', ThinkingLabel);
+
+export function createThinkingStatus(label) {
+  const text = document.createElement('thinking-label');
+  text.setAttribute('label', label);
+  return [createThinkingLoop(), text];
+}
+
 const svgNS = 'http://www.w3.org/2000/svg';
 let instance = 0;
 
@@ -26,7 +45,7 @@ function addStroke(svg, defs, id) {
 }
 
 // Keep Alchemy's artwork scale and screen-space gradients at any player width.
-export function createThinkingLoop() {
+function createThinkingLoop() {
   const svg = svgElement('svg', {
     viewBox: '0 0 256 256', width: 24, height: 24,
     'aria-hidden': 'true', class: 'mmb-rewards-thinking-logo',

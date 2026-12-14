@@ -23,8 +23,8 @@ function applyCompanyNav(nav, boss) {
   avatar.innerHTML = image(boss ? 'boss-portrait.webp' : 'company-avatar.webp');
   if (boss) avatar.insertAdjacentHTML('beforeend', '<i class="ksb-profile-orb"></i>');
   const [title, subtitle] = nav.querySelectorAll('.company-tab span');
-  title.textContent = boss ? 'Высоцкая Анна' : 'Филиалы северо-запад';
-  subtitle.textContent = boss ? 'Филиалы северо-запад' : 'Финансовый эксперт';
+  title.textContent = 'Филиалы северо-запад';
+  subtitle.textContent = 'Высоцкая Анна Ивановна';
 }
 
 function heading(text, arrow = true) {
@@ -46,7 +46,7 @@ function bossContent() {
   ];
   return `<div class="ksb-stories">${stories.map(([art, title]) =>
     `<article>${image(art + '.webp')}<span>${title}</span></article>`).join('')}</div>
-    <div class="ksb-balance"><div>Остаток на 12 рублёвых счетах <i>${image('vtb-badge.svg', bankArt)}${image('alfa-badge.svg', bankArt)}</i></div>
+    <div class="ksb-balance"><div>Остаток на 8 рублёвых счетах <i>${image('vtb-badge.svg', bankArt)}${image('alfa-badge.svg', bankArt)}</i></div>
       <strong data-boss-total>49 870 321,50 ₽</strong><span aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="ksb-actions">${actions.map(([art, text]) => `<div><i>${image(art+'.svg')}</i><span>${text}</span></div>`).join('')}</div>
     <div class="ksb-offers"><article><strong>Аккредитив</strong><small>Безопасные расчёты<br>по крупным сделкам</small>${image('letter-credit.webp')}</article>
@@ -63,7 +63,6 @@ function bossContent() {
 
 function prepareRoleMenu(page) {
   const overlay = warmRoleTransition(page);
-  overlay.querySelector('.mmb-profile-title span').textContent = 'Высоцкая Анна';
   const chip = overlay.querySelector('.mmb-current-role');
   chip.querySelector('img').src = new URL('boss-portrait.webp', media);
   chip.querySelector('.menu-body').textContent = 'Альфа-Босс';
@@ -107,7 +106,7 @@ export function enterBoss(page, signal) {
   return playBalance(page.querySelector('[data-boss-total]'), 4987032150, signal);
 }
 export function enterExpert(page, signal, revealDuration = 0) {
-  return playBalance(page.querySelector('.accounts-total'), 25024885080, signal, revealDuration);
+  return playBalance(page.querySelector('.accounts-total'), 4987032150, signal, revealDuration);
 }
 export function switchToExpert(page, signal) {
   return playRoleTransition(page, signal, { destination: '[data-card="expert"]', amountSelector: '.accounts-total', enter: enterExpert });
@@ -147,8 +146,6 @@ function updateExpertServices(page) {
   ];
   analytics.previousElementSibling.insertAdjacentHTML('beforebegin', heading('Баллы вам и друзьям') +
     `<div class="ksb-rewards">${rewards.map(([file, label]) => `<article><span>${label}</span>${image(file)}${file === 'reward-account.webp' ? '<b>4000 🅐</b>' : ''}</article>`).join('')}</div>`);
-  analytics.querySelector('.accounts-text').textContent = 'Доходы и списания за март';
-  analytics.querySelector('.accountant-analytics > div + div > strong').textContent = 'Комиссии за сентябрь';
   analytics.querySelector('.accountant-chart b').textContent = '40 503';
   analytics.querySelector('.accountant-totals').innerHTML = '<strong>10 158 970,22 ₽</strong><strong>5 72 309,13 ₽</strong>';
   analytics.insertAdjacentHTML('afterend', heading('Для вашей отрасли') + `<div class="ksb-industry">
@@ -164,16 +161,14 @@ export function createExpertDashboard() {
   applyCompanyNav(page.querySelector('.company-nav'), false);
   const balance = page.querySelector('.accounts-balance');
   balance.firstElementChild.textContent = 'Рубли в 2 банках';
-  balance.querySelector('.accounts-total').textContent = '250 248 850,80 ₽';
-  balance.querySelector('.accounts-muted').textContent = 'на 12 счетах в 3 компаниях';
+  balance.querySelector('.accounts-total').textContent = '49 870 321,50 ₽';
+  balance.querySelector('.accounts-muted').textContent = 'на 8 счетах в 3 компаниях';
   const rows = page.querySelector('.accounts-rows');
   rows.dataset.ksbAccounts = '';
-  rows.firstElementChild.remove();
   const [account, credit] = rows.children;
-  account.querySelector('.accounts-amount').innerHTML = '<strong>23 984 236</strong>,45 ₽';
-  account.querySelector('.accounts-text').textContent = 'Расчётный ··8245';
+  account.querySelector('.accounts-amount').innerHTML = '<strong>12 400 000</strong>,00 ₽';
+  account.querySelector('.accounts-text').textContent = 'Расчётный ··6550';
   credit.querySelector('.accounts-amount').innerHTML = '<strong>10 000 000</strong>,00 ₽';
-  page.querySelector('.accounts-score strong').textContent = '90 205';
   page.querySelector('.accounts-all').remove();
   updateExpertServices(page);
   const surface = wrapDashboard(page);

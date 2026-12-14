@@ -100,7 +100,14 @@
 .rx-result-center { position: absolute; left: 27em; right: 28em; top: calc(50% - 17em); transform: translateY(-50%); padding-top: 40em; }
 .rx-receipt { position: relative; display: flex; flex-direction: column; align-items: center; padding: 56em 20em 32em; border-radius: 28em; background: white; text-align: center; }
 .rx-success { position: absolute; display: grid; place-items: center; width: 80em; height: 80em; top: -40em; }
-.rx-success > img { width: 80em; }
+.rx-success > img { position: relative; width: 80em; }
+.rx-confetti { position: absolute; top: 50%; left: 50%; pointer-events: none; }
+.rx-confetti i {
+  position: absolute; top: -5em; left: -3em; width: 6em; height: 10em;
+  border-radius: 1.5em; opacity: 0;
+}
+.rx-confetti i:nth-child(3n) { width: 8em; height: 8em; border-radius: 50%; }
+.rx-confetti i:nth-child(4n) { width: 5em; height: 14em; }
 .rx-tick { position: absolute; width: 48em; height: 48em; }
 .rx-receipt p { padding-top: calc(8em / 15); color: var(--rx-secondary); font-size: 15em; line-height: 1.3333; }
 @container (min-aspect-ratio: 440 / 620) {

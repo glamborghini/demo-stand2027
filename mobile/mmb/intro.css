@@ -30,7 +30,19 @@
 .mmb-intro h2 { font-size: 7.73cqw; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
 .mmb-intro-welcome h2 { letter-spacing: .011em; }
 .mmb-intro-copy p { margin-top: 2.73cqw; font-size: 4.55cqw; line-height: 1.3; color: #625e6d; }
-.mmb-intro-copy .mmb-success { font-size: 3.86cqw; font-weight: 600; color: #12713f; }
+.intro-chat-reply {
+  position: absolute;
+  bottom: calc(100% + 2.73cqw);
+  left: 0;
+  width: max-content;
+  max-width: 90%;
+  padding: 2.27cqw 3.64cqw;
+  border-radius: 0 4.1cqw 4.1cqw;
+  background: white;
+  box-shadow: 0 .23cqw .91cqw rgb(28 28 36 / 7%);
+  color: #202124;
+  font: 400 3.86cqw/1.41 'Alfa Interface Sans', sans-serif;
+}
 .mmb-intro-form, .mmb-persona-cards {
   position: absolute; left: 4.55cqw; right: 4.55cqw; bottom: 4.55cqw;
   display: grid; gap: 2.25cqw;

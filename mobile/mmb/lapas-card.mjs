@@ -152,11 +152,6 @@ export function createCardPage(showRanking) {
   return page;
 }
 
-const down = { transform: 'translateY(100%)' };
-const up = { transform: 'translateY(0)' };
-const clear = { opacity: 0 };
-const opaque = { opacity: 1 };
-
 export async function showCard(page, card, logo, signal) {
   signal.throwIfAborted();
   page.firstElementChild.inert = true;
@@ -223,15 +218,4 @@ export async function showRanking(page, signal) {
     { transform: 'scale(1.015)', offset: .72, easing: 'ease-out' },
     { opacity: 1, transform: 'none' },
   ], 520, signal, 'linear');
-}
-
-export async function dismissCard(page, signal) {
-  const card = page.querySelector('lapas-card');
-  await playTapRing(card.querySelector('.lapas-close'), signal, { fitToTarget: true, ringOnly: true });
-  await Promise.all([
-    motion(card.querySelector('.lapas-sheet'), [up, down], 510, signal, 'cubic-bezier(.36,0,.2,1)'),
-    motion(card.querySelector('.lapas-backdrop'), [opaque, clear], 510, signal),
-  ]);
-  card.remove();
-  page.firstElementChild.inert = false;
 }

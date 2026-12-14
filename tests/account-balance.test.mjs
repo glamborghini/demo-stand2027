@@ -9,10 +9,10 @@ test('a completed exchange credits rubles once and rewinding restores both balan
 
   assert.equal(exchangeAmount, '4 000');
   for (const [state, points, rubles] of [
-    [beforeExchange, '12 000', '1 570 880,95 ₽'],
-    [afterExchange, '8 000', '1 574 880,95 ₽'],
-    [afterExchange, '8 000', '1 574 880,95 ₽'],
-    [beforeExchange, '12 000', '1 570 880,95 ₽'],
+    [beforeExchange, '4 100', '1 570 880,95 ₽'],
+    [afterExchange, '100', '1 574 880,95 ₽'],
+    [afterExchange, '100', '1 574 880,95 ₽'],
+    [beforeExchange, '4 100', '1 570 880,95 ₽'],
   ]) {
     displayAccount(page, state);
     assert.equal(score.textContent, points);

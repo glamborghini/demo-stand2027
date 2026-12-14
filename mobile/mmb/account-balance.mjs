@@ -3,7 +3,7 @@ const points = new Intl.NumberFormat('ru-RU', { useGrouping: 'always' });
 const formatPoints = value => points.format(value).replaceAll('\u00a0', ' ');
 
 const openingKopecks = 157_088_095;
-const openingPoints = 12_000;
+const openingPoints = 4_100;
 const exchangePoints = 4_000;
 const exchangeRubles = exchangePoints; // One point buys one ruble in this offer.
 export const exchangeAmount = formatPoints(exchangeRubles);

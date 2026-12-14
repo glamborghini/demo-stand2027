@@ -126,3 +126,7 @@ button:focus-visible { outline: 3px solid #00e3dd; outline-offset: 3px; }
   #app { display: none; }
   #orientation { display: grid; height: 100dvh; place-items: center; }
 }
+
+/* Keep the Alchemy shimmer on the same type scale as its chat status. */
+thinking-label { display: inline-flex; min-width: 0; }
+:is(.ksb-chat-thinking, .rewards-thinking-status) thinking-label p { font: inherit; letter-spacing: -.015em; padding: 0; }

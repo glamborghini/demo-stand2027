@@ -6,7 +6,7 @@
 .ksb-dashboard .company-avatars { width:52em; }
 .ksb-dashboard .company-avatars img:first-child { left:0; top:0; width:52em; height:52em; }
 .ksb-dashboard .accounts-tasks-heading > img { width:24em; }
-.ksb-expert .company-nav > .company-tab { width:calc(203em - 19em * var(--nav-collapse)); }
+.ksb-expert .company-nav > .company-tab { width:calc(230em - 46em * var(--nav-collapse)); }
 .ksb-expert .company-nav .company-avatars img { border-radius:16em; }
 .ksb-expert .accounts-summary { margin-bottom:16em; }
 .ksb-expert .accounts-credit { border-radius:12em; }

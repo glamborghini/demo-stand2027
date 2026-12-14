@@ -27,7 +27,7 @@ export function formatScenarioDate(kind, now) {
   }
 }
 
-// Prepared and replayed pages can enter the DOM on a different day.
+// Dates follow the demo legend. Only the status-bar clock follows the device.
 class ScenarioDate extends HTMLElement {
   #timer;
 
@@ -38,10 +38,9 @@ class ScenarioDate extends HTMLElement {
   #refresh() {
     const now = new Date();
     const kind = this.getAttribute('kind');
-    this.textContent = formatScenarioDate(kind, now);
-    const delay = kind === 'clock'
-      ? 60_000 - (now.getSeconds() * 1_000 + now.getMilliseconds())
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+    this.textContent = formatScenarioDate(kind, kind === 'clock' ? now : new Date(2026, 11, 16));
+    if (kind !== 'clock') return;
+    const delay = 60_000 - (now.getSeconds() * 1_000 + now.getMilliseconds());
     this.#timer = setTimeout(() => this.#refresh(), delay);
   }
 

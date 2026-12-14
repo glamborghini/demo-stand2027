@@ -78,14 +78,18 @@ function connectAccounts(page) {
   const badge = bankBadge('alfa');
   existing.querySelector('.accounts-currency').append(badge);
   const added = [
-    bankRow('sber', ['23 984 236', ',45'], '8245'),
-    bankRow('vtb', ['2 400 000', ',00'], '1496'),
+    bankRow('sber', ['3 800 000', ',00'], '6322'),
+    bankRow('vtb', ['1 299 922', ',00'], '4884'),
   ];
   credit.before(...added);
   const summary = document.createElement('span');
   summary.className = 'ksb-bank-summary';
-  summary.innerHTML = `<i><img src="${asset('alfa-summary.svg')}" alt="Альфа-Банк"></i><i><img src="${asset('vtb-summary.svg')}" alt="ВТБ"></i>`;
-  page.querySelector('.accounts-balance').append(summary);
+  for (const bank of ['alfa', 'sber', 'vtb']) summary.append(bankBadge(bank));
+  const balance = page.querySelector('.accounts-balance');
+  balance.firstElementChild.textContent = 'Рубли в 3 банках';
+  balance.querySelector('.accounts-total').textContent = '76 950 710,30 ₽';
+  balance.querySelector('.accounts-muted').textContent = 'на 20 счетах в 3 компаниях';
+  balance.append(summary);
   const assistant = page.querySelector('[data-ksb-assistant]');
   assistant.hidden = false;
   page.dataset.banksConnected = '';

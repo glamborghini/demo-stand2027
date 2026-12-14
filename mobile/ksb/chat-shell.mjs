@@ -1,6 +1,6 @@
 import { playTapRing } from '../mmb/login.mjs';
 import { motion } from '../mmb/rewards-chat.mjs';
-import { createThinkingLoop } from '../mmb/rewards-thinking.mjs';
+import { createThinkingStatus } from '../mmb/rewards-thinking.mjs';
 import { waitFor } from '../mmb/scene-time.mjs';
 
 const media = new URL('../media/', import.meta.url);
@@ -113,7 +113,7 @@ export function revealGroups(nodes, signal) {
 export async function showThinking(feed, label, ms, signal) {
   const status = element('div', 'ksb-chat-thinking');
   status.setAttribute('role', 'status');
-  status.append(createThinkingLoop(), document.createTextNode(label));
+  status.append(...createThinkingStatus(label));
   feed.append(status);
   try {
     await Promise.all([revealGroups([status], signal), waitFor(ms, signal)]);

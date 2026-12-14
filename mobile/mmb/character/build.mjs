@@ -14,7 +14,7 @@ const licenses = await Promise.all(['react', 'react-dom', 'lottie-web'].map(
 ));
 await build({
   stdin: {
-    contents: "export { mountIntroCharacter } from './adapter.mjs'; export { playBalance } from '../balance.mjs';",
+    contents: "export { mountIntroCharacter } from './adapter.mjs'; export { playBalance } from '../balance.mjs'; export { mountThinkingLabel } from './thinking-label.mjs';",
     resolveDir: fileURLToPath(new URL('.', import.meta.url)),
   },
   outfile: fileURLToPath(new URL('./player.min.mjs', import.meta.url)),

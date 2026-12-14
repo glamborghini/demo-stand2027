@@ -4,7 +4,8 @@ import { mountIntroCharacter } from './character/player.min.mjs';
 import { motion } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
 
-const question = 'Насколько удобно было обменять баллы на рубли? Оцените обмен от 1 до 5.';
+export const surveyTitle = 'Ваше мнение – это важно';
+export const surveyQuestion = 'Поделитесь, насколько вы довольны обменом баллов на рубли';
 const reply = 'Спасибо за оценку! Учтём её, когда будем улучшать обмен баллов.';
 const selected = 3;
 
@@ -26,8 +27,8 @@ function showCard(page, answered) {
   card.setAttribute('aria-label', 'Опрос об обмене баллов');
   card.toggleAttribute('data-reply', answered);
   card.innerHTML = `<voc-character aria-hidden="true"></voc-character>
-    <div class="voc-copy"><strong>Обмен баллов</strong>
-    <div class="voc-lines" aria-live="polite"><p>${answered ? reply : question}</p></div></div>
+    <div class="voc-copy"><strong>${surveyTitle}</strong>
+    <div class="voc-lines" aria-live="polite"><p>${answered ? reply : surveyQuestion}</p></div></div>
     <div class="voc-stars" role="img" aria-label="Оценка не выбрана" ${answered ? 'hidden' : ''}>
     ${[1,2,3,4,5].map(n => `<div class="voc-slot"><span class="voc-star"><i></i><b>${n}</b></span></div>`).join('')}</div>`;
   page.append(card);
@@ -40,10 +41,14 @@ export function createSurveyPage(answered) {
   return page;
 }
 
-export async function openSurvey(page, signal) {
-  signal.throwIfAborted();
-  const card = showCard(page, false);
+export async function revealSurvey(page, signal, mount) {
+  await waitFor(500, signal);
+  const card = mount(page);
   await motion(card, [{ opacity: 0, scale: .84 }, { opacity: 1, scale: 1 }], 520, signal, 'cubic-bezier(.25,.05,.22,1)');
+}
+
+export function openSurvey(page, signal) {
+  return revealSurvey(page, signal, target => showCard(target, false));
 }
 
 function sparkle(slot, signal, delay) {

@@ -10,7 +10,7 @@ function image(name, className) {
 }
 
 function company(name, selected) {
-  const logo = selected ? 'smart-company.webp' : 'centre-company.webp';
+  const logo = selected ? '../accountant/company.webp' : 'centre-company.webp';
   return `<div class="mmb-company-entry">
     <span class="mmb-company-logo ${selected ? '' : 'centresvet'}">${image(logo, '')}</span>
     <span class="menu-body">ООО «${name}»</span>${selected ? image('role-check.svg', 'menu-icon') : ''}
@@ -39,9 +39,9 @@ export function warmRoleTransition(page) {
       <div class="mmb-menu-underlay"></div>
       <section class="mmb-company-menu" aria-label="Меню компании">
         <div class="mmb-company-menu-content">
-          <div class="mmb-profile-title"><span>Анна Щиплецова</span>${image('profile-chevron.svg', 'menu-icon')}</div>
+          <div class="mmb-profile-title"><span>Высоцкая Анна Ивановна</span>${image('profile-chevron.svg', 'menu-icon')}</div>
           <div class="mmb-current-role" data-card="current-role">
-            ${image('current-accountant.png', 'mmb-role-portrait')}
+            ${image('accountant.png', 'mmb-role-portrait')}
             <span class="menu-body">Бухгалтер</span>${image('company-down.svg', 'menu-icon')}
           </div>
           <div class="mmb-companies-label"><i class="mmb-companies-divider" aria-hidden="true"></i><span class="menu-body menu-secondary">Компании</span></div>

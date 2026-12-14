@@ -1,4 +1,5 @@
 import { bindPress, createControls } from './controls.mjs';
+import { prepareMusic, startMusic, fadeMusic, stopMusic } from './first-login-music.mjs';
 import { createScreens } from './screens.mjs';
 import { createSlideLoader, slides } from './slides.mjs';
 
@@ -144,6 +145,7 @@ async function prepareSelection(selected, returning) {
 }
 
 function home() {
+  stopMusic();
   slide.replaceChildren();
   const returning = mode !== 'intro';
   index = -1;
@@ -255,6 +257,11 @@ async function showStep(target, playCurrent = false) {
       dismissLoadStatus();
       if (content instanceof HTMLImageElement) content.alt = frame.alt;
       controls.setStatus(showSlideStatus ? frame.status : null);
+      if (frame.firstLogin) startMusic();
+      else if (route[index]?.firstLogin) {
+        if (step > index) fadeMusic();
+        else stopMusic();
+      }
       index = step;
       const change = step === target ? transition : undefined;
       const layer = samePage ? null : mountPage(content);
@@ -280,11 +287,13 @@ async function showStep(target, playCurrent = false) {
         setBusy(true, true, skip);
         warmRoute();
       });
-      await Promise.all([entrance, transitionEntry ?? enter?.(content, signal)]);
+      // A proactive overlay also runs when the preceding scene keeps its dashboard mounted.
+      await Promise.all([entrance, transitionEntry ?? enter?.(content, signal), frame.arrive?.(content, signal)]);
       if (signal.aborted || !frame.autoAdvance) break;
     }
   } catch (error) {
     if (signal.aborted) return;
+    stopMusic();
     console.error('Unable to play scene', retryStep, error);
     showError('Не удалось показать кадр.', () => showStep(retryStep, retryPress));
   } finally {
@@ -305,6 +314,7 @@ function finish() {
   } catch {
     // The in-memory mark still works when browser storage is unavailable.
   }
+  slide.replaceChildren();
   setMode('final');
   screens.showFinal(role);
   progress.textContent = 'Просмотр завершён';
@@ -312,6 +322,7 @@ function finish() {
 
 function next() {
   if (retryAction || failedSelection) return;
+  if (mode === 'intro' || slides[role][index + 1]?.firstLogin) prepareMusic();
   if (loading) {
     if (mode === 'playing') skipAnimation?.();
     return;
@@ -323,6 +334,7 @@ function next() {
 async function back() {
   if (mode !== 'playing') return;
   if (index > 0) {
+    if (slides[role][index - 1].firstLogin) prepareMusic();
     const outgoing = slide.lastElementChild;
     outgoing.inert = true;
     try {
@@ -349,6 +361,7 @@ async function back() {
   }
 }
 
+window.addEventListener('pagehide', stopMusic);
 window.addEventListener('online', () => {
   if (failedSelection) {
     if (!updateUrl) void retryAction();

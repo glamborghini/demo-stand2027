@@ -8,6 +8,8 @@ const balancesRequest = 'Сколько денег на всех счетах?';
 const statementRequest = 'Скачать выписку за месяц по всем счетам';
 const depositRequest = 'Помоги сформировать выписку с операциями по депозитному счёту.';
 const account = 'Депозитный счёт ••9090 — 405 550,25 ₽';
+const period = '1–16 декабря';
+const depositSummary = 'Счёт\n' + account + '\n\nПериод\nЭтот месяц (' + period + ')\n\nФормат\nPDF';
 const depositSteps = [
   { prompt: 'Какой счёт проверить?', options: [account, 'Депозитный счёт ••4723 — 540 500,38 ₽'] },
   { prompt: 'Укажите период', options: ['Сегодня', 'Вчера', 'Этот месяц', 'Прошлый месяц', 'Этот год', 'Выбрать период'] },
@@ -21,12 +23,19 @@ function balancesAnswer() {
   table.innerHTML = '<thead><tr><th>Счёт</th><th>Остаток</th></tr></thead><tbody></tbody>' +
     '<tfoot><tr><td>Итого</td><td>24 649 922,00 ₽</td></tr></tfoot>';
   const rows = [
-    ['6550', '12 400 000,00'], ['6553', '7 150 000,00'],
-    ['6322', '3 800 000,00'], ['4884', '1 299 922,00'],
+    ['alfa', '6550', '12 400 000,00'], ['alfa', '6553', '7 150 000,00'],
+    ['sber', '6322', '3 800 000,00'], ['vtb', '4884', '1 299 922,00'],
   ];
-  for (const [digits, balance] of rows) {
+  for (const [bank, digits, balance] of rows) {
     const row = table.tBodies[0].insertRow();
-    row.insertCell().textContent = 'Рублёвый счёт ••' + digits;
+    const label = element('span', 'ksb-account-label');
+    const badge = element('i', 'ksb-account-bank ksb-badge-' + bank);
+    const mark = document.createElement('img');
+    mark.src = new URL('../media/ksb/multibank/' + bank + '-badge.svg', import.meta.url).href;
+    mark.alt = { alfa: 'Альфа-Банк', sber: 'Сбер', vtb: 'ВТБ' }[bank];
+    badge.append(mark);
+    label.append(badge, document.createTextNode('Рублёвый счёт ••' + digits));
+    row.insertCell().append(label);
     row.insertCell().textContent = balance + ' ₽';
   }
   const footer = element('div', 'ksb-balances-footer');
@@ -100,13 +109,17 @@ export async function finishStatement(page, signal) {
   await tap(question.querySelector('.ksb-chat-chip'), signal);
   await fadeOut(question, signal);
   await showThinking(feed, 'формирую выписку', 2000, signal);
-  const answer = element('section', 'ksb-chat-answer');
-  const copy = element('p', '', 'Выписка в PDF по всем счетам за период с 1 по 12 декабря 2026 года сформирована. Она доступна в разделе ');
-  copy.append(element('span', 'ksb-chat-link', 'Готовые выписки'));
-  answer.append(copy);
-  await enterFeed(feed, answer, signal);
-  await waitFor(1000, signal);
-  await dismissChat(page, signal);
+  const answer = statementResult('accounts');
+  await enterFeed(feed, answer, signal, answer.children);
+}
+
+export function restoreStatementResult(page) {
+  restoreBalances(page, false);
+  getChat(page).feed.append(userMessage(statementRequest), statementResult('accounts'));
+}
+
+export function closeResult(page, signal) {
+  return dismissChat(page, signal);
 }
 
 export function restoreDeposit(page) {
@@ -133,16 +146,25 @@ async function nextQuestion(feed, index, pick, signal) {
   await replaceQuestion(feed, current, depositQuestion(index), index, index + 1, depositSteps.length, signal);
 }
 
-function depositResult() {
-  const answer = element('div', 'ksb-chat-answer');
-  const copy = element('p', '', 'Выписка в PDF по счёту Депозитный счёт ••9090 за 1–11 ноября готова.');
-  copy.append(document.createElement('br'), 'Если появятся вопросы — обращайтесь в любое время!');
-  const file = element('div', 'ksb-chat-file');
+function statementResult(type) {
+  const deposit = type === 'deposit';
+  const subject = deposit ? 'по депозитному счёту ••9090' : 'по всем счетам';
+  const title = deposit ? 'Выписка по депозиту за декабрь.pdf' : 'Выписка по всем счетам за декабрь.pdf';
+  const answer = element('section', 'ksb-chat-answer');
+  const copy = element('p', '', 'Выписка ' + subject + ' за ' + period + ' готова.');
+  const file = element('a', 'ksb-chat-file');
+  file.href = new URL('../media/ksb/chat/' + type + '-december.pdf', import.meta.url).href;
+  file.download = title;
   const badge = element('i', '');
   badge.append(icon('pdf'));
-  file.append(badge, element('span', '', 'Выписка за ноябрь.pdf'));
+  file.append(badge, element('span', '', title));
   answer.append(copy, file, actions());
   return answer;
+}
+
+export function restoreDepositResult(page) {
+  const { feed } = mountChat(page);
+  feed.append(dateMarker(), userMessage(depositRequest), userMessage(depositSummary), statementResult('deposit'));
 }
 
 export async function finishDeposit(page, signal) {
@@ -155,10 +177,8 @@ export async function finishDeposit(page, signal) {
   await tap(question.querySelector('[data-chat-option]'), signal);
   await fadeOut(question, signal);
   field.dataset.placeholder = 'Спросите что угодно';
-  await enterFeed(feed, userMessage('Счёт\n' + account + '\n\nПериод\nЭтот месяц (1–11 ноября)\n\nФормат\nPDF'), signal);
+  await enterFeed(feed, userMessage(depositSummary), signal);
   await showThinking(feed, 'Думаю…', 2000, signal);
-  const answer = depositResult();
+  const answer = statementResult('deposit');
   await enterFeed(feed, answer, signal, answer.children);
-  await waitFor(1500, signal);
-  await dismissChat(page, signal);
 }

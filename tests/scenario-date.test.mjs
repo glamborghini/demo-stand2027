@@ -30,19 +30,20 @@ test('upcoming payments keep their order and use local calendar days', () => {
   assert.equal(formatScenarioDate('prior-operations', new Date(2028, 2, 6)), '29 февраля');
 });
 
-test('visible labels cross midnight and replayed pages use the new device date', t => {
+test('the demo date stays on 16 December while the status-bar clock follows the device', t => {
   const now = new Date(2026, 11, 31, 23, 59, 59, 990);
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: now.getTime() });
   const date = new ScenarioDate();
+  const clock = new ScenarioDate();
   date.getAttribute = () => 'today';
+  clock.getAttribute = () => 'clock';
   date.connectedCallback();
-  assert.equal(date.textContent, '31 декабря');
+  clock.connectedCallback();
+  assert.equal(date.textContent, '16 декабря');
+  assert.equal(clock.textContent, '23:59');
   t.mock.timers.tick(10);
-  assert.equal(date.textContent, '1 января');
+  assert.equal(date.textContent, '16 декабря');
+  assert.equal(clock.textContent, '00:00');
   date.disconnectedCallback();
-  t.mock.timers.tick(86400_000);
-  assert.equal(date.textContent, '1 января');
-  date.connectedCallback();
-  assert.equal(date.textContent, '2 января');
-  date.disconnectedCallback();
+  clock.disconnectedCallback();
 });

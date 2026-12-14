@@ -21,17 +21,29 @@ export function chatSlides(connected, createConnectedDashboard) {
     return page;
   }
 
+  async function statementResult(restore) {
+    const page = await createConnectedDashboard();
+    const scene = await chat();
+    scene[restore](page);
+    return page;
+  }
+
   const frames = [];
-  function checkpoint(alt, create, scene, action) {
-    frames.push({ continues: frames.at(-1) ?? connected, styles, alt, status: 'done', create,
+  function checkpoint(alt, create, scene, action, options = {}) {
+    frames.push({ continues: frames.at(-1) ?? connected, styles, alt, status: 'done', create, ...options,
       onNext: async (page, signal) => (await scene())[action](page, signal) });
   }
   checkpoint('Подключены счета других банков', createConnectedDashboard, chat, 'openBalances');
   checkpoint('Ответ помощника об остатках на счетах', () => balances(false), chat, 'requestStatement');
   checkpoint('Выбор формата выписки по всем счетам', () => balances(true), chat, 'finishStatement');
-  checkpoint('Дашборд после выписки по всем счетам', createConnectedDashboard, survey, 'openSurvey');
+  checkpoint('Готовая PDF-выписка по всем счетам', () => statementResult('restoreStatementResult'), chat, 'closeResult');
+  checkpoint('Опрос после выписки по всем счетам', createConnectedDashboard, survey, 'rateSurvey', {
+    arrive: async (page, signal) => (await survey()).openSurvey(page, signal),
+    lockPlayback: true,
+  });
   checkpoint('Опрос о выписке и поле для комментария', () => feedback('comment'), survey, 'submitSurvey');
   checkpoint('Предложение помочь с выпиской по депозиту', () => feedback('help'), chat, 'openDeposit');
   checkpoint('Выбор депозитного счёта для выписки', guided, chat, 'finishDeposit');
+  checkpoint('Готовая PDF-выписка по депозиту', () => statementResult('restoreDepositResult'), chat, 'closeResult');
   return frames;
 }

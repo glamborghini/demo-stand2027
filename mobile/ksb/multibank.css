@@ -60,7 +60,7 @@
 .ksb-bank-connect span { font-size: 17em; font-weight: 500; }
 .ksb-bank-row-reveal { overflow: hidden; }
 .ksb-dashboard .accounts-currency { position: relative; }
-.ksb-bank-badge, .ksb-bank-summary i {
+.ksb-bank-badge {
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -69,12 +69,10 @@
   height: 24em;
 }
 .ksb-bank-badge { position: absolute; right: -9em; bottom: -9em; }
-.ksb-badge-alfa, .ksb-bank-summary i:first-child { background: #ef3124; }
+.ksb-badge-alfa { background: #ef3124; }
 .ksb-badge-vtb { background: #0af; }
 .ksb-badge-sber { background: center / cover url('../media/ksb/multibank/sber-bg.webp'); }
 .ksb-bank-badge img { width: 16em; }
 .ksb-bank-summary { position: absolute; top: 10em; right: 14em; display: flex; }
-.ksb-bank-summary i:first-child { z-index: 1; margin-right: -12em; }
-.ksb-bank-summary i:last-child { background: #009de0; }
-.ksb-bank-summary img { width: 14em; }
-.ksb-bank-summary i:last-child img { width: 12em; }
+.ksb-bank-summary .ksb-bank-badge { position: static; }
+.ksb-bank-summary .ksb-bank-badge + .ksb-bank-badge { margin-left: -6em; }
