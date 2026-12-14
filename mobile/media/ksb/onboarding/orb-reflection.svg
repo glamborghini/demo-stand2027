@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="228.898" height="83.126" viewBox="0 0 228.898 83.126" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 4" opacity="0.6" filter="url(#filter0_f_0_546)">
+<path d="M201.045 54.3546C201.045 58.0768 162.224 49.2796 114.398 49.2796C66.5723 49.2796 27.8532 58.0768 27.8532 54.3546C27.8532 50.6324 69.8678 27.8532 117.693 27.8532C165.519 27.8532 201.045 50.6324 201.045 54.3546Z" fill="url(#paint0_radial_0_546)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_546" x="0" y="0" width="228.898" height="83.126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="13.9266" result="effect1_foregroundBlur_0_546"/>
+</filter>
+<radialGradient id="paint0_radial_0_546" cx="0" cy="0" r="1" gradientTransform="matrix(-88.0123 14.3217 -137.522 -586.091 124.576 60.4918)" gradientUnits="userSpaceOnUse">
+<stop offset="0.447115" stop-color="white"/>
+<stop offset="1"/>
+</radialGradient>
+</defs>
+</svg>

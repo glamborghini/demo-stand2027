@@ -5,37 +5,29 @@ import { createSlideLoader, slides } from '../mobile/slides.mjs';
 function stubPage(t, decode, attachStylesheet = link => queueMicrotask(() => link.onload())) {
   const fonts = [];
   const requests = [];
-  const template = { content: { firstElementChild: {} } };
   const doc = {
     createElement(tag) {
-      assert.equal(tag, 'link');
-      return { remove() { this.removed = true; } };
-    },
-    head: { append: attachStylesheet },
-    fonts: { load: font => { fonts.push(font); return Promise.resolve([]); } },
-    getElementById(id) {
-      assert.equal(id, slides.ksb[0].template);
-      return template;
-    },
-    importNode(root) {
-      assert.equal(root, template.content.firstElementChild);
+      if (tag === 'link') return { remove() { this.removed = true; } };
+      assert.equal(tag, 'section');
       const img = {
         src: 'https://example.test/portrait.webp',
         decode() { requests.push(this.src); return decode(); },
       };
-      return { querySelectorAll: () => [img] };
+      return { setAttribute() {}, querySelectorAll: () => [img] };
     },
+    head: { append: attachStylesheet },
+    fonts: { load: font => { fonts.push(font); return Promise.resolve([]); } },
   };
   Object.defineProperty(globalThis, 'document', { value: doc, configurable: true });
   t.after(() => { delete globalThis.document; });
   return { requests, fonts };
 }
 
-test('KSB selection warms the dashboard that Start and repeat entry display', async t => {
+test('KSB selection warms the biometric login shown by Start', async t => {
   const loading = Promise.withResolvers();
   const { requests, fonts } = stubPage(t, () => loading.promise);
   const loader = createSlideLoader();
-  const preparation = loader.prepare(slides.ksb, 0);
+  const preparation = loader.prepare([slides.ksb[0]], 0);
   const opened = loader.load(slides.ksb[0]);
   loading.resolve();
   assert.equal((await preparation)[0].status, 'fulfilled');
@@ -50,10 +42,10 @@ test('retry replaces a failed image request and retains the repaired page', asyn
     if (offline) throw new Error('offline');
   });
   const loader = createSlideLoader();
-  assert.equal((await loader.prepare(slides.ksb, 0))[0].status, 'rejected');
+  assert.equal((await loader.prepare([slides.ksb[0]], 0))[0].status, 'rejected');
   offline = false;
   await loader.load(slides.ksb[0]);
-  await loader.prepare(slides.ksb, 0);
+  await loader.prepare([slides.ksb[0]], 0);
   assert.equal(requests.length, 2);
   assert.equal(new URL(requests[1]).searchParams.get('retry'), '1');
 });
@@ -106,7 +98,7 @@ test('scene preparation waits for CSS, shares the request and retries a failed s
   const preparation = loader.prepare([frame], 0);
   const opening = loader.load(frame);
   assert.equal(links.length, 1);
-  assert.ok(links[0].href.endsWith('/mobile/dashboard.css'));
+  assert.ok(links[0].href.endsWith('/mobile/mmb/login.css'));
   links[0].onerror();
   await assert.rejects(opening, /stylesheet/);
   assert.equal((await preparation)[0].status, 'rejected');
@@ -118,4 +110,20 @@ test('scene preparation waits for CSS, shares the request and retries a failed s
   const page = await retry;
   assert.equal(await loader.load(frame), page);
   assert.equal(links.length, 2);
+});
+
+test('continuing from the dashboard loads overlay styles without recreating the page', async t => {
+  const links = [];
+  stubPage(t, async () => {}, link => {
+    links.push(link);
+    queueMicrotask(() => link.onload());
+  });
+  const loader = createSlideLoader();
+  const offer = slides.ksb.find(frame => frame.alt === 'Предложение подключить мультибанк');
+  const chat = slides.ksb[slides.ksb.indexOf(offer) + 1];
+  assert.equal(chat.continues, offer);
+  await loader.prepareStyles(offer);
+  await loader.prepareStyles(chat);
+  assert.ok(links.some(link => link.href.endsWith('/ksb/chat.css')));
+  assert.equal(new Set(links.map(link => link.href)).size, links.length);
 });

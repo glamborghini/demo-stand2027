@@ -2,7 +2,6 @@ import { afterExchange } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { mountIntroCharacter } from './character/player.min.mjs';
 import { motion } from './rewards-chat.mjs';
-import { playTapRing } from './login.mjs';
 import { waitFor } from './scene-time.mjs';
 
 const question = 'Насколько удобно было обменять баллы на рубли? Оцените обмен от 1 до 5.';
@@ -42,7 +41,6 @@ export function createSurveyPage(answered) {
 }
 
 export async function openSurvey(page, signal) {
-  await playTapRing(page.querySelector('.mmb-assistant'), signal, { fitToTarget: true });
   signal.throwIfAborted();
   const card = showCard(page, false);
   await motion(card, [{ opacity: 0, scale: .84 }, { opacity: 1, scale: 1 }], 520, signal, 'cubic-bezier(.25,.05,.22,1)');
@@ -62,7 +60,7 @@ function sparkle(slot, signal, delay) {
   });
 }
 
-async function rateStars(row, signal) {
+export async function rateStars(row, signal) {
   const tasks = [];
   for (const [i, slot] of Array.from(row.children).slice(0, selected).entries()) {
     const star = slot.firstElementChild;

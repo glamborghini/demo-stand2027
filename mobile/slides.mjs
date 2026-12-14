@@ -1,12 +1,7 @@
+import { ksbSlides } from './ksb/slides.mjs';
+
 const loginStyle = './mmb/login.css';
 const characterStyle = './mmb/character/player.min.css';
-
-const dashboard = {
-  styles: ['./dashboard.css'],
-  template: 'accounts-frame',
-  status: 'done',
-  alt: 'Доступный остаток и счета компании',
-};
 
 const login = {
   styles: [loginStyle],
@@ -153,7 +148,7 @@ const finalDashboard = {
 export const slides = {
   mmb: [login, firstLogin, accountant, roleChoice, entrepreneur, entrepreneurAfterTour, compactChat, answeredChat,
     returnedDashboard, surveyQuestion, surveyReply, operationsDashboard, companyCard, companyRanking, finalDashboard],
-  ksb: [dashboard],
+  ksb: ksbSlides(login),
 };
 
 // Read just the RIFF header and the first WebP chunk header. Later frames can
@@ -240,10 +235,14 @@ export function createSlideLoader() {
     }
   }
 
+  function prepareStyles(frame) {
+    return Promise.all((frame.styles ?? []).map(loadStylesheet));
+  }
+
   function preparePage(frame) {
     if (!pages.has(frame)) {
-      const styles = (frame.styles ?? []).map(loadStylesheet);
-      pages.set(frame, Promise.all([buildPage(frame), ...styles]).then(([page]) => page).catch(error => {
+      const styles = prepareStyles(frame);
+      pages.set(frame, Promise.all([buildPage(frame), styles]).then(([page]) => page).catch(error => {
         pages.delete(frame);
         throw error;
       }));
@@ -361,5 +360,5 @@ export function createSlideLoader() {
     if (frame.onNext || frame.enter) pages.delete(frame);
   }
 
-  return { load, prepare, consume };
+  return { load, prepare, prepareStyles, consume };
 }

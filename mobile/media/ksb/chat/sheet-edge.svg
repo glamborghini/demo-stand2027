@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="29.2002" viewBox="0 0 375 29.2002" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SecondSexyOverlayContainerView">
+<path id="Background" d="M375 29.2002C375 22.4796 375 19.1187 373.692 16.5518C372.542 14.2939 370.706 12.4581 368.448 11.3076C365.881 9.9997 362.52 10 355.8 10H19.2002C12.4796 10 9.1187 9.9997 6.55176 11.3076C4.29394 12.4581 2.45808 14.2939 1.30762 16.5518C-0.000304624 19.1187 0 22.4796 0 29.2002V0H375V29.2002Z" fill="#0E0E0E"/>
+<path id="Controller" opacity="0.8" d="M28 10C28 4.47715 32.4772 0 38 0H337C342.523 0 347 4.47715 347 10V10H28V10Z" fill="white"/>
+</g>
+</svg>

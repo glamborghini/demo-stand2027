@@ -117,6 +117,7 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
     { opacity: .55, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(2)' },
   ], { duration: 560, delay: 498, easing: easeOut });
   const motion = ringOnly ? null : createButtonMotion();
+  const tintOnPress = !target.closest('[data-preserve-tap-fill]');
   const originalScale = target.style.scale;
   const originalFill = target.style.backgroundColor;
   const restingFill = getComputedStyle(target).backgroundColor;
@@ -135,7 +136,7 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
       signal.removeEventListener('abort', abort);
       if (motion) {
         target.style.scale = originalScale;
-        target.style.backgroundColor = originalFill;
+        if (tintOnPress) target.style.backgroundColor = originalFill;
       }
       ringAnimation.cancel();
       waveAnimation.cancel();
@@ -163,7 +164,9 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
         }
         motion.advance(elapsed);
         target.style.scale = String(motion.scale);
-        target.style.backgroundColor = `color-mix(in srgb, ${restingFill}, ${pressedFill} ${motion.appearance * 100}%)`;
+        if (tintOnPress) {
+          target.style.backgroundColor = `color-mix(in srgb, ${restingFill}, ${pressedFill} ${motion.appearance * 100}%)`;
+        }
       }
       // A morph can move or hide its trigger. Leave the released cue at contact.
       if (!stationaryRelease || elapsed < 550) place();

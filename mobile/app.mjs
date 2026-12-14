@@ -82,7 +82,11 @@ function warmRoute() {
   const warm = slides[role][index]?.warm;
   if (warm) void warm(slide.lastElementChild.firstElementChild).catch(() => {});
   const nextFrame = slides[role][index + 1];
-  if (nextFrame?.continues) return; // Its dashboard is already on screen.
+  if (nextFrame?.continues) {
+    // The dashboard stays mounted while each checkpoint can add its own overlay.
+    void loader.prepareStyles(nextFrame).catch(() => {});
+    return;
+  }
   if (nextFrame) void loader.prepare([nextFrame], 0);
   else if (mode === 'playing') void screens.prepareFinal().catch(() => {});
 }
@@ -156,6 +160,7 @@ function dismissLoadStatus() {
 function mountPage(page) {
   const layer = document.createElement('div');
   layer.className = 'slide-page';
+  layer.toggleAttribute('data-preserve-tap-fill', role === 'ksb');
   layer.append(page);
   slide.append(layer);
   return layer;
@@ -243,6 +248,7 @@ async function showStep(target, playCurrent = false) {
       const continued = frame.continues && frame.continues === route[index]
         && ((step === target && playCurrent) || frame.create === frame.continues.create);
       const samePage = continued || (step === target && reuseOnBack);
+      if (samePage) await loader.prepareStyles(frame);
       const content = samePage ? slide.lastElementChild.firstElementChild : await loader.load(frame);
       if (signal.aborted) return;
       if (!samePage) loader.consume(frame);

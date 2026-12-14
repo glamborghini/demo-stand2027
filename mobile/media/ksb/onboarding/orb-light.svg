@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="352.054" height="354.893" viewBox="0 0 352.054 354.893" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 660" style="mix-blend-mode:plus-lighter">
+<path d="M352.054 177.446C352.054 275.447 273.244 354.893 176.027 354.893C78.8099 354.893 0 275.447 0 177.446C0 79.4455 78.8099 0 176.027 0C273.244 0 352.054 79.4455 352.054 177.446Z" fill="url(#paint0_radial_0_622)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_622" cx="0" cy="0" r="1" gradientTransform="matrix(-1.43222 318.478 -498.774 -18.9646 176.027 51.7847)" gradientUnits="userSpaceOnUse">
+<stop offset="0.8" stop-color="#380101" stop-opacity="0.1"/>
+<stop offset="0.9" stop-color="#350913"/>
+<stop offset="0.92" stop-color="#540102"/>
+<stop offset="0.94" stop-color="#A78282"/>
+<stop offset="0.96" stop-color="#CFA96B"/>
+<stop offset="0.98" stop-color="#EC6767"/>
+</radialGradient>
+</defs>
+</svg>

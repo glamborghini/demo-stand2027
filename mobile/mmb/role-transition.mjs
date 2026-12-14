@@ -191,7 +191,7 @@ async function openMenu(overlay, menu, source, signal) {
   }
 }
 
-function revealDashboard(row, layer, incoming, signal) {
+function revealDashboard(row, layer, incoming, signal, amountSelector) {
   signal.throwIfAborted();
   const geometry = measureCardReveal(row, layer);
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -209,7 +209,7 @@ function revealDashboard(row, layer, incoming, signal) {
   incoming.style.transformOrigin = '0 0';
 
   // Layout can take a frame. Give the prepared reels and the reveal the same time origin.
-  const reels = incoming.querySelector('.mmb-funds-total').getAnimations({ subtree: true });
+  const reels = incoming.querySelector(amountSelector).getAnimations({ subtree: true });
   const started = performance.now();
   for (const reel of reels) reel.startTime = started;
   return new Promise((resolve, reject) => {
@@ -241,7 +241,11 @@ function revealDashboard(row, layer, incoming, signal) {
   });
 }
 
-export async function playRoleTransition(page, signal) {
+export async function playRoleTransition(page, signal, {
+  destination = '[data-card="entrepreneur"]',
+  amountSelector = '.mmb-funds-total',
+  enter = enterDashboard,
+} = {}) {
   const overlay = warmRoleTransition(page);
   const tab = page.querySelector('[data-company-tab]');
   const viewport = page.querySelector('[data-dashboard-scroll]');
@@ -257,12 +261,12 @@ export async function playRoleTransition(page, signal) {
     companyMenu.inert = true;
     await openMenu(overlay, overlay.querySelector('.mmb-role-menu'), currentRole, signal);
     await waitFor(750, signal);
-    const row = overlay.querySelector('[data-card="entrepreneur"]');
+    const row = overlay.querySelector(destination);
     await tap(row);
     signal.throwIfAborted();
     return {
-      enter: (incoming, entranceSignal) => enterDashboard(incoming, entranceSignal, cardRevealDuration),
-      reveal: (layer, incoming, entranceSignal) => revealDashboard(row, layer, incoming, entranceSignal),
+      enter: (incoming, entranceSignal) => enter(incoming, entranceSignal, cardRevealDuration),
+      reveal: (layer, incoming, entranceSignal) => revealDashboard(row, layer, incoming, entranceSignal, amountSelector),
     };
   } catch (error) {
     if (!signal.aborted) {

@@ -1,0 +1,27 @@
+.ksb-voc {
+  z-index: 18; bottom: 111em;
+  background: #f7f7f7;
+}
+.ksb-voc .voc-copy { inset-inline: 20em; }
+.ksb-voc .voc-lines p { width: min(100%, 24.4em); }
+.ksb-voc .voc-stars { top: 174em; bottom: auto; }
+.ksb-voc[data-stage="comment"] { height: 478em; }
+.ksb-voc[data-stage="comment"] .voc-stars { top: 182em; }
+.ksb-voc[data-stage="comment"] .voc-star.picked { transform: none; }
+.ksb-voc[data-stage="help"] { height: 267em; }
+.ksb-voc-content { position: absolute; inset: 0; }
+.ksb-voc-form { position: absolute; inset: 280em 20em auto; }
+.ksb-voc-label { margin: 0 .267em .4em; font-size: 15em; line-height: 1.333; color: #777984; }
+.ksb-voc-entry {
+  border-radius: .59em; background: rgb(38 55 88 / 6%); padding: .71em;
+  min-height: 4.23em; font-size: 17em; line-height: 1.412; letter-spacing: -.019em;
+}
+.ksb-voc-entry:empty::before { content: 'Комментарий'; color: #777984; }
+.ksb-voc-action {
+  display: grid; place-items: center; margin-top: 1.65em; border-radius: .71em;
+  min-height: 3.295em; background: #212124; color: white; font-size: 17em; font-weight: 500;
+}
+.ksb-voc-content > .ksb-voc-action { position: absolute; inset: auto 1.18em .94em; }
+@container (min-aspect-ratio: 11 / 21) {
+  .ksb-voc { font-size: min(calc(100cqw / 440), .134cqh); }
+}

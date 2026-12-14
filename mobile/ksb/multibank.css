@@ -1,0 +1,80 @@
+.ksb-bank-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  color: #212124;
+  font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
+}
+.ksb-bank-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 60%); }
+.ksb-bank-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(461em, 95%);
+  border-radius: 38em 38em 0 0;
+  background: white;
+  box-shadow: 0 15em 75em #0000002e;
+}
+.ksb-bank-overlay[data-closing] .ksb-bank-sheet { transform: translateY(105%); }
+.ksb-bank-overlay[data-closing] .ksb-bank-scrim { opacity: 0; }
+.ksb-bank-close {
+  position: absolute;
+  top: 16em;
+  right: 16em;
+  width: 44em;
+  height: 44em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fbfbfb;
+  box-shadow: 0 0 0 .6em #d0d0d0, 0 8em 15em #00000005;
+}
+.ksb-bank-close img { width: 24em; }
+.ksb-bank-copy {
+  position: absolute;
+  inset: 62em 0 90em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+.ksb-bank-logos { display: flex; align-items: center; justify-content: center; margin-bottom: 34em; }
+.ksb-bank-logos > * { position: relative; width: 94em; height: 94em; border-radius: 50%; }
+.ksb-bank-logos > * + * { margin-left: -42em; }
+.ksb-bank-logos .ksb-alfa-logo { z-index: 2; border: 6em solid white; }
+.ksb-sber-logo { z-index: 1; display: grid; place-items: center; background: #107f8c; border: 6em solid white; }
+.ksb-sber-logo img { width: 47em; }
+.ksb-bank-copy h2 { margin: 0; font-size: 22em; line-height: 1.273; font-weight: 500; letter-spacing: -.007em; }
+.ksb-bank-copy p { margin: .88em 0 0; font-size: 17em; line-height: 1.412; letter-spacing: -.021em; }
+.ksb-bank-connect {
+  position: absolute;
+  inset: auto 20em 40em;
+  display: grid;
+  place-items: center;
+  height: 56em;
+  border-radius: 16em;
+  background: #212124;
+  color: #fffffff0;
+}
+.ksb-bank-connect span { font-size: 17em; font-weight: 500; }
+.ksb-bank-row-reveal { overflow: hidden; }
+.ksb-dashboard .accounts-currency { position: relative; }
+.ksb-bank-badge, .ksb-bank-summary i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2em solid white;
+  width: 24em;
+  height: 24em;
+}
+.ksb-bank-badge { position: absolute; right: -9em; bottom: -9em; }
+.ksb-badge-alfa, .ksb-bank-summary i:first-child { background: #ef3124; }
+.ksb-badge-vtb { background: #0af; }
+.ksb-badge-sber { background: center / cover url('../media/ksb/multibank/sber-bg.webp'); }
+.ksb-bank-badge img { width: 16em; }
+.ksb-bank-summary { position: absolute; top: 10em; right: 14em; display: flex; }
+.ksb-bank-summary i:first-child { z-index: 1; margin-right: -12em; }
+.ksb-bank-summary i:last-child { background: #009de0; }
+.ksb-bank-summary img { width: 14em; }
+.ksb-bank-summary i:last-child img { width: 12em; }

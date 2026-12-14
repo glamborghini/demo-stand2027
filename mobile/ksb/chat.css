@@ -1,0 +1,102 @@
+.ksb-dashboard.ksb-chat-open { background: #000; }
+.ksb-dashboard.ksb-chat-open > [data-ksb-depth] {
+  background: #f1f2f4;
+  transform: translateY(10cqw) scale(.86); transform-origin: top center;
+  border-radius: 6cqw; opacity: .83;
+}
+.ksb-chat-edge {
+  position: absolute; z-index: 19; inset: 0 0 auto; height: 12.28cqw;
+  background: #000 url('../media/ksb/chat/sheet-edge.svg') center 10cqw / 85.23cqw auto no-repeat;
+}
+.ksb-chat-sheet {
+  position: absolute; z-index: 20; inset: 12.27cqw 0 0; overflow: hidden;
+  border-radius: 24em 24em 0 0; background: white; color: #212124;
+  font: 400 calc(100cqw / 440)/1.4 'Alfa Interface Sans', sans-serif;
+  isolation: isolate;
+}
+.ksb-chat-header {
+  position: absolute; z-index: 2; inset: 0 0 auto; height: 74em;
+  display: flex; align-items: center; gap: 8em; padding: 0 16em;
+  background: linear-gradient(white 15%, rgb(255 255 255 / 90%) 72%, rgb(255 255 255 / 15%));
+  backdrop-filter: blur(3em);
+}
+.ksb-chat-tool { display: grid; place-items: center; width: 44em; height: 44em; border-radius: 50%;
+  background: rgb(249 250 251 / 88%); box-shadow: inset 0 0 0 1em #d9d9db, 0 4em 12em #00000005; }
+.ksb-chat-tool:first-child { margin-right: auto; }
+.ksb-chat-tool img, .ksb-chat-attachment img, .ksb-chat-actions img, .ksb-chat-suggestion img,
+.ksb-chat-file img { display: block; width: 24em; height: 24em; }
+.ksb-chat-title {
+  position: absolute; left: 50%; transform: translateX(-50%); font-size: 17em;
+  font-weight: 500; line-height: 1.18; color: #897aff;
+}
+.ksb-chat-body { position: absolute; inset: 0 0 80em; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.ksb-chat-feed { display: flex; flex-direction: column; flex: none; width: 100%; padding: 18em 0; }
+.ksb-chat-date { margin-bottom: .31em; font-size: 13em; line-height: 1.385; text-align: center; color: #989aa5; }
+.ksb-user-message {
+  align-self: flex-end; width: fit-content; max-width: 15.59em; padding: .59em .94em; margin-right: .47em;
+  border-radius: 1.05em 0 1.05em 1.05em; background: #f1f2f4; font-size: 17em;
+  line-height: 1.412; letter-spacing: -.019em; white-space: pre-line;
+}
+.ksb-user-message + .ksb-user-message { margin-top: .47em; }
+.ksb-chat-composer {
+  position: absolute; inset: auto 0 0; min-height: 80em; display: flex; align-items: flex-start;
+  gap: 8em; padding: 8em 12em 28em; background: #f1f2f4;
+}
+.ksb-chat-attachment { width: 40em; height: 40em; display: grid; place-items: center; margin-top: 2em; border-radius: 50%; background: white; }
+.ksb-chat-field {
+  flex: 1; min-height: 2.59em; padding: .59em .94em; border-radius: 1.3em; background: white;
+  font-size: 17em; line-height: 1.412; letter-spacing: -.019em;
+}
+.ksb-chat-field:empty::before { content: attr(data-placeholder); color: #999ba6; }
+.ksb-chat-field:not(:empty) { padding-right: 2.65em; }
+.ksb-chat-send {
+  position: absolute; right: 17em; top: 13em; width: 34em; height: 34em; border-radius: 50%;
+  background: #897aff;
+}
+.ksb-chat-send::before {
+  content: ''; position: absolute; inset: 6em; background: white;
+  mask: url('../media/mmb/rewards-chat/input-send.svg') center / contain no-repeat;
+}
+.ksb-chat-field:empty + .ksb-chat-send { display: none; }
+.ksb-chat-thinking, .ksb-chat-progress { display: flex; align-items: center; gap: .65em; font-size: 17em; line-height: 1.41; }
+.ksb-chat-thinking { margin: 1.4em 1.18em 0; color: #888994; }
+.ksb-chat-thinking svg { flex: none; width: 1.41em; height: 1.41em; }
+.ksb-chat-question { margin: 24em 20em 0; }
+.ksb-chat-question .ksb-chat-progress { margin-bottom: 2.53em; }
+.ksb-progress-ring { display: inline-block; height: 1.41em; width: 1.41em; border-radius: 50%;
+  background: conic-gradient(#04c857 var(--sweep), #eceef0 0);
+  mask: radial-gradient(circle, transparent 41%, black 47%); }
+.ksb-question-title, .ksb-answer-title { display: block; font-size: 17em; font-weight: 500; line-height: 1.18; }
+.ksb-chat-choices { display: flex; flex-wrap: wrap; gap: 8em; margin-top: 14em; }
+.ksb-chat-chip {
+  display: inline-flex; gap: .6em; align-items: center; justify-content: center;
+  min-height: 2.824em; padding: .5em .71em; font-size: 17em; font-weight: 500;
+  background: #f1f2f4; border-radius: 2em; line-height: 1.41; letter-spacing: -.012em;
+}
+.ksb-chat-chip:first-child { border-top-left-radius: .24em; }
+.ksb-chat-chip img { width: 1.41em; height: 1.41em; }
+.ksb-chat-actions { display: flex; align-items: center; gap: 14em; padding: 12em 4em 0; }
+.ksb-chat-answer { margin: 24em 20em 0; }
+.ksb-chat-answer p { margin: 0; font-size: 17em; line-height: 1.412; letter-spacing: -.019em; }
+.ksb-answer-title { max-width: 21em; }
+.ksb-balances { width: 100%; margin-top: 20em; border-collapse: collapse; table-layout: auto; }
+.ksb-balances th, .ksb-balances td { padding: .94em 0; font-size: 17em; font-weight: 400; line-height: 1.41; text-align: left; }
+.ksb-balances th { color: #767883; }
+.ksb-balances tbody td { border-top: 1px solid #e4e6eb; }
+.ksb-balances tfoot td { border-top: 1px solid #e4e6eb; font-weight: 500; padding-block: .59em; }
+.ksb-balances :is(td,th):last-child { text-align: right; white-space: nowrap; }
+.ksb-chat-suggestion, .ksb-chat-file { display: flex; gap: 12em; align-items: center; }
+.ksb-chat-suggestion { margin-top: 28em; padding: 0 0 6em; }
+.ksb-chat-suggestion span, .ksb-chat-file span { font-size: 17em; line-height: 1.41; letter-spacing: -.019em; }
+.ksb-chat-answer + .ksb-user-message { margin-top: 1.18em; }
+.ksb-format-question .ksb-question-title { margin-top: 2em; }
+.ksb-format-question .ksb-chat-chip { min-width: 3.65em; padding-inline: 1.2em; }
+.ksb-chat-link { color: #2a77ef; }
+.ksb-chat-file { margin-block: 26em 20em; }
+.ksb-chat-file i { display: grid; place-items: center; width: 48em; height: 48em; border-radius: 16em; background: #f1f2f4; }
+@container (min-aspect-ratio: 11 / 21) {
+  .ksb-chat-sheet { top: 6.3cqh; }
+  .ksb-chat-edge { height: 6.31cqh; background-position-y: calc(6.3cqh - 2.27cqw); }
+  .ksb-chat-feed { font-size: min(1em, .12cqh); }
+}
+@property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
