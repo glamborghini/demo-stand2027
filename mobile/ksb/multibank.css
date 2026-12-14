@@ -58,21 +58,80 @@
   color: #fffffff0;
 }
 .ksb-bank-connect span { font-size: 17em; font-weight: 500; }
-.ksb-bank-row-reveal { overflow: hidden; }
-.ksb-dashboard .accounts-currency { position: relative; }
+.ksb-expert[data-banks-connected] .accounts-rows { padding: 0; overflow: hidden; }
+.ksb-connected-account { height: 70em; }
+.ksb-connected-account[data-bank="alfa"] { height: 74em; padding-top: 4em; }
+.ksb-expert[data-banks-connected] [data-ksb-credit] { height: 74em; padding: 0 16em 4em; }
+.ksb-connected-account .accounts-currency { position: relative; background: none; }
+.ksb-connected-account .accounts-currency::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f2f3f5;
+  mask: url('../media/ksb/multibank/account-mask.svg') center / contain no-repeat;
+}
+.ksb-connected-account .accounts-currency > img { position: relative; }
 .ksb-bank-badge {
+  position: absolute;
+  top: 27em;
+  left: 27em;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 2em solid white;
-  width: 24em;
-  height: 24em;
+  width: 20em;
+  height: 20em;
+  background: var(--ksb-badge);
+  mask: url('../media/ksb/multibank/badge-mask.svg') center / contain no-repeat;
 }
-.ksb-bank-badge { position: absolute; right: -9em; bottom: -9em; }
-.ksb-badge-alfa { background: #ef3124; }
-.ksb-badge-vtb { background: #0af; }
-.ksb-badge-sber { background: center / cover url('../media/ksb/multibank/sber-bg.webp'); }
-.ksb-bank-badge img { width: 16em; }
-.ksb-bank-summary { position: absolute; top: 10em; right: 14em; display: flex; }
-.ksb-bank-summary .ksb-bank-badge { position: static; }
-.ksb-bank-summary .ksb-bank-badge + .ksb-bank-badge { margin-left: -6em; }
+.ksb-connected-account .ksb-bank-badge img { width: 16em; }
+.ksb-connected-account[data-bank="alfa"] {
+  --ksb-badge: #ef3124;
+  --ksb-card: #222225;
+  --ksb-card-stripe: linear-gradient(#d4d5d6, #535353);
+}
+.ksb-connected-account[data-bank="vtb"] {
+  --ksb-badge: #00299c;
+  --ksb-card: #0af;
+  --ksb-card-stripe: linear-gradient(#ddf4ff, #0099e5);
+}
+.ksb-connected-account[data-bank="sber"] {
+  --ksb-badge: #00818e;
+  --ksb-card: #0cc44d;
+  --ksb-card-stripe: linear-gradient(#cfffe0, #00a33a);
+}
+.ksb-account-cards { position: relative; width: 48em; height: 38em; flex: none; }
+.ksb-account-cards::before {
+  content: '';
+  position: absolute;
+  inset: 10em 0 0 4em;
+  border-radius: 5em;
+  background: #1e2b4414;
+}
+.ksb-account-cards::after {
+  content: '...';
+  position: absolute;
+  bottom: 0;
+  left: 1.8em;
+  color: #212124;
+  font: 600 11em/1.273 -apple-system, sans-serif;
+}
+.ksb-card-face {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 44em;
+  height: 28em;
+  border-radius: 5em;
+  background: var(--ksb-card);
+  box-shadow: 0 2em 3em #0003;
+}
+.ksb-card-face::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 22em;
+  width: .917em;
+  background: var(--ksb-card-stripe);
+}
+.ksb-card-bank { position: absolute; top: 0; left: 0; width: 15em; }
+[data-bank="vtb"] .ksb-card-bank { left: 2em; width: 12em; }
+[data-bank="sber"] .ksb-card-bank { left: 2em; top: 2em; width: 10em; }
+.ksb-card-mir { position: absolute; bottom: 3.27em; right: 2em; width: 15em; }
+.ksb-expert[data-banks-connected] .ksb-assistant { bottom: 4.55cqw; }

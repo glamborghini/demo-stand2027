@@ -1,6 +1,7 @@
 import { playTapRing } from '../mmb/login.mjs';
 import { motion } from '../mmb/rewards-chat.mjs';
 import { createExpertDashboard } from './dashboard.mjs';
+import { balanceRows, formatBalance } from './accounts.mjs';
 
 const media = new URL('../media/ksb/multibank/', import.meta.url);
 const asset = file => new URL(file, media).href;
@@ -49,51 +50,40 @@ export function createOfferDashboard() {
   return page;
 }
 
-function bankBadge(bank) {
-  const badge = document.createElement('span');
-  badge.className = 'ksb-bank-badge ksb-badge-' + bank;
-  const logo = document.createElement('img');
-  logo.src = asset(bank + '-badge.svg');
-  logo.alt = { alfa: 'Альфа-Банк', sber: 'Сбер', vtb: 'ВТБ' }[bank];
-  badge.append(logo);
-  return badge;
+const bankNames = { alfa: 'Альфа-Банк', vtb: 'ВТБ', sber: 'Сбер' };
+const rubleIcon = new URL('../media/dashboard/ruble.svg', import.meta.url).href;
+
+function cardStack(bank) {
+  return `<span class="ksb-account-cards" aria-hidden="true">
+    <span class="ksb-card-face"><img class="ksb-card-bank" src="${asset('card-' + bank + '.svg')}" alt="">
+      <img class="ksb-card-mir" src="${asset('card-mir.svg')}" alt=""></span></span>`;
 }
 
-function bankRow(bank, amount, account) {
-  const shell = document.createElement('div');
-  shell.className = 'ksb-bank-row-reveal';
-  shell.innerHTML = `<div class="accounts-row">
-    <div class="accounts-currency"><img src="${new URL('../media/dashboard/ruble.svg', import.meta.url)}" alt=""></div>
-    <div class="accounts-description">
-      <span class="accounts-amount"><strong>${amount[0]}</strong>${amount[1]} ₽</span>
-      <span class="accounts-text">Расчётный ··${account}</span>
-    </div></div>`;
-  shell.querySelector('.accounts-currency').append(bankBadge(bank));
-  return shell;
+function accountRow({ bank, digits, balance }, hasCard) {
+  const row = document.createElement('div');
+  row.className = 'accounts-row ksb-connected-account';
+  row.dataset.bank = bank;
+  const [whole, fraction] = formatBalance(balance).split(',');
+  row.innerHTML = `<span class="accounts-currency">
+      <img src="${rubleIcon}" alt=""><span class="ksb-bank-badge"><img src="${asset(bank + '-badge.svg')}" alt="${bankNames[bank]}"></span>
+    </span><span class="accounts-description">
+      <span class="accounts-amount"><strong>${whole}</strong>,${fraction}</span>
+      <span class="accounts-text">Рублёвый ··${digits}</span>
+    </span>${hasCard ? cardStack(bank) : ''}`;
+  return row;
 }
 
 function connectAccounts(page) {
   const widget = page.querySelector('[data-ksb-accounts]');
-  const [existing, credit] = widget.querySelectorAll('.accounts-row');
-  const badge = bankBadge('alfa');
-  existing.querySelector('.accounts-currency').append(badge);
-  const added = [
-    bankRow('sber', ['3 800 000', ',00'], '6322'),
-    bankRow('vtb', ['1 299 922', ',00'], '4884'),
-  ];
-  credit.before(...added);
-  const summary = document.createElement('span');
-  summary.className = 'ksb-bank-summary';
-  for (const bank of ['alfa', 'sber', 'vtb']) summary.append(bankBadge(bank));
-  const balance = page.querySelector('.accounts-balance');
-  balance.firstElementChild.textContent = 'Рубли в 3 банках';
-  balance.querySelector('.accounts-total').textContent = '76 950 710,30 ₽';
-  balance.querySelector('.accounts-muted').textContent = 'на 20 счетах в 3 компаниях';
-  balance.append(summary);
+  const credit = widget.querySelector('[data-ksb-credit]');
+  // The expanded mobile widget previews five accounts in the same order as the balance table.
+  const accounts = balanceRows.slice(0, 5);
+  const rows = accounts.map((account, index) => accountRow(account, account.bank !== accounts[index - 1]?.bank));
+  widget.replaceChildren(...rows, credit);
   const assistant = page.querySelector('[data-ksb-assistant]');
   assistant.hidden = false;
   page.dataset.banksConnected = '';
-  return { added, assistant, summary, badge };
+  return { rows, assistant };
 }
 
 export function createConnectedDashboard() {
@@ -111,24 +101,17 @@ export async function playConnection(page, signal) {
     return { height, paddingTop };
   };
   const initialNav = navGeometry();
-  const { added, assistant, summary, badge } = connectAccounts(page);
+  const widget = page.querySelector('[data-ksb-accounts]');
+  const initialHeight = getComputedStyle(widget).height;
+  const { rows, assistant } = connectAccounts(page);
   const reveal = [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }];
-  const tracks = added.flatMap((shell, index) => {
-    const row = shell.firstElementChild;
-    const delay = index * 160;
-    return [
-      motion(shell, [{ height: '0px' }, { height: getComputedStyle(row).height }], 680, signal, 'cubic-bezier(.33,0,.2,1)', delay),
-      motion(row, reveal, 480, signal, 'ease-out', delay + 170),
-    ];
-  });
   await Promise.all([
     moveOffer(offer, signal, true),
-    ...tracks,
+    motion(widget, [{ height: initialHeight }, { height: getComputedStyle(widget).height }], 680, signal),
+    ...rows.map((row, i) => motion(row, reveal, 480, signal, 'ease-out', i * 75)),
     motion(nav, [initialNav, navGeometry()], 680, signal),
     motion(page.querySelector('.ksb-status'), fade, 380, signal),
     motion(assistant, fade, 380, signal, 'ease-out', 340),
-    motion(summary, fade, 320, signal),
-    motion(badge, fade, 320, signal),
   ]);
   offer.remove();
 }

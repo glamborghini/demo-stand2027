@@ -6,11 +6,18 @@
 .ksb-dashboard .company-avatars { width:52em; }
 .ksb-dashboard .company-avatars img:first-child { left:0; top:0; width:52em; height:52em; }
 .ksb-dashboard .accounts-tasks-heading > img { width:24em; }
-.ksb-expert .company-nav > .company-tab { width:calc(230em - 46em * var(--nav-collapse)); }
+.ksb-expert .company-nav > .company-tab { width:calc(203em - 19em * var(--nav-collapse)); }
 .ksb-expert .company-nav .company-avatars img { border-radius:16em; }
-.ksb-expert .accounts-summary { margin-bottom:16em; }
+.ksb-expert .accounts-summary { margin-bottom:28em; }
+.ksb-expert [data-ksb-group]:nth-child(2) { height:74em; padding-top:4em; }
+.ksb-expert .accounts-total { height:auto; margin:0; font-size:17em; line-height:1.411765; --amount-major-part-font-weight:500; --amount-minor-part-opacity:1; }
+.ksb-company-icon img { width:40em; height:40em; border-radius:12em; }
+.ksb-card-stack { position:relative; width:48em; height:38em; }
+.ksb-card-stack::before { content:'…'; position:absolute; inset:auto 0 0 auto; padding-top:1.15em; width:4em; height:2.545em; background:#1e2b4414; border-radius:.455em; text-align:center; font:600 11em/1 -apple-system,sans-serif; box-sizing:border-box; }
+.ksb-card-stack img { position:relative; width:44em; filter:drop-shadow(0 1em 2em #0003); }
+.ksb-expert .accounts-rewards { padding:12em 20em 16em; }
 .ksb-expert .accounts-credit { border-radius:12em; }
-.ksb-expert .accounts-services .accounts-actions { gap:12em; padding-inline:12em; justify-content:flex-start; }
+.ksb-expert .accounts-services .accounts-actions { gap:12em; padding-inline:12em; justify-content:center; }
 .ksb-expert .accounts-actions li { flex:0 0 76em; }
 .ksb-expert .accounts-actions li:last-child .accounts-action-icon { background:#f2f3f5; border-radius:50%; display:grid; place-items:center; }
 .ksb-expert .accounts-actions li:last-child img { width:24em; filter:brightness(0); }
@@ -19,19 +26,24 @@
 .ksb-expert .accounts-promo-copy { background:#f2f3f5; height:92em; padding:16em 12em; }
 .ksb-expert .accounts-promo-art { width:104em; }
 .ksb-rewards { display:flex; padding:8em 20em; gap:8em; }
-.ksb-rewards article { position:relative; flex:0 0 158em; height:158em; background:#f2f3f5; border-radius:24em; overflow:hidden; padding:20em 16em; }
-.ksb-rewards span { font-size:15em; line-height:1.33; }
-.ksb-rewards img { position:absolute; right:0; bottom:0; width:110em; }
-.ksb-rewards b { position:absolute; bottom:1.5em; left:1em; background:white; border-radius:1em; padding:.25em .6em; font-size:12em; }
+.ksb-rewards article { position:relative; flex:0 0 158em; height:158em; background:#f2f3f5; border-radius:24em; overflow:hidden; padding:16em; }
+.ksb-rewards span { font-weight:500; font-size:15em; line-height:1.33; }
+.ksb-rewards article > img { position:absolute; right:0; bottom:0; width:104em; }
+.ksb-rewards b { position:absolute; bottom:1.23em; left:1.23em; display:flex; align-items:center; gap:.3em; background:white; border-radius:1em; padding:.15em .3em .15em .46em; font-weight:500; font-size:13em; }
+.ksb-rewards b img { width:1.23em; }
 .ksb-expert .accountant-analytics { padding-bottom:8em; }
-.ksb-industry { background:#f2f3f5; margin:8em 20em 32em; overflow:hidden; border-radius:24em; padding-top:16em; }
-.ksb-industry > strong { margin-inline:1.0667em; font-size:15em; }
-.ksb-industry > div { display:flex; gap:32em; margin:14em 16em; }
-.ksb-industry span { font-size:20em; line-height:1.25; }
-.ksb-industry small { font-size:.65em; color:#84848d; }
-.ksb-industry figure { position:relative; height:46em; margin:0; }
-.ksb-industry figure img { position:absolute; width:100%; height:100%; }
-.ksb-industry footer { display:flex; justify-content:space-between; padding:1.2em; background:#d6eaff; font-size:13em; }
+.ksb-industry { margin:8em 20em 40em; overflow:hidden; border-radius:24em; background:#d8eaff; }
+.ksb-logistics { position:relative; overflow:hidden; height:157em; border-radius:24em; background:#f2f3f5; padding:16em; }
+.ksb-logistics-values { display:flex; gap:63em; margin-top:12em; }
+.ksb-logistics-values strong { display:block; font-size:22em; line-height:1.273; }
+.ksb-logistics-values strong span { font-size:.682em; }
+.ksb-logistics-values small { display:flex; align-items:center; gap:.333em; color:#05081d61; font-size:12em; line-height:1.333; }
+.ksb-logistics-values small::after { content:''; width:.333em; height:.333em; border-radius:50%; background:#4a9dfc; }
+.ksb-logistics-values > :nth-child(2) small::after { background:#d2d3d9; }
+.ksb-logistics figure { position:absolute; inset:98em 0 auto; margin:0; }
+.ksb-logistics figure img { position:absolute; width:400em; height:66em; }
+.ksb-industry footer { display:flex; justify-content:space-between; align-items:center; padding:.923em 1.231em 1.231em; font-size:13em; line-height:1.385; }
+.ksb-industry footer img { width:1.385em; }
 .ksb-assistant { position:absolute; right:1.82cqw; bottom:3.64cqw; width:14.55cqw; aspect-ratio:1; }
 .ksb-assistant img { width:100%; height:100%; }
 .ksb-boss { color:#fffffff0; background:#040303; font-weight:400; font-size:calc(100cqw / 440); }

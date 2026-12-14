@@ -1,3 +1,4 @@
+import { balanceRows, connectedBalance, formatBalance } from './accounts.mjs';
 import { waitFor } from '../mmb/scene-time.mjs';
 import {
   actions, dateMarker, dismissChat, element, enterChat, icon, mountChat, questionCard,
@@ -16,28 +17,61 @@ const depositSteps = [
   { prompt: 'Укажите формат', options: ['PDF', 'Excel', 'CSV', '1С'] },
 ];
 
-function balancesAnswer(withSuggestion = true) {
-  const box = element('section', 'ksb-chat-answer');
-  const title = element('strong', 'ksb-answer-title', 'На четырёх рублёвых счетах компании — 24 649 922,00 ₽');
+const visibleBalanceCount = 6;
+const bankNames = { alfa: 'Альфа-Банк', vtb: 'ВТБ', sber: 'Сбер' };
+
+function accountTable() {
   const table = element('table', 'ksb-balances');
-  table.innerHTML = '<thead><tr><th>Счёт</th><th>Остаток</th></tr></thead><tbody></tbody>' +
-    '<tfoot><tr><td>Итого</td><td>24 649 922,00 ₽</td></tr></tfoot>';
-  const rows = [
-    ['alfa', '6550', '12 400 000,00'], ['alfa', '6553', '7 150 000,00'],
-    ['sber', '6322', '3 800 000,00'], ['vtb', '4884', '1 299 922,00'],
-  ];
-  for (const [bank, digits, balance] of rows) {
-    const row = table.tBodies[0].insertRow();
+  table.setAttribute('aria-label', 'Остатки на рублёвых счетах');
+  table.innerHTML = '<thead><tr><th scope="col">Счёт</th><th scope="col">Остаток</th></tr></thead>';
+  const preview = table.createTBody();
+  const rest = table.createTBody();
+  rest.hidden = true;
+  balanceRows.forEach(({ bank, digits, balance }, index) => {
+    const row = (index < visibleBalanceCount ? preview : rest).insertRow();
+    const cell = element('th', '');
+    cell.scope = 'row';
     const label = element('span', 'ksb-account-label');
-    const badge = element('i', 'ksb-account-bank ksb-badge-' + bank);
-    const mark = document.createElement('img');
-    mark.src = new URL('../media/ksb/multibank/' + bank + '-badge.svg', import.meta.url).href;
-    mark.alt = { alfa: 'Альфа-Банк', sber: 'Сбер', vtb: 'ВТБ' }[bank];
+    const badge = element('span', 'ksb-account-bank');
+    badge.dataset.bank = bank;
+    const mark = icon('balance-' + bank);
+    mark.alt = bankNames[bank];
     badge.append(mark);
     label.append(badge, document.createTextNode('Рублёвый счёт ••' + digits));
-    row.insertCell().append(label);
-    row.insertCell().textContent = balance + ' ₽';
+    cell.append(label);
+    row.append(cell);
+    row.insertCell().textContent = formatBalance(balance);
+  });
+  if (rest.rows.length) {
+    const footer = table.createTFoot().insertRow().insertCell();
+    footer.colSpan = 2;
+    const more = element('button', 'ksb-accounts-more');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    const moreText = 'Ещё ' + rest.rows.length + ' счетов';
+    const caption = element('span', '', moreText);
+    more.append(caption, icon('accounts-chevron'));
+    footer.append(more);
+    more.addEventListener('click', () => {
+      const expand = rest.hidden;
+      rest.hidden = !expand;
+      more.setAttribute('aria-expanded', String(expand));
+      caption.textContent = expand ? 'Свернуть' : moreText;
+      if (expand) {
+        const body = table.closest('.ksb-chat-body');
+        const header = table.closest('.ksb-chat-sheet').querySelector('.ksb-chat-header');
+        body.scrollBy(0, rest.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+      }
+    });
   }
+  return table;
+}
+
+function balancesAnswer(withSuggestion = true) {
+  const box = element('section', 'ksb-chat-answer ksb-balances-answer');
+  const summary = element('div', 'ksb-balances-summary');
+  summary.append(element('strong', '', 'Всего на ' + balanceRows.length + ' рублёвых счетах'),
+    element('strong', '', formatBalance(connectedBalance)));
   const footer = element('div', 'ksb-balances-footer');
   footer.append(actions());
   if (withSuggestion) {
@@ -45,7 +79,7 @@ function balancesAnswer(withSuggestion = true) {
     suggestion.append(icon('suggestion'), element('span', '', statementRequest));
     footer.append(suggestion);
   }
-  box.append(title, table, footer);
+  box.append(summary, accountTable(), footer);
   return box;
 }
 
@@ -72,15 +106,22 @@ function getChat(page) {
   };
 }
 
+function mountAccountChat(page) {
+  const chat = mountChat(page);
+  chat.sheet.classList.add('ksb-accounts-chat');
+  return chat;
+}
+
 export function restoreBalances(page, withFormat) {
-  const { feed } = mountChat(page);
+  const { feed, field } = mountAccountChat(page);
+  if (withFormat) field.dataset.placeholder = 'Введите свой вариант';
   feed.append(dateMarker(), userMessage(balancesRequest), balancesAnswer(!withFormat));
   if (withFormat) feed.append(userMessage(statementRequest), formatQuestion());
 }
 
 export async function openBalances(page, signal) {
   await tap(page.querySelector('[data-ksb-assistant]'), signal);
-  const chat = mountChat(page);
+  const chat = mountAccountChat(page);
   await enterChat(page, signal);
   await typeText(chat.field, balancesRequest, signal);
   await waitFor(240, signal);
@@ -95,27 +136,33 @@ export async function openBalances(page, signal) {
 }
 
 export async function requestStatement(page, signal) {
-  const { feed } = getChat(page);
+  const { feed, field } = getChat(page);
+  const more = feed.querySelector('.ksb-accounts-more[aria-expanded="true"]');
+  more?.click();
+  feed.parentElement.scrollTop = 0;
   const suggestion = feed.querySelector('.ksb-chat-suggestion');
   await tap(suggestion, signal);
   await fadeOut(suggestion, signal);
   await Promise.all([enterFeed(feed, userMessage(statementRequest), signal, { replacing: suggestion }), waitFor(750, signal)]);
+  field.dataset.placeholder = 'Введите свой вариант';
   const question = formatQuestion();
   await enterFeed(feed, question, signal, { parts: question.children });
 }
 
 export async function finishStatement(page, signal) {
-  const { feed } = getChat(page);
+  const { feed, field } = getChat(page);
+  feed.parentElement.scrollTop = 0;
   const question = feed.querySelector('.ksb-format-question');
   await tap(question.querySelector('.ksb-chat-chip'), signal);
   await fadeOut(question, signal);
+  field.dataset.placeholder = 'Спросите что угодно';
   const status = await showThinking(feed, 'Формирую выписку', 2000, signal, { replacing: question });
   const answer = statementResult('accounts');
   await enterFeed(feed, answer, signal, { parts: answer.children, replacing: status });
 }
 
 export function restoreStatementResult(page) {
-  const { feed } = mountChat(page);
+  const { feed } = mountAccountChat(page);
   feed.append(dateMarker(), userMessage(balancesRequest), balancesAnswer(false), userMessage(statementRequest), statementResult('accounts'));
 }
 

@@ -1,6 +1,7 @@
 import { createAccountant, createCompanyNav } from '../mmb/accountant.mjs';
 import { playRoleTransition, warmRoleTransition } from '../mmb/role-transition.mjs';
 import { playBalance } from '../mmb/character/player.min.mjs';
+import { formatBalance, openingCompanies } from './accounts.mjs';
 
 const media = new URL('../media/ksb/dashboard/', import.meta.url);
 const bankArt = new URL('../media/ksb/multibank/', import.meta.url);
@@ -24,7 +25,7 @@ function applyCompanyNav(nav, boss) {
   if (boss) avatar.insertAdjacentHTML('beforeend', '<i class="ksb-profile-orb"></i>');
   const [title, subtitle] = nav.querySelectorAll('.company-tab span');
   title.textContent = 'Филиалы северо-запад';
-  subtitle.textContent = 'Высоцкая Анна Ивановна';
+  subtitle.textContent = boss ? 'Высоцкая Анна Ивановна' : 'Финансовый эксперт';
 }
 
 function heading(text, arrow = true) {
@@ -106,7 +107,7 @@ export function enterBoss(page, signal) {
   return playBalance(page.querySelector('[data-boss-total]'), 4987032150, signal);
 }
 export function enterExpert(page, signal, revealDuration = 0) {
-  return playBalance(page.querySelector('.accounts-total'), 4987032150, signal, revealDuration);
+  return playBalance(page.querySelector('.accounts-total'), openingCompanies[0].balance, signal, revealDuration);
 }
 export function switchToExpert(page, signal) {
   return playRoleTransition(page, signal, { destination: '[data-card="expert"]', amountSelector: '.accounts-total', enter: enterExpert });
@@ -145,13 +146,45 @@ function updateExpertServices(page) {
     ['reward-refer.webp','За ваши рекомендации'], ['reward-account.webp','За открытие счёта'], ['reward-game.webp','В игре Акула бизнеса'],
   ];
   analytics.previousElementSibling.insertAdjacentHTML('beforebegin', heading('Баллы вам и друзьям') +
-    `<div class="ksb-rewards">${rewards.map(([file, label]) => `<article><span>${label}</span>${image(file)}${file === 'reward-account.webp' ? '<b>4000 🅐</b>' : ''}</article>`).join('')}</div>`);
+    `<div class="ksb-rewards">${rewards.map(([file, label]) => `<article><span>${label}</span>${image(file)}${file === 'reward-account.webp' ? `<b>4000 ${image('points.svg', shared)}</b>` : ''}</article>`).join('')}</div>`);
   analytics.querySelector('.accountant-chart b').textContent = '40 503';
-  analytics.querySelector('.accountant-totals').innerHTML = '<strong>10 158 970,22 ₽</strong><strong>5 72 309,13 ₽</strong>';
+  analytics.querySelector('.accountant-totals').innerHTML = '<strong>10 158 970,22 ₽</strong><strong>572 309,13 ₽</strong>';
   analytics.insertAdjacentHTML('afterend', heading('Для вашей отрасли') + `<div class="ksb-industry">
-    <strong>Расходы на логистику</strong><div><span>3,81 млн ₽<small>У вас</small></span><span>2,25 млн ₽<small>В отрасли</small></span></div>
-    <figure>${image('industry-line.svg')}${image('industry-reference.svg')}</figure>
-    <footer>Как экономить до 20% в месяц на доставке <b>›</b></footer></div>`);
+    <div class="ksb-logistics"><span class="accounts-text">Расходы на логистику</span>
+      <div class="ksb-logistics-values">
+        <div><strong>3,81 <span>млн ₽</span></strong><small>У вас</small></div>
+        <div><strong>2,25 <span>млн ₽</span></strong><small>В отрасли</small></div>
+      </div>
+      <figure>${image('industry-reference.svg')}${image('industry-line.svg')}</figure>
+    </div>
+    <footer>Как экономить до 20% в месяц на доставке ${image('chevron.svg', shared)}</footer></div>`);
+}
+
+function showCompanyGroups(page) {
+  page.querySelector('.accounts-balance').remove();
+  const rows = page.querySelector('.accounts-rows');
+  rows.dataset.ksbAccounts = '';
+  const [sample, credit] = rows.children;
+  const portraits = ['butovo.webp', 'pulkovo.webp', 'medvedkovo.webp'];
+  const groups = openingCompanies.slice(0, portraits.length).map((company, index) => {
+    const row = sample.cloneNode(true);
+    row.dataset.ksbGroup = '';
+    const icon = row.querySelector('.accounts-currency');
+    icon.className = 'ksb-company-icon';
+    icon.innerHTML = image(portraits[index]);
+    icon.firstElementChild.alt = company.name;
+    const amount = row.querySelector('.accounts-amount');
+    const [major, minor] = formatBalance(company.balance).split(',');
+    amount.innerHTML = `<strong>${major}</strong>,${minor}`;
+    if (index === 0) amount.classList.add('accounts-total');
+    row.querySelector('.accounts-text').textContent = `${company.count} счёт в ${company.bankCount} банке`;
+    row.lastElementChild.remove();
+    row.insertAdjacentHTML('beforeend', `<div class="ksb-card-stack" aria-hidden="true">${image('card-black.svg', shared)}</div>`);
+    return row;
+  });
+  sample.replaceWith(...groups);
+  credit.dataset.ksbCredit = '';
+  credit.querySelector('.accounts-amount').innerHTML = '<strong>10 000 000</strong>,00 ₽';
 }
 
 export function createExpertDashboard() {
@@ -159,17 +192,7 @@ export function createExpertDashboard() {
   page.classList.add('ksb-dashboard', 'ksb-expert');
   page.setAttribute('aria-label', 'Главная — Финансовый эксперт');
   applyCompanyNav(page.querySelector('.company-nav'), false);
-  const balance = page.querySelector('.accounts-balance');
-  balance.firstElementChild.textContent = 'Рубли в 2 банках';
-  balance.querySelector('.accounts-total').textContent = '49 870 321,50 ₽';
-  balance.querySelector('.accounts-muted').textContent = 'на 8 счетах в 3 компаниях';
-  const rows = page.querySelector('.accounts-rows');
-  rows.dataset.ksbAccounts = '';
-  const [account, credit] = rows.children;
-  account.querySelector('.accounts-amount').innerHTML = '<strong>12 400 000</strong>,00 ₽';
-  account.querySelector('.accounts-text').textContent = 'Расчётный ··6550';
-  credit.querySelector('.accounts-amount').innerHTML = '<strong>10 000 000</strong>,00 ₽';
-  page.querySelector('.accounts-all').remove();
+  showCompanyGroups(page);
   updateExpertServices(page);
   const surface = wrapDashboard(page);
   surface.insertAdjacentHTML('beforeend', statusBar());

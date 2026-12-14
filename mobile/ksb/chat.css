@@ -66,7 +66,7 @@
 .ksb-progress-ring { display: inline-block; height: 1.41em; width: 1.41em; border-radius: 50%;
   background: conic-gradient(#04c857 var(--sweep), #eceef0 0);
   mask: radial-gradient(circle, transparent 41%, black 47%); }
-.ksb-question-title, .ksb-answer-title { display: block; font-size: 17em; font-weight: 500; line-height: 1.18; }
+.ksb-question-title { display: block; font-size: 17em; font-weight: 500; line-height: 1.18; }
 .ksb-chat-choices { display: flex; flex-wrap: wrap; gap: 8em; margin-top: 14em; }
 .ksb-chat-chip {
   display: inline-flex; gap: .6em; align-items: center; justify-content: center;
@@ -78,22 +78,73 @@
 .ksb-chat-actions { display: flex; align-items: center; gap: 14em; padding: 12em 4em 0; }
 .ksb-chat-answer { margin: 24em 20em 0; }
 .ksb-chat-answer p { margin: 0; font-size: 17em; line-height: 1.412; letter-spacing: -.019em; }
-.ksb-answer-title { max-width: 21em; }
-.ksb-balances { width: 100%; margin-top: 20em; border-collapse: collapse; table-layout: auto; }
-.ksb-balances th, .ksb-balances td { padding: .94em 0; font-size: 17em; font-weight: 400; line-height: 1.41; text-align: left; }
-.ksb-balances th { color: #767883; }
-.ksb-balances tbody td { border-top: 1px solid #e4e6eb; }
-.ksb-balances tfoot td { border-top: 1px solid #e4e6eb; font-weight: 500; padding-block: .59em; }
-.ksb-balances :is(td,th):last-child { text-align: right; white-space: nowrap; }
 .ksb-chat-suggestion, .ksb-chat-file { display: flex; gap: 12em; align-items: center; }
 .ksb-chat-suggestion { margin-top: 28em; padding: 0 0 6em; }
 .ksb-chat-suggestion span, .ksb-chat-file span { font-size: 17em; line-height: 1.41; letter-spacing: -.019em; }
 .ksb-chat-answer + .ksb-user-message { margin-top: 1.18em; }
-.ksb-format-question .ksb-question-title { margin-top: 2em; }
-.ksb-format-question .ksb-chat-chip { min-width: 3.65em; padding-inline: 1.2em; }
-.ksb-account-label { display: inline-flex; align-items: center; gap: .47em; }
-.ksb-account-bank { flex: none; display: grid; place-items: center; width: 1.18em; height: 1.18em; border-radius: 50%; }
-.ksb-account-bank img { width: .94em; height: .94em; }
+/* The accounts conversation can be read in full between playback checkpoints. */
+.ksb-accounts-chat .ksb-chat-body {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  pointer-events: auto;
+}
+.ksb-accounts-chat .ksb-chat-header {
+  background: linear-gradient(white, rgb(255 255 255 / 28%) 55%, transparent);
+  -webkit-backdrop-filter: blur(4em); backdrop-filter: blur(4em);
+}
+.ksb-accounts-chat::before {
+  content: ''; position: absolute; z-index: 1; inset: -16em 0 auto; height: 133em;
+  pointer-events: none; background: rgb(255 255 255 / 72%);
+  -webkit-backdrop-filter: blur(7em); backdrop-filter: blur(7em);
+  mask: url('../media/ksb/chat/header-blur.svg') center / 100% 100% no-repeat;
+}
+.ksb-accounts-chat .ksb-chat-title { color: #7a63f1; }
+.ksb-accounts-chat:has(.ksb-chat-suggestion) .ksb-chat-header::after {
+  content: ''; position: absolute; inset: 4em 0 auto; width: 36em; height: 4em;
+  margin-inline: auto; border-radius: 20em; background: white;
+}
+.ksb-accounts-chat:has(.ksb-chat-suggestion) .ksb-chat-body { bottom: 71em; }
+.ksb-accounts-chat:has(.ksb-chat-suggestion) .ksb-chat-composer { min-height: 71em; padding-bottom: 19em; }
+.ksb-accounts-chat:has(.ksb-chat-suggestion) .ksb-chat-feed { padding-bottom: 0; }
+.ksb-balances-answer { margin-top: 16em; }
+.ksb-balances-summary { display: flex; justify-content: space-between; gap: 16em; padding: 12em 0; }
+.ksb-balances-summary strong { font-size: 17em; line-height: 1.17647; font-weight: 500; letter-spacing: .006em; }
+.ksb-balances-summary strong:last-child { flex: 0 0 8.824em; text-align: right; white-space: nowrap; }
+.ksb-balances { width: 100%; border-collapse: collapse; }
+.ksb-balances :is(th, td) {
+  padding: .94118em 0; border-bottom: 1px solid #e4e6eb; font-size: 17em;
+  line-height: 1.41176; font-weight: 400; letter-spacing: -.0206em; text-align: left;
+}
+.ksb-balances thead th { color: #767883; }
+.ksb-balances tr > :nth-child(2) { white-space: nowrap; text-align: right; }
+.ksb-account-label { display: flex; align-items: center; gap: .94118em; white-space: nowrap; }
+.ksb-account-bank { flex: none; display: grid; place-items: center; width: 1.412em; height: 1.412em;
+  mask: url('../media/ksb/chat/balance-mask.svg') center / contain no-repeat; }
+.ksb-account-bank[data-bank='alfa'] { background: #ef3124; }
+.ksb-account-bank[data-bank='vtb'] { background: #00299c; }
+.ksb-account-bank[data-bank='sber'] { background: #00818e; }
+.ksb-account-bank img { width: .94118em; height: auto; }
+.ksb-account-bank[data-bank='sber'] img { width: .784em; }
+.ksb-balances tfoot td { border: 0; padding: .94118em 0 .11765em; }
+.ksb-accounts-more {
+  display: flex; align-items: center; gap: .94118em; padding: 0; border: 0; color: inherit;
+  background: none; font: inherit; letter-spacing: inherit; pointer-events: auto;
+}
+.ksb-accounts-more img { width: 1.412em; height: 1.412em; }
+.ksb-accounts-more[aria-expanded='true'] img { transform: rotate(180deg); }
+.ksb-balances-footer .ksb-chat-actions { padding: 16em 4em; }
+.ksb-balances-footer .ksb-chat-suggestion { gap: 10em; margin: 0; padding: 16em 0 24em; }
+.ksb-balances-answer + .ksb-user-message { max-width: 14.35em; margin-top: .2353em; }
+.ksb-format-question { margin-top: 20em; }
+.ksb-format-question .ksb-question-title { margin-top: 2em; letter-spacing: .006em; }
+.ksb-format-question .ksb-chat-choices { margin-top: 14em; }
+.ksb-format-question .ksb-chat-chip { min-width: 4.824em; letter-spacing: .006em; }
+.ksb-format-question .ksb-chat-chip:first-child { box-shadow: inset 0 0 0 1px #f3dfe5; }
+.ksb-format-question .ksb-chat-chip:last-child { min-width: 3.65em; }
 .ksb-chat-file { margin-block: 26em 20em; width: fit-content; color: inherit; text-decoration: none; pointer-events: auto; }
 .ksb-chat-file:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .ksb-chat-file i { display: grid; place-items: center; width: 48em; height: 48em; border-radius: 16em; background: #f1f2f4; }

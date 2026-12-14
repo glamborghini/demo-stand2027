@@ -15,6 +15,7 @@ const existingIcons = {
   history: 'mmb/rewards-chat/clock-repeat-ccw.svg',
   suggestion: 'mmb/rewards-chat/arrow-right-desc.svg',
   attachment: 'mmb/rewards-chat/paperclip.svg',
+  'accounts-chevron': 'mmb/roles/role-down.svg',
 };
 
 export function icon(name) {
