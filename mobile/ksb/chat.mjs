@@ -16,7 +16,7 @@ const depositSteps = [
   { prompt: 'Укажите формат', options: ['PDF', 'Excel', 'CSV', '1С'] },
 ];
 
-function balancesAnswer() {
+function balancesAnswer(withSuggestion = true) {
   const box = element('section', 'ksb-chat-answer');
   const title = element('strong', 'ksb-answer-title', 'На четырёх рублёвых счетах компании — 24 649 922,00 ₽');
   const table = element('table', 'ksb-balances');
@@ -39,9 +39,12 @@ function balancesAnswer() {
     row.insertCell().textContent = balance + ' ₽';
   }
   const footer = element('div', 'ksb-balances-footer');
-  const suggestion = element('div', 'ksb-chat-suggestion');
-  suggestion.append(icon('suggestion'), element('span', '', statementRequest));
-  footer.append(actions(), suggestion);
+  footer.append(actions());
+  if (withSuggestion) {
+    const suggestion = element('div', 'ksb-chat-suggestion');
+    suggestion.append(icon('suggestion'), element('span', '', statementRequest));
+    footer.append(suggestion);
+  }
   box.append(title, table, footer);
   return box;
 }
@@ -69,21 +72,9 @@ function getChat(page) {
   };
 }
 
-async function sendRequest(chat, text, signal, replyDelay, thinkingLabel) {
-  await typeText(chat.field, text, signal);
-  await waitFor(240, signal);
-  await tap(chat.send, signal);
-  chat.field.textContent = '';
-  if (!chat.feed.firstElementChild) chat.feed.append(dateMarker());
-  await Promise.all([
-    enterFeed(chat.feed, userMessage(text), signal),
-    thinkingLabel ? showThinking(chat.feed, thinkingLabel, replyDelay, signal) : waitFor(replyDelay, signal),
-  ]);
-}
-
 export function restoreBalances(page, withFormat) {
   const { feed } = mountChat(page);
-  feed.append(dateMarker(), userMessage(balancesRequest), balancesAnswer());
+  feed.append(dateMarker(), userMessage(balancesRequest), balancesAnswer(!withFormat));
   if (withFormat) feed.append(userMessage(statementRequest), formatQuestion());
 }
 
@@ -91,16 +82,27 @@ export async function openBalances(page, signal) {
   await tap(page.querySelector('[data-ksb-assistant]'), signal);
   const chat = mountChat(page);
   await enterChat(page, signal);
-  await sendRequest(chat, balancesRequest, signal, 2000, 'Считаю остатки');
+  await typeText(chat.field, balancesRequest, signal);
+  await waitFor(240, signal);
+  await tap(chat.send, signal);
+  chat.field.textContent = '';
+  chat.feed.append(dateMarker());
+  await Promise.all([
+    enterFeed(chat.feed, userMessage(balancesRequest), signal),
+    showThinking(chat.feed, 'Считаю остатки', 2000, signal),
+  ]);
   const answer = balancesAnswer();
   await enterFeed(chat.feed, answer, signal, answer.children);
 }
 
 export async function requestStatement(page, signal) {
-  const chat = getChat(page);
-  await sendRequest(chat, statementRequest, signal, 750);
+  const { feed } = getChat(page);
+  const suggestion = feed.querySelector('.ksb-chat-suggestion');
+  await tap(suggestion, signal);
+  await fadeOut(suggestion, signal);
+  await Promise.all([enterFeed(feed, userMessage(statementRequest), signal), waitFor(750, signal)]);
   const question = formatQuestion();
-  await enterFeed(chat.feed, question, signal, question.children);
+  await enterFeed(feed, question, signal, question.children);
 }
 
 export async function finishStatement(page, signal) {
@@ -108,14 +110,14 @@ export async function finishStatement(page, signal) {
   const question = feed.querySelector('.ksb-format-question');
   await tap(question.querySelector('.ksb-chat-chip'), signal);
   await fadeOut(question, signal);
-  await showThinking(feed, 'формирую выписку', 2000, signal);
+  await showThinking(feed, 'Формирую выписку', 2000, signal);
   const answer = statementResult('accounts');
   await enterFeed(feed, answer, signal, answer.children);
 }
 
 export function restoreStatementResult(page) {
-  restoreBalances(page, false);
-  getChat(page).feed.append(userMessage(statementRequest), statementResult('accounts'));
+  const { feed } = mountChat(page);
+  feed.append(dateMarker(), userMessage(balancesRequest), balancesAnswer(false), userMessage(statementRequest), statementResult('accounts'));
 }
 
 export function closeResult(page, signal) {

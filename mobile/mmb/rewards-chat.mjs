@@ -27,7 +27,7 @@ function compactContent() {
     <span class="rewards-expand" data-card="expand" aria-label="Развернуть чат">${art('expand')}</span>
     <div class="rewards-compact-copy"><strong>${rewardTitle}</strong>
       <p>${rewardOffer}</p>
-      <span>Обменять на рубли</span></div>
+      <span data-rewards-cta>Обменять на рубли</span></div>
     <div class="rewards-compact-input"><span>Спросите меня</span><i>${art('compact-mic')}</i></div>
   </div>`;
 }
@@ -36,12 +36,11 @@ function modalContent() {
   return `<div class="rewards-modal-content">
     <header class="rewards-chat-header">
       <i>${art('back')}</i>
-      <div class="rewards-chat-title"><b>Альфа-Интеллект</b><div><b>Обмен баллов</b><span>Диалог</span></div></div>
+      <div class="rewards-chat-title"><b>Обмен баллов</b><span>Диалог</span></div>
       <i>${art('kebab')}</i><i>${art('cross')}</i>
     </header>
     <div class="rewards-chat-body">
-      <div class="rewards-chat-greeting"><strong>${rewardTitle}</strong><span>${rewardOffer}</span></div>
-      <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite" hidden>
+      <div class="rewards-chat-feed" role="log" aria-label="Переписка" aria-live="polite">
         <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
         <div class="rewards-thinking-status" role="status" hidden></div>
         <div data-answer-step="chips" hidden><h2>Это может пригодиться:</h2>
@@ -54,8 +53,7 @@ function modalContent() {
       </div>
     </div>
     <div class="rewards-composer">
-      ${art('input-plus')}<p data-rewards-input></p>
-      <i class="rewards-send" data-card="send">${art('input-send')}</i>
+      ${art('input-plus')}<p>Спросите что угодно</p>
     </div>
   </div>`;
 }
@@ -96,19 +94,10 @@ export function setCompactChat(page) {
   compact.hidden = false;
   compact.inert = false;
   page.classList.remove('rewards-chat-open');
-  shell.querySelector('.rewards-chat-feed').hidden = true;
   shell.querySelector('.rewards-thinking-status').replaceChildren();
   shell.querySelector('.rewards-thinking-status').hidden = true;
   for (const step of shell.querySelectorAll('[data-answer-step]')) step.hidden = true;
-  shell.querySelector('[data-rewards-input]').textContent = '';
   return page;
-}
-
-function showConversation(shell) {
-  shell.dataset.state = 'conversation';
-  shell.querySelector('.rewards-compact-content').hidden = true;
-  shell.querySelector('.rewards-chat-feed').hidden = false;
-  shell.querySelector('[data-rewards-input]').textContent = '';
 }
 
 export function setAnsweredChat(page) {
@@ -116,7 +105,8 @@ export function setAnsweredChat(page) {
   shell.inert = false;
   page.querySelector('.rewards-dashboard-content').inert = true;
   page.classList.add('rewards-chat-open');
-  showConversation(shell);
+  shell.dataset.state = 'conversation';
+  shell.querySelector('.rewards-compact-content').hidden = true;
   shell.querySelector('.rewards-thinking-status').replaceChildren();
   shell.querySelector('.rewards-thinking-status').hidden = true;
   for (const step of shell.querySelectorAll('[data-answer-step]')) step.hidden = false;
@@ -155,7 +145,10 @@ async function expand(page, shell, signal) {
   const panel = shell.querySelector('.rewards-chat-panel');
   const compact = shell.querySelector('.rewards-compact-content');
   const from = compact.getBoundingClientRect();
-  shell.dataset.state = 'typing';
+  shell.dataset.state = 'conversation';
+  const status = shell.querySelector('.rewards-thinking-status');
+  status.hidden = false;
+  status.replaceChildren(...createThinkingStatus('Считаю баллы'));
   compact.inert = true;
   page.querySelector('.rewards-dashboard-content').inert = true;
   page.classList.add('rewards-chat-open');
@@ -190,32 +183,6 @@ async function expand(page, shell, signal) {
       ]),
     ]);
   } finally { compact.hidden = true; }
-}
-
-const screenEase = 'cubic-bezier(.30,.16,.18,1)';
-
-async function sendQuestion(shell, signal) {
-  const composer = shell.querySelector('.rewards-composer');
-  const greeting = shell.querySelector('.rewards-chat-greeting');
-  const previousHeight = getComputedStyle(composer).height;
-  const status = shell.querySelector('.rewards-thinking-status');
-  status.hidden = false;
-  showConversation(shell);
-  status.replaceChildren(...createThinkingStatus('Считаю баллы'));
-  const height = getComputedStyle(composer).height;
-  const enter = (element, distance) => motion(element, [
-    { opacity: 0, transform: `translateY(${distance})` },
-    { opacity: 1, transform: 'none' },
-  ], 460, signal, screenEase);
-
-  await Promise.all([
-    motion(composer, [{ height: previousHeight }, { height }], 460, signal, screenEase),
-    motion(greeting, [{ opacity: 1, visibility: 'visible' }, { opacity: 0, visibility: 'hidden' }], 460, signal, screenEase),
-    enter(shell.querySelector('.rewards-chat-title > div'), '4em'),
-    enter(shell.querySelector('.rewards-chat-date'), '.6em'),
-    enter(shell.querySelector('.rewards-user-message'), '1.4em'),
-    enter(status, '.5em'),
-  ]);
 }
 
 // Split only the copy, preserving whitespace and the inline exchange target.
@@ -265,23 +232,13 @@ async function revealAnswer(feed, top, signal) {
 export async function expandChatAndReply(page, signal) {
   setCompactChat(page);
   const shell = page.querySelector('.rewards-chat-shell');
-  await playTapRing(shell.querySelector('.rewards-expand'), signal, { stationaryRelease: true });
-  await expand(page, shell, signal);
-  const field = shell.querySelector('[data-rewards-input]');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (let i = 1; i < question.length && !reduced.matches; i++) {
-    field.textContent = question.slice(0, i);
-    await waitFor(34, signal);
-  }
-  field.textContent = question;
-  await waitFor(500, signal);
-  await playTapRing(shell.querySelector('.rewards-send'), signal, { stationaryRelease: true });
+  await playTapRing(shell.querySelector('[data-rewards-cta]'), signal, { stationaryRelease: true, ringOnly: true });
 
   const feed = shell.querySelector('.rewards-chat-feed');
   const status = feed.querySelector('.rewards-thinking-status');
   let previousTop;
   try {
-    await sendQuestion(shell, signal);
+    await expand(page, shell, signal);
     await waitFor(2000, signal);
     await motion(status, [{ opacity: 1 }, { opacity: 0 }], 200, signal);
     previousTop = feed.getBoundingClientRect().top;

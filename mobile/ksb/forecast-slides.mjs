@@ -6,7 +6,6 @@ export function forecastSlides(previous, createConnectedDashboard) {
     ['Дашборд финансового эксперта после выписки', 'dashboard', 'showNotice'],
     ['Сообщение о возврате депозита', 'notice', 'openForecast'],
     ['Прогноз и график платежей', 'answer', 'chooseReminder'],
-    ['Подтверждение напоминания о возврате депозита', 'confirm', 'confirmReminder'],
     ['Напоминание о платеже создано', 'ready'],
   ];
   let continues = previous;

@@ -99,6 +99,7 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
   const press = 'cubic-bezier(.4,0,.6,1)';
   const spring = 'cubic-bezier(.34,1.56,.64,1)';
   const total = 1300;
+  const fadeIn = 150;
   const release = stationaryRelease ? [
     { offset: 1, opacity: 0, transform: 'scale(.78)' },
   ] : [
@@ -107,15 +108,20 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
     { offset: 1, opacity: 0, transform: 'scale(1.08)' },
   ];
   const ringAnimation = ring.animate([
-    { offset: 0, opacity: 0, transform: 'scale(1.45)', easing: easeOut },
-    { offset: 280 / total, opacity: 1, transform: 'scale(1)' },
+    { offset: 0, opacity: 0, easing: 'ease-in-out' },
+    { offset: 0, transform: 'scale(1.45)', easing: easeOut },
+    { offset: fadeIn / total, opacity: 1 },
+    { offset: 280 / total, transform: 'scale(1)' },
     { offset: 420 / total, opacity: 1, transform: 'scale(1)', easing: press },
     { offset: 550 / total, opacity: 1, transform: 'scale(.78)' },
     ...release,
   ], { duration: total });
   const waveAnimation = wave.animate([
-    { opacity: .55, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(2)' },
-  ], { duration: 560, delay: 498, easing: easeOut });
+    { offset: 0, opacity: 0, easing: 'ease-in-out' },
+    { offset: 0, transform: 'scale(.8)', easing: easeOut },
+    { offset: fadeIn / 560, opacity: .55, easing: easeOut },
+    { offset: 1, opacity: 0, transform: 'scale(2)' },
+  ], { duration: 560, delay: 498 });
   const motion = ringOnly ? null : createButtonMotion();
   const tintOnPress = !target.closest('[data-preserve-tap-fill]');
   const originalScale = target.style.scale;

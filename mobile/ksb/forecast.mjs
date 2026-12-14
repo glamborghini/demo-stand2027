@@ -111,10 +111,6 @@ export function settleThread(page, state) {
   if (state === 'answer') return;
   reply.querySelector('.ksb-forecast-suggestions').remove();
   feed.append(userMessage(suggestion));
-  if (state === 'confirm') {
-    feed.append(reminderQuestion(steps.length - 1));
-    return;
-  }
   feed.append(summaryMessage(), reminderResult());
 }
 
@@ -144,11 +140,7 @@ export async function chooseReminder(page, signal) {
     await replaceQuestion(feed, card, next, index + 1, index + 2, steps.length, signal);
     card = next;
   }
-}
-
-export async function confirmReminder(page, signal) {
-  const feed = page.querySelector('.ksb-forecast-feed');
-  const card = feed.querySelector('.ksb-forecast-step');
+  await waitFor(1000, signal);
   const submit = card.querySelector('.ksb-forecast-submit');
   await tapOption(card, steps.length - 1, signal);
   await Promise.all([

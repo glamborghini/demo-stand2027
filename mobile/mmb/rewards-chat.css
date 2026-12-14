@@ -85,20 +85,10 @@
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .rewards-chat-title span { font-size: 13em; line-height: 1.38462; color: rgb(4 4 19 / 55%); }
-.rewards-chat-shell[data-state="typing"] .rewards-chat-title > div,
-.rewards-chat-shell[data-state="conversation"] .rewards-chat-title > b { display: none; }
 .rewards-chat-body {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; margin-bottom: calc(var(--composer-bottom) + 82em);
 }
-.rewards-chat-greeting {
-  position: absolute; inset: 0 20em; display: grid; align-content: center;
-  text-align: center; gap: 8em;
-}
-.rewards-chat-greeting strong { font-size: 24em; line-height: 1.16667; letter-spacing: -.00625em; }
-.rewards-chat-greeting span { font-size: 18em; line-height: 1.33333; letter-spacing: -.02em; color: rgb(4 4 19 / 55%); }
-.rewards-chat-shell[data-state="conversation"] .rewards-chat-greeting { visibility: hidden; }
-
 /* The ambient light stays behind the field, independent of the moving text. */
 .rewards-modal-content::before {
   content: ''; position: absolute; z-index: -1; left: -20%; width: 140%; bottom: -34em; height: 112em;
@@ -125,17 +115,9 @@
   box-shadow: 0 8em 32em rgb(85 62 146 / 5%);
 }
 .rewards-composer p {
-  flex: 1; font-size: 17em; line-height: 1.17647; letter-spacing: -.02412em;
+  flex: 1; color: rgb(4 4 19 / 55%); font-size: 17em; line-height: 1.17647; letter-spacing: -.02412em;
   padding-block: .58824em;
 }
-.rewards-composer p:empty::before { content: 'Спросите что угодно'; color: rgb(4 4 19 / 55%); }
-.rewards-send {
-  flex: none; display: grid; place-items: center; width: 36em; height: 36em;
-  background: #a396e6; border-radius: 50%;
-}
-.rewards-send img { filter: brightness(0) invert(1); }
-.rewards-composer p:empty + .rewards-send { display: none; }
-
 .rewards-chat-feed {
   flex: none; margin-top: auto; display: flex; flex-direction: column;
   font-size: min(1em, .117cqh); color: rgb(14 14 14 / 88%);

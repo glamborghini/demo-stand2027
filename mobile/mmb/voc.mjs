@@ -2,6 +2,7 @@ import { afterExchange } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { mountIntroCharacter } from './character/player.min.mjs';
 import { motion } from './rewards-chat.mjs';
+import { playTapRing } from './login.mjs';
 import { waitFor } from './scene-time.mjs';
 
 export const surveyTitle = 'Ваше мнение – это важно';
@@ -127,6 +128,7 @@ function animateLines(lines, entering, start, signal) {
 export async function rateSurvey(page, signal) {
   const card = page.querySelector('.voc-card');
   const row = card.querySelector('.voc-stars');
+  await playTapRing(row.children[selected - 1].querySelector('.voc-star'), signal, { stationaryRelease: true, ringOnly: true });
   const player = card.querySelector('voc-character').player;
   player.agree(1, performance.now() / 1000);
   await Promise.all([
