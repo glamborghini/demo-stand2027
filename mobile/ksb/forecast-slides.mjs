@@ -21,6 +21,7 @@ export function forecastSlides(previous, createConnectedDashboard) {
         return page;
       },
     };
+    if (state === 'dashboard') frame.warm = scene;
     if (action) frame.onNext = async (page, signal) => (await scene())[action](page, signal);
     continues = frame;
     return frame;

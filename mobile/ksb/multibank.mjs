@@ -1,5 +1,5 @@
 import { playTapRing } from '../mmb/login.mjs';
-import { motion } from '../mmb/rewards-chat.mjs';
+import { motion } from '../mmb/scene-time.mjs';
 import { createExpertDashboard } from './dashboard.mjs';
 import { balanceRows, formatBalance } from './accounts.mjs';
 

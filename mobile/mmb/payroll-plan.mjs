@@ -1,3 +1,4 @@
+import { payrollAmount } from './account-balance.mjs';
 import { revealChatReply } from '../chat-reply.mjs';
 import { actions, dateMarker, element, icon, showThinking, tap, userMessage } from '../ksb/chat-shell.mjs';
 import { motion } from './rewards-chat.mjs';
@@ -17,15 +18,15 @@ function plotImage(part) {
 function forecast() {
   const chart = element('figure', 'mmb-payroll-chart');
   const title = element('figcaption', '', 'Прогноз остатка');
-  const period = element('div', 'mmb-payroll-period', '23–29 ноября');
+  const period = element('div', 'mmb-payroll-period', '16–22 декабря');
   const plot = element('div', 'mmb-payroll-plot');
   plot.setAttribute('aria-hidden', 'true');
   plot.append(element('i', 'mmb-payroll-negative'), plotImage('zero'), element('span', '', '0 ₽'),
     plotImage('forecast'), plotImage('actual'), plotImage('point'));
   const axis = element('div', 'mmb-payroll-axis');
-  for (const day of ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']) axis.append(element('span', '', day));
+  for (const day of ['ср', 'чт', 'пт', 'сб', 'вс', 'пн', 'вт']) axis.append(element('span', '', day));
   const result = element('div', 'mmb-payroll-result');
-  result.append(element('span', '', 'Вторник, после зарплаты'), element('strong', '', '−380 000 ₽'));
+  result.append(element('span', '', 'Четверг, после зарплаты'), element('strong', '', '−' + payrollAmount + ' ₽'));
   const body = element('div', 'mmb-payroll-chart-body');
   body.append(period, plot, axis, result);
   chart.append(title, body);
@@ -101,7 +102,7 @@ export async function playPayrollPlan(chat, signal) {
   const thinking = await showThinking(feed, 'Составляю план выплаты', 1500, signal);
 
   const answer = element('article', 'mmb-payroll-answer');
-  const intro = element('p', '', 'Завтра зарплата. На счёте не хватает 380 000 ₽, а выплата маркетплейса ожидается в четверг. Есть план');
+  const intro = element('p', '', `Завтра зарплата. На счёте не хватает ${payrollAmount.replace(' ', ' ')} ₽, а выплата маркетплейса ожидается в субботу. Есть план`);
   const chart = forecast();
   const advice = element('p', '', 'Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка.');
   const feedback = actions();
@@ -115,7 +116,7 @@ export async function playPayrollPlan(chat, signal) {
     await revealChatReply([advice, feedback, ...list.children], signal);
   }
   async function followForecast() {
-    // Let the actual line reach Tuesday before following the forecast down the thread.
+    // Let the actual line reach the payroll date before following the forecast down the thread.
     await waitFor(2150, signal);
     await scrollToThreadEnd(feed, signal, 1900);
     await waitFor(1000, signal);

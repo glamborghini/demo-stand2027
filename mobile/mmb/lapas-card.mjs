@@ -1,5 +1,5 @@
 import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
-import { afterExchange } from './account-balance.mjs';
+import { afterTransfer } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { playTapRing } from './login.mjs';
 import { motion } from './rewards-chat.mjs';
@@ -146,7 +146,7 @@ export function createCard(showRanking = false) {
 }
 
 export function createCardPage(showRanking) {
-  const page = createDashboard(afterExchange);
+  const page = createDashboard(afterTransfer);
   page.firstElementChild.inert = true;
   page.append(createCard(showRanking));
   return page;

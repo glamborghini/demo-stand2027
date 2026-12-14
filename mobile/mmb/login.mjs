@@ -1,7 +1,7 @@
 import { createButtonMotion } from '../button-motion.mjs';
 
 const artwork = name => new URL('../media/mmb/login/' + name + '.svg', import.meta.url).href;
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = () => matchMedia('(prefers-reduced-motion: reduce)');
 
 const methods = [
   ['passcode', 'Быстрый вход'],
@@ -47,14 +47,14 @@ export async function enterLogin(root, signal) {
   const tile = root.querySelector('.mmb-login-tile');
   tile.querySelector('.mmb-login-scan')?.remove();
   tile.querySelector('img').hidden = false;
-  if (reducedMotion()) return;
+  const preference = motionPreference();
+  if (preference.matches) return;
   const gradient = root.querySelector('.mmb-login-gradient');
   const animation = gradient.animate([
     { offset: 0, opacity: 0, transform: 'translateY(360em) scale(.88)' },
     { offset: .45, opacity: 1 },
     { offset: 1, opacity: 1, transform: 'none' },
   ], { duration: 1900, delay: 200, fill: 'backwards', easing: 'cubic-bezier(.16,1,.3,1)' });
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const finish = () => animation.finish();
   const cancel = () => animation.cancel();
   signal.addEventListener('abort', cancel, { once: true });
@@ -71,7 +71,8 @@ export async function enterLogin(root, signal) {
 // Its release stays visible above the incoming state until the 1300 ms mark.
 export function playTapRing(target, signal, { stationaryRelease = false, ringOnly = false, fitToTarget = false } = {}) {
   signal.throwIfAborted();
-  if (reducedMotion()) return Promise.resolve();
+  const preference = motionPreference();
+  if (preference.matches) return Promise.resolve();
   const overlay = document.createElement('div');
   overlay.className = 'mmb-tap-ring';
   overlay.setAttribute('aria-hidden', 'true');
@@ -153,7 +154,7 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
       reject(signal.reason);
     };
     const frame = now => {
-      if (now - start >= total || reducedMotion()) {
+      if (now - start >= total || preference.matches) {
         teardown();
         resolve();
         return;
@@ -303,7 +304,7 @@ export async function playLogin(root, signal) {
   signal.throwIfAborted();
   const tile = root.querySelector('.mmb-login-tile');
   const parts = mountScan(tile);
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const preference = motionPreference();
   await new Promise((resolve, reject) => {
     let raf;
     let hold;

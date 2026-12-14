@@ -1,5 +1,5 @@
 import { playTapRing } from './login.mjs';
-import { afterExchange } from './account-balance.mjs';
+import { afterTransfer } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { motion } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
@@ -80,7 +80,7 @@ export function attachTabs(page) {
 }
 
 export function createOperationsDashboard() {
-  const page = createDashboard(afterExchange);
+  const page = createDashboard(afterTransfer);
   attachTabs(page);
   return page;
 }

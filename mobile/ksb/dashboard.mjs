@@ -33,7 +33,7 @@ function heading(text, arrow = true) {
 }
 
 function statusBar() {
-  return `<div class="ksb-status" aria-hidden="true"><b>9:41</b><i></i><div>${['signal','wifi','battery'].map(file => image(file + '.svg')).join('')}</div></div>`;
+  return `<div class="ksb-status" aria-hidden="true"><b><scenario-date kind="clock"></scenario-date></b><i></i><div>${['signal','wifi','battery'].map(file => image(file + '.svg')).join('')}</div></div>`;
 }
 
 function bossContent() {
@@ -135,7 +135,7 @@ function updateExpertServices(page) {
     icon.src = new URL('task-' + taskArt[index] + '.webp', media);
   }
   const work = page.querySelector('.accountant-work');
-  work.querySelector('.accountant-tariff small').textContent = 'Счёт ··4234';
+  work.querySelector('.accountant-tariff small').textContent = 'Счёт ··5250';
   const jobs = work.querySelectorAll('li');
   jobs[0].querySelector('small').textContent = 'Платежи и ещё 2';
   jobs[0].querySelector('b').textContent = '8';

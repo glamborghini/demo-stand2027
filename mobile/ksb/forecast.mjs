@@ -1,5 +1,4 @@
-import { motion } from '../mmb/rewards-chat.mjs';
-import { waitFor } from '../mmb/scene-time.mjs';
+import { motion, waitFor } from '../mmb/scene-time.mjs';
 import {
   actions, dateMarker, enterChat, enterFeed, fadeOut, mountChat, questionCard,
   replaceQuestion, showThinking, tap, userMessage,

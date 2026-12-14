@@ -1,5 +1,5 @@
 import './scenario-date.mjs';
-import { exchangeAmount } from './account-balance.mjs';
+import { exchangeAmount, payrollAmount } from './account-balance.mjs';
 
 const artwork = new URL('../media/mmb/operations/feed/', import.meta.url);
 
@@ -7,12 +7,15 @@ function image(file) {
   return `<img alt="" draggable="false" src="${new URL(file, artwork).href}">`;
 }
 
+function transactionIcon(logo) {
+  if (logo === 'vtb') return '<span class="operations-vtb" aria-hidden="true"></span>';
+  if (logo === 'lapas') return `<div class="operations-lapas-logo">${image('lapas-ring.svg')}${image('lapas.png')}</div>`;
+  return image(logo + '.png');
+}
+
 function transaction(logo, name, amount, description, status) {
-  const icon = logo === 'lapas'
-    ? `<div class="operations-lapas-logo">${image('lapas-ring.svg')}${image('lapas.png')}</div>`
-    : image(logo + '.png');
   return `<article class="operations-row${status === 'Исполнено' ? ' executed' : ''}">
-    ${icon}
+    ${transactionIcon(logo)}
     <div class="operations-details">
       <p class="operations-amount${amount.startsWith('+') ? ' incoming' : ''}"><strong>${amount}</strong>,00 ₽</p>
       <p>${name}</p>
@@ -42,6 +45,7 @@ export function createOperationsFeed() {
           <div><span>Компания</span>${image('chevron.svg')}</div>
         </div>
         <h2 class="db-title">Сегодня, <scenario-date kind="today"></scenario-date></h2>
+        ${transaction('vtb', 'Банк ВТБ', '+' + payrollAmount, 'Перевод между своими счетами', 'Исполнено')}
         ${transaction('alfa', 'Альфа-Банк', '+' + exchangeAmount, 'Рубли за баллы', 'Исполнено')}
         ${transaction('lapas', 'LAPA’S · ИП Царева Кристина Дмитриевна', '–1 234 567', 'Оплата товаров по договору', 'Исполнено')}
         ${transaction('flowers', flowers, '+1 491 180', arrangement, 'Исполнено')}

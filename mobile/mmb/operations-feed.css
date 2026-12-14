@@ -8,6 +8,7 @@
 .operations-feed {
   position: absolute;
   inset: 0;
+  container-type: size;
   overflow: hidden;
   background: #f2f3f5;
   font-size: calc(100cqw / 440);
@@ -15,8 +16,8 @@
   white-space: nowrap;
 }
 
-/* Keep the highlighted transaction above the floating tabs on shorter stages. */
-.operations-feed-content { position: relative; top: min(0px, 100% - 692em); height: 100%; }
+/* When browser bars leave less room than the compact layout, keep the tap target in view. */
+.operations-feed-content { position: relative; top: min(0px, 100% - 660em); height: 100%; }
 .operations-feed-content header { display: flex; align-items: center; gap: 12em; padding: 52em 16em 8em; }
 .operations-feed-content header img { width: 32em; }
 .operations-feed-content h1 { position: relative; top: -.1em; font: 700 30em/1.2 'Operations Styrene', Styrene, sans-serif; letter-spacing: -.02667em; }
@@ -37,6 +38,11 @@
 .operations-row { display: grid; grid-template-columns: 48em minmax(0, 1fr); gap: 16em; padding-block: 12em; }
 .operations-row:first-of-type { padding-bottom: 32em; }
 .operations-row > img, .operations-lapas-logo { width: 48em; height: 48em; }
+.operations-vtb {
+  height: 48em;
+  border-radius: 50%;
+  background: #00299c url('../media/ksb/multibank/vtb-badge.svg') center / 32em no-repeat;
+}
 .operations-lapas-logo { position: relative; }
 .operations-lapas-logo img:first-child { position: absolute; inset: -4em; width: 56em; }
 .operations-lapas-logo img:last-child { position: absolute; inset: -2em; width: 52em; }
@@ -46,3 +52,18 @@
 .operations-details p:nth-child(2), .operations-details p:nth-child(3) { color: rgb(4 4 19 / 55%); }
 .operations-details .operations-status { margin-top: calc(2em / 15); color: #2a77ef; }
 .operations-row.executed :is(.operations-amount.incoming, .operations-status) { color: #0d9336; }
+
+/* Keep the third transaction above the tabs without shrinking the text. */
+@container (min-aspect-ratio: 11 / 21) {
+  .operations-feed-content header { padding-block: 16em 4em; }
+  .operations-statement { margin-block: 4em 8em; }
+  .operations-row:first-of-type { padding-bottom: 12em; }
+}
+
+@container (min-aspect-ratio: 11 / 19) {
+  .operations-statement { height: 48em; }
+  .operations-history { padding-top: 8em; }
+  .operations-filters { padding-block: 10em 6em; }
+  .operations-history h2 { padding-block: calc(8em / 17) calc(4em / 17); }
+  .operations-row, .operations-row:first-of-type { padding-block: 7em; }
+}

@@ -53,7 +53,7 @@ function workItem(title, subtitle, count) {
 function workCards() {
   return `<div class="accountant-work">
     <div class="accountant-tariff"><div><i>${image('work-tile.svg')}${image('work-controls.svg')}</i>
-      <div><mark>Завтра</mark><strong>Платёж по тарифу</strong><small>Счёт ··0012</small></div></div></div>
+      <div><mark>Завтра</mark><strong>Платёж по тарифу</strong><small>Счёт ··5370</small></div></div></div>
     <ul>${workItem('Подписать<br>и отправить', 'Ведомости', 6)}${workItem('В работе<br>у банка', 'Платежи и ещё 2', 5)}</ul>
     <ul>${workItem('Отклонённые', 'Реестры, платежи, заявки', 2)}${workItem('Черновики', 'Платежи, заявки', 2)}</ul>
   </div>`;

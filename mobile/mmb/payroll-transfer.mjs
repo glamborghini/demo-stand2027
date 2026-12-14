@@ -1,14 +1,16 @@
+import { payrollAmount } from './account-balance.mjs';
 import { revealChatReply } from '../chat-reply.mjs';
 import { actions, element, questionCard, revealGroups, tap, userMessage } from '../ksb/chat-shell.mjs';
 import { motion } from './rewards-chat.mjs';
 import { scrollToThreadEnd } from './payroll-plan.mjs';
 import { waitFor } from './scene-time.mjs';
 
-const amount = '380 000 ₽';
+const amount = payrollAmount + ' ₽';
 const banks = ['Альфа-Банк', 'Банк ВТБ', 'Совкомбанк'];
 const accounts = ['Счёт ••9090 — 1 340 005,10 ₽', 'Счёт ••4723 — 405 550,25 ₽', 'Счёт ••5678 — 540 500,38 ₽'];
+const sourceBank = 1;
 const questions = [
-  { prompt: 'Выберите из какого банка переведём\nсредства', options: banks },
+  { prompt: 'Выберите, из какого банка переведём\nсредства', options: banks, pick: sourceBank },
   { prompt: 'С какого счёта перевести средства?', options: accounts },
   { prompt: 'Перевести всю сумму сразу?', options: ['Да, перевести сразу ' + amount, 'Нет, перевести только часть'] },
 ];
@@ -64,7 +66,7 @@ async function appendMessage(thread, message, signal, parts = [message], outgoin
 }
 
 function transferSummary() {
-  const summary = userMessage(['Банк', banks[0], '', 'Счёт', accounts[0], '', 'Сумма перевода', amount].join('\n'));
+  const summary = userMessage(['Банк', banks[sourceBank], '', 'Счёт', accounts[0], '', 'Сумма перевода', amount].join('\n'));
   summary.classList.add('mmb-transfer-summary');
   return summary;
 }
@@ -84,7 +86,7 @@ export async function playPayrollTransfer(chat, signal) {
     card = transferQuestion(index);
     await appendMessage(thread, card, signal, card.children, outgoing);
     await waitFor(2000, signal);
-    await tap(card.querySelector('[data-chat-option]'), signal);
+    await tap(card.querySelectorAll('[data-chat-option]')[questions[index].pick ?? 0], signal);
   }
 
   field.dataset.placeholder = 'Спросите что угодно';
@@ -98,7 +100,7 @@ export async function playPayrollTransfer(chat, signal) {
   ]);
 
   const result = element('article', 'ksb-chat-answer mmb-transfer-result');
-  result.append(element('p', '', 'Поступило ' + amount + ' из Альфа-Банк.\nНа зарплату во вторник теперь хватает!'), actions());
+  result.append(element('p', '', 'Поступило ' + amount + ' из ВТБ.\nНа зарплату в четверг теперь хватает!'), actions());
   await appendMessage(thread, result, signal, result.children, [thinking]);
   await waitFor(1500, signal);
 }

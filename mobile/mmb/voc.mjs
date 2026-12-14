@@ -1,9 +1,8 @@
 import { revealChatReply } from '../chat-reply.mjs';
 import { mountIntroCharacter } from './character/player.min.mjs';
-import { motion } from './rewards-chat.mjs';
 import { playTapRing } from './login.mjs';
 import { element, typeText } from '../ksb/chat-shell.mjs';
-import { waitFor } from './scene-time.mjs';
+import { motion, waitFor } from './scene-time.mjs';
 
 export const surveyTitle = 'Ваше мнение – это важно';
 export const surveyQuestion = 'Поделитесь, насколько вы довольны обменом баллов на рубли';

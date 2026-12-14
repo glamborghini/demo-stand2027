@@ -1,8 +1,7 @@
 import { revealChatReply } from '../chat-reply.mjs';
 import { playTapRing } from '../mmb/login.mjs';
-import { motion } from '../mmb/rewards-chat.mjs';
 import { createThinkingStatus } from '../mmb/rewards-thinking.mjs';
-import { waitFor } from '../mmb/scene-time.mjs';
+import { motion, waitFor } from '../mmb/scene-time.mjs';
 
 function dashboardDepth(page) {
   return page.querySelector('[data-ksb-depth], .rewards-dashboard-depth');

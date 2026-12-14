@@ -1,5 +1,5 @@
 import { revealChatReply } from '../chat-reply.mjs';
-import { afterExchange } from './account-balance.mjs';
+import { afterExchange, afterTransfer, displayAccount } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { attachTabs } from './operations.mjs';
 import { payrollPrompt, playPayrollPlan, scrollToThreadEnd } from './payroll-plan.mjs';
@@ -67,7 +67,7 @@ function confirmation() {
   answer.append(element('h2', '', 'Напоминание настроено'),
     element('p', '', 'Как только накопится 3 000 баллов, я напишу вам и предложу варианты, на что их потратить.'),
     element('p', '', 'Я заметил, что на счёте не хватает денег, чтобы завтра выплатить заработную плату.'),
-    element('p', '', 'Хочешь, составим план, чтобы выплатить всё вовремя?'),
+    element('p', '', 'Хотите, составим план, чтобы выплатить всё вовремя?'),
     footer);
   return answer;
 }
@@ -145,6 +145,7 @@ export async function playPayroll(page, signal) {
   thread.replaceChildren();
   await playPayrollPlan(chat, signal);
   await playPayrollTransfer(chat, signal);
+  displayAccount(page, afterTransfer);
   attachTabs(page);
   await dismissChat(page, signal);
 }

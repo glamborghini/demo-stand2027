@@ -86,17 +86,24 @@ export async function playOnboarding(page, signal) {
   const dockY = page.querySelector('.ksb-intro-heading').offsetTop / 2;
   const distance = Math.hypot(.2252 * width, .55 * height - dockY);
   const dockTime = eyesEnd + flyIn * distance / (.45 * height + .133 * width);
-  let frameId, movement;
-  const cue = (target) => { void playTapRing(target, signal).catch(() => {}); };
+  let frameId, wake, movement;
+  const local = new AbortController();
+  function tap(at, target) {
+    return [at, sec => {
+      // On resume, restore the form but skip a tap whose contact beat has passed.
+      if (sec >= at + .55) return;
+      void playTapRing(target, local.signal).catch(error => local.abort(error));
+    }];
+  }
   const cues = [
     [eyesEnd, () => character.revealEyes()],
     [dockTime, () => { rig.dataset.pose = 'dock'; character.lookAt(role); }],
-    [5.45, () => cue(role)],
+    tap(5.45, role),
     [6, () => { role.classList.add('selected'); character.agree(1, 6); }],
-    [7.3, () => cue(page.querySelector('[data-continue]'))],
+    tap(7.3, page.querySelector('[data-continue]')),
     [8.6, () => character.lookAt(phone)],
     [9.85, () => character.closeForInput(9.85)],
-    [11.65, () => cue(page.querySelector('[data-phone-send]'))],
+    tap(11.65, page.querySelector('[data-phone-send]')),
     [12.5, () => { character.agree(2, 12.5); page.querySelector('[data-phone-send]').textContent = '✓'; }],
     [15.3, () => character.lookAt(page.querySelector('.ksb-enter'))],
     [18.3, () => page.querySelector('.ksb-enter').classList.add('swiping')],
@@ -122,36 +129,53 @@ export async function playOnboarding(page, signal) {
   try {
     await new Promise((resolve, reject) => {
       const start = Number(document.timeline.currentTime ?? performance.now());
-      const syncMotion = () => {
-        movement?.cancel();
-        if (!preference.matches) {
-          movement = rig.animate(rigFrames(dockTime), {duration: endTime * 1000, fill: 'both'});
-          movement.startTime = start;
+      local.signal.addEventListener('abort', () => reject(local.signal.reason), { once: true });
+      signal.addEventListener('abort', () => local.abort(signal.reason), { once: true, signal: local.signal });
+      function syncMotion() {
+        try {
+          movement?.cancel();
+          movement = null;
+          if (!preference.matches) {
+            movement = rig.animate(rigFrames(dockTime), { duration: endTime * 1000, fill: 'both' });
+            movement.startTime = start;
+          }
+          clearTimeout(wake);
+          cancelAnimationFrame(frameId);
+          frameId = requestAnimationFrame(tick);
+        } catch (error) {
+          reject(error);
         }
-      };
-      const abort = () => reject(signal.reason);
-      signal.addEventListener('abort', abort, {once:true});
-      preference.addEventListener('change', syncMotion, {signal});
+      }
+      function tick(now) {
+        try {
+          const sec = (now - start) / 1000;
+          while (next < cues.length && cues[next][0] <= sec) cues[next++][1](sec);
+          const opening = sec >= openingEyesAt && sec < eyesEnd;
+          const setup = sec >= setupAt && sec < logoAt;
+          const reduced = preference.matches;
+          if (opening) character.showOpeningEyes(reduced ? 1 : (sec - openingEyesAt) / (eyesEnd - openingEyesAt));
+          character.updatePrivacyEyes(sec, reduced);
+          if (setup) character.showSetupEyes(reduced ? 0 : (sec - setupAt) / setupDuration);
+          if (sec >= endTime) return resolve();
+
+          // The orb moves on its own timeline. Wake just before the next cue or eye animation.
+          const nextMotion = sec < openingEyesAt ? openingEyesAt : sec < setupAt ? setupAt : endTime;
+          const nextCue = Math.min(cues[next]?.[0] ?? endTime, nextMotion);
+          const delay = start + nextCue * 1000 - performance.now();
+          const animating = !reduced && (opening || setup || rig.hasAttribute('data-private-eyes'));
+          if (animating || delay <= 32) frameId = requestAnimationFrame(tick);
+          else wake = setTimeout(() => { frameId = requestAnimationFrame(tick); }, delay - 32);
+        } catch (error) {
+          reject(error);
+        }
+      }
+      preference.addEventListener('change', syncMotion, { signal: local.signal });
       syncMotion();
-      const tick = now => {
-        const sec = (now - start) / 1000;
-        while (next < cues.length && cues[next][0] <= sec) cues[next++][1]();
-        if (sec >= openingEyesAt && sec < eyesEnd) character.showOpeningEyes((sec - openingEyesAt) / (eyesEnd - openingEyesAt));
-        if (sec >= 9.85 && sec < 13.2) {
-          character.updatePrivacyEyes(sec, preference.matches);
-        }
-        if (sec >= setupAt && sec < logoAt) character.showSetupEyes(preference.matches ? 0 : (sec - setupAt) / setupDuration);
-        if (sec < endTime) frameId = requestAnimationFrame(tick);
-        else {
-          preference.removeEventListener('change', syncMotion);
-          signal.removeEventListener('abort', abort);
-          resolve();
-        }
-      };
-      frameId = requestAnimationFrame(tick);
     });
     completed = true;
   } finally {
+    local.abort();
+    clearTimeout(wake);
     cancelAnimationFrame(frameId);
     movement?.cancel();
     character.destroy();

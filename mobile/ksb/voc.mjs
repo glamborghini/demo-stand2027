@@ -1,10 +1,10 @@
 import { revealChatReply } from '../chat-reply.mjs';
-import { motion } from '../mmb/rewards-chat.mjs';
-import { waitFor } from '../mmb/scene-time.mjs';
-import { rateStars, revealSurvey, surveyTitle, surveyQuestion } from '../mmb/voc.mjs';
+import { motion, waitFor } from '../mmb/scene-time.mjs';
+import { rateStars, revealSurvey, surveyTitle } from '../mmb/voc.mjs';
 import { element, revealGroups, tap, typeText } from './chat-shell.mjs';
 
-const comment = 'Не смог найти в выписке операции по депозитному счету';
+const surveyQuestion = 'Насколько удобно было получить выписку по всем счетам?';
+const comment = 'Не смогла найти в выписке операции по депозитному счёту';
 const helpText = 'Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку';
 
 function starRow(answered) {
