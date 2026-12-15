@@ -1,21 +1,21 @@
-import { cardRevealProgress, drawCardReveal, measureCardReveal } from '../card-reveal.mjs';
+import { motion } from './scene-time.mjs';
 import { afterTransfer } from './account-balance.mjs';
 import { createDashboard } from './dashboard.mjs';
 import { playTapRing } from './login.mjs';
-import { motion } from './rewards-chat.mjs';
+import { spring } from '../vendor/motion-spring.mjs';
 
 const art = new URL('../media/mmb/operations/', import.meta.url);
 
 const companies = [
-  ['lapas', 'ИП Царёва Кристина Дмитриевна', '92,4'],
-  ['staya', 'ООО «Стая»', '91,7'],
-  ['temp', 'ООО «ТЕМП»', '90,8'],
-  ['strelka', 'ООО «Стрелка»', '87,9'],
-  ['gravity', 'ООО «Гравити Шлейки»', '82,7'],
+  ['lapas', 'ИП Царева Кристина Дмитриевна', '92.4'],
+  ['staya', 'ООО «Стая»', '91.7'],
+  ['temp', 'ООО «ТЕМП»', '90.8'],
+  ['strelka', 'ООО «Стрелка»', '87.9'],
+  ['gravity', 'ООО «Гравити Шлейки»', '82.7'],
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>LAPA’S в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
+  const hint = index === 0 ? '<small>Вы в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
@@ -102,98 +102,110 @@ export function createCard(showRanking = false) {
   card.setAttribute('aria-label', 'LAPA’S');
   card.setAttribute('role', 'dialog');
   card.innerHTML = `
-    <div class="lapas-backdrop"><img src="${art}sheet-back.svg" alt=""></div>
-    <div class="lapas-window"><section class="lapas-sheet">
+    <section class="lapas-sheet">
       <div class="lapas-film"></div>
-      <div class="lapas-close" aria-label="Закрыть" data-card><img src="${art}close.svg" alt=""></div>
+      <div class="lapas-close" aria-label="Закрыть"><img src="${art}close.svg" alt=""></div>
       <div class="lapas-details">
-        <div class="lapas-badge" data-card>
-          <picture>
-            <source type="image/webp" srcset="${art}lapas-trophy.webp">
-            <img src="${art}lapas-trophy.png" width="120" height="168" alt="LAPA’S, первое место">
-          </picture>
+        <div class="lapas-identity">
+          <h2><img src="${art}brand.png" alt=""><span>LAPA’S</span></h2>
+          <div class="lapas-award">
+            <img src="${art}laurel-left.svg" alt="">
+            <div><b>Победитель</b><small>фонда немалого бизнеса</small></div>
+            <img src="${art}laurel-right.svg" alt="">
+          </div>
         </div>
-        <h2 class="lapas-category">Товары для животных</h2>
-        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем<br>сезонные коллекции небольшими тиражами</p>
+        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами</p>
+        <div class="lapas-stats">
+          <div><b>Выручка за год</b><span><img src="${art}arrow.svg" alt="">486,2 млн ₽</span></div>
+          <div><b>Сотрудники</b><span><img src="${art}arrow.svg" alt="">124</span></div>
+        </div>
       </div>
-      <section class="lapas-ranking" aria-label="Рейтинг магазинов" ${showRanking ? '' : 'hidden'}>
-        <header>Москва</header>
-        <ol>${companies.map(rankingRow).join('')}</ol>
-      </section>
-    </section></div>`;
+      <div class="lapas-more"><img src="${art}person.png" alt=""><span>Подробнее о контрагенте</span></div>
+      <div class="lapas-panel" ${showRanking ? 'data-expanded' : ''}>
+        <div class="lapas-badge" data-card aria-hidden="${showRanking}">
+          <div><img src="${art}badge-cup.svg" alt=""><b>1</b></div>
+          <span>товары для животных</span>
+        </div>
+        <section class="lapas-ranking" aria-label="Рейтинг магазинов" aria-hidden="${!showRanking}">
+          <header>Москва</header>
+          <ol>${companies.map(rankingRow).join('')}</ol>
+        </section>
+      </div>
+    </section>`;
   if (!download) card.querySelector('.lapas-film').prepend(createFilm());
   return card;
 }
 
+function mountCard(page, card) {
+  const depth = page.querySelector('.rewards-dashboard-depth');
+  depth.inert = true;
+  page.classList.add('lapas-open');
+  page.append(card);
+  return depth;
+}
+
 export function createCardPage(showRanking) {
   const page = createDashboard(afterTransfer);
-  page.firstElementChild.inert = true;
-  page.append(createCard(showRanking));
+  mountCard(page, createCard(showRanking));
   return page;
 }
 
-export async function showCard(page, card, logo, signal) {
+export async function showCard(page, card, signal) {
   signal.throwIfAborted();
-  page.firstElementChild.inert = true;
-  page.append(card);
-
-  const mask = card.querySelector('.lapas-window');
-  const sheet = card.querySelector('.lapas-sheet');
-  const backdrop = card.querySelector('.lapas-backdrop');
-  // The blue outline extends beyond the transaction's tap target.
-  const geometry = measureCardReveal(logo.firstElementChild, mask);
-  geometry.radius = geometry.start.width / 3;
-  geometry.endRadius = 0; // The sheet supplies its own top corners.
-  const cover = document.createElement('div');
-  cover.className = 'lapas-logo-cover';
-  cover.setAttribute('aria-hidden', 'true');
-  cover.style.width = geometry.start.width + 'px';
-  cover.style.height = geometry.start.height + 'px';
-  cover.append(logo.cloneNode(true));
-  mask.append(cover);
-  logo.style.visibility = 'hidden';
-  sheet.style.transformOrigin = '0 0';
-
-  let frame;
-  let abort;
+  const depth = mountCard(page, card);
+  const move = (element, frames) => motion(element, frames, 350, signal, 'cubic-bezier(.32,0,.2,1)');
   try {
-    await new Promise((resolve, reject) => {
-      abort = () => reject(signal.reason);
-      signal.addEventListener('abort', abort, { once: true });
-      const start = performance.now();
-      function draw(now) {
-        const resized = mask.clientWidth !== Math.round(geometry.end.width)
-          || mask.clientHeight !== Math.round(geometry.end.height);
-        const p = resized ? 1 : cardRevealProgress(now - start);
-        drawCardReveal(geometry, p, mask, sheet, cover);
-        backdrop.style.opacity = sheet.style.opacity = String(p);
-        if (p < 1) frame = requestAnimationFrame(draw);
-        else resolve();
-      }
-      draw(start);
-    });
+    await Promise.all([
+      move(card.querySelector('.lapas-sheet'), [{ transform: 'translateY(100%)' }, { transform: 'none' }]),
+      move(depth, [
+        { transform: 'none', borderRadius: '0', opacity: 1 },
+        { opacity: .8, offset: .7 },
+        { transform: 'translateY(10cqw) scale(.86)', borderRadius: '6cqw', opacity: 0 },
+      ]),
+    ]);
   } finally {
-    cancelAnimationFrame(frame);
-    signal.removeEventListener('abort', abort);
-    logo.style.visibility = mask.style.clipPath = backdrop.style.opacity = '';
-    sheet.style.opacity = sheet.style.transform = sheet.style.transformOrigin = '';
-    cover.remove();
     if (signal.aborted) {
       card.remove();
-      page.firstElementChild.inert = false;
+      page.classList.remove('lapas-open');
+      depth.inert = false;
     }
   }
 }
 
 export async function showRanking(page, signal) {
-  await playTapRing(page.querySelector('.lapas-badge'), signal, { fitToTarget: true });
+  const panel = page.querySelector('.lapas-panel');
+  const badge = panel.querySelector('.lapas-badge');
+  await playTapRing(badge, signal);
   signal.throwIfAborted();
-  const ranking = page.querySelector('.lapas-ranking');
-  ranking.hidden = false;
-  await motion(ranking, [
-    { opacity: 0, transform: 'translateY(8em) scale(.18,.08)', easing: 'ease-out' },
-    { opacity: 1, offset: .2 },
-    { transform: 'scale(1.015)', offset: .72, easing: 'ease-out' },
-    { opacity: 1, transform: 'none' },
-  ], 520, signal, 'linear');
+
+  // Keep the tap anchored at the top while the same glass surface grows around it.
+  const duration = 520;
+  const expansion = spring({ keyframes: [0, 1], duration, bounce: .25 });
+  const start = performance.now();
+  return new Promise((resolve, reject) => {
+    let frame;
+    function abort() {
+      cancelAnimationFrame(frame);
+      reject(signal.reason);
+    }
+    function draw(now) {
+      const elapsed = Math.max(0, now - start);
+      if (elapsed < duration) {
+        panel.style.setProperty('--expand', expansion.next(elapsed).value);
+        // Keep the crossfade monotonic through the spring's overshoot.
+        panel.style.setProperty('--fade', Math.min(1, elapsed / 240));
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      signal.removeEventListener('abort', abort);
+      panel.setAttribute('data-expanded', '');
+      panel.style.removeProperty('--expand');
+      panel.style.removeProperty('--fade');
+      badge.setAttribute('aria-hidden', 'true');
+      panel.querySelector('.lapas-ranking').setAttribute('aria-hidden', 'false');
+      resolve();
+    }
+    signal.addEventListener('abort', abort, { once: true });
+    frame = requestAnimationFrame(draw);
+  });
 }

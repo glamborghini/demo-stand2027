@@ -120,7 +120,7 @@ export async function playOperations(page, signal) {
   await waitFor(500, signal);
   const logo = feed.querySelector('.operations-lapas-logo');
   await playTapRing(logo, signal, { fitToTarget: true, ringOnly: true });
-  await showCard(page, card, logo, signal);
+  await showCard(page, card, signal);
   tabs.remove();
   feed.remove();
   prepared.delete(page);

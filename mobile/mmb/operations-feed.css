@@ -16,8 +16,8 @@
   white-space: nowrap;
 }
 
-/* When browser bars leave less room than the compact layout, keep the tap target in view. */
-.operations-feed-content { position: relative; top: min(0px, 100% - 660em); height: 100%; }
+/* Only scale below the minimum height for the third logo and the floating tabs. */
+.operations-feed-content { height: 100%; font-size: min(1em, calc(100cqh / 660)); }
 .operations-feed-content header { display: flex; align-items: center; gap: 12em; padding: 52em 16em 8em; }
 .operations-feed-content header img { width: 32em; }
 .operations-feed-content h1 { position: relative; top: -.1em; font: 700 30em/1.2 'Operations Styrene', Styrene, sans-serif; letter-spacing: -.02667em; }
@@ -55,7 +55,6 @@
 
 /* Keep the third transaction above the tabs without shrinking the text. */
 @container (min-aspect-ratio: 11 / 21) {
-  .operations-feed-content header { padding-block: 16em 4em; }
   .operations-statement { margin-block: 4em 8em; }
   .operations-row:first-of-type { padding-bottom: 12em; }
 }

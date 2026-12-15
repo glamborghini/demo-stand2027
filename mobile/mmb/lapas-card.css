@@ -4,102 +4,164 @@ lapas-card {
   z-index: 4;
   display: block;
   font: 400 calc(100cqw / 440)/1 'Alfa Interface Sans', sans-serif;
-  color: black;
-  --glass-shadow: 1.25em 0 0 -.75em #d0d0d0, -1.25em 0 0 -.75em #d0d0d0,
-    0 0 0 .5em #e8e8e8, 0 8em 15em rgb(0 0 0 / 2%);
+  color: white;
+  -webkit-font-smoothing: antialiased;
 }
 
-.lapas-backdrop { position: absolute; inset: 0; background: black; }
-.lapas-backdrop img { position: absolute; width: 375em; left: 32em; top: 44em; }
-.lapas-window {
-  position: absolute;
-  inset: 54em 0 0;
-}
-.lapas-logo-cover {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
+.mmb-dashboard.lapas-open { background: #131313; }
+.lapas-open > .rewards-dashboard-depth { opacity: 0; }
+
 .lapas-sheet {
   position: absolute;
-  inset: 0;
-  border-radius: 24em 24em 0 0;
+  inset: 62em 0 0;
+  container-type: size;
+  border-radius: 38em;
   overflow: hidden;
   background: black;
 }
-.lapas-sheet::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 4em;
-  left: 202em;
-  width: 36em;
-  height: 4em;
-  border-radius: 4em;
-  background: white;
-}
 
-.lapas-film {
+.lapas-film, .lapas-film video {
   position: absolute;
-  inset: 0 0 123em;
-  mask: url('../media/mmb/operations/video-mask.svg') center / 100% 100% no-repeat;
-}
-.lapas-film video {
-  position: absolute;
-  top: -33em;
-  left: -5em;
-  width: calc(100% + 9em);
-  height: max(100% + 33em, 798em);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center top;
 }
+.lapas-film::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 432em;
+  background: linear-gradient(transparent, black 240em);
+  -webkit-backdrop-filter: blur(6em);
+  backdrop-filter: blur(6em);
+  mask-image: linear-gradient(transparent, black 124em);
+}
+
 .lapas-close {
   position: absolute;
-  top: 16em;
-  left: 16em;
+  top: 20em;
+  left: 20em;
   display: grid;
   place-items: center;
   width: 44em;
   height: 44em;
   border-radius: 50%;
   background: rgb(252 252 252 / 40%);
-  box-shadow: var(--glass-shadow);
+  box-shadow: inset 0 1em 1em #fff5, 0 1em 2em #0003;
   -webkit-backdrop-filter: blur(9em);
   backdrop-filter: blur(9em);
 }
 .lapas-close img { width: 24em; }
+
 .lapas-details {
   position: absolute;
-  inset: auto 16em 40em 24em;
-  color: white;
+  inset: auto 24em 0;
+  height: 370em;
 }
-.lapas-badge { width: 120em; margin-bottom: 32em; }
-.lapas-badge img { display: block; width: 100%; height: auto; }
+.lapas-details::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 192em;
+  background: linear-gradient(transparent, black);
+}
+.lapas-identity, .lapas-identity h2, .lapas-award, .lapas-more, .lapas-badge > div {
+  display: flex;
+  align-items: center;
+}
+.lapas-identity {
+  justify-content: space-between;
+  height: 58em;
+  padding-bottom: 16em;
+  background: url('../media/mmb/operations/brand-line.svg') bottom center / 392em .5em no-repeat;
+}
+.lapas-identity h2 { font: inherit; gap: 8em; }
+.lapas-identity h2 img { width: 41em; margin: .5em; }
+.lapas-identity h2 span { font-size: 34em; font-weight: 500; }
+.lapas-award { gap: 7.5em; text-align: center; }
+.lapas-award img { width: 13.5em; height: 28.5em; }
+.lapas-award img:first-child { transform: scaleX(-1); }
+.lapas-award b { display: block; font-size: 15em; line-height: 1.1; }
+.lapas-award small { display: block; font-size: 10.5em; line-height: 1.14; }
+.lapas-details p { padding-top: 1em; font-size: 17em; line-height: 1.29412; }
+.lapas-stats {
+  position: absolute;
+  inset: auto 0 48em;
+  background: #ffffff1a url('../media/mmb/operations/stats-line.svg') center / 360em .5em no-repeat;
+  border-radius: 24em;
+}
+.lapas-stats > div { display: grid; padding: 12em 16em; gap: 4em; }
+.lapas-stats :is(b, span) { font-size: 17em; line-height: 1.29412; }
+.lapas-stats span { display: flex; align-items: center; gap: .11765em; color: #fff9; }
+.lapas-stats img { width: 1.17647em; }
+.lapas-more {
+  position: absolute;
+  inset: auto 24em 24em 26em;
+  height: 72em;
+  padding-inline: 42em 20em;
+  gap: 11.5em;
+  white-space: nowrap;
+  border-radius: 40em;
+  background: #ffffff26;
+  box-shadow: inset 0 1em 1.5em #fff5, inset 0 -1em 2em #fff2, inset 0 -4em 12em #fff1;
+  -webkit-backdrop-filter: blur(9em);
+  backdrop-filter: blur(9em);
+}
+.lapas-more img { width: 28.071em; height: 22em; object-fit: cover; }
+.lapas-more span { font: 510 21.25em/1.06 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 
-.lapas-details .lapas-category {
-  margin: 0 0 1em;
-  color: #ffffff80;
-  font: 500 12em/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+/* Only the glass changes dimensions. Both content layers keep their own layout. */
+.lapas-panel {
+  --expand: 0;
+  --fade: 0;
+  --ranking-height: clamp(390em, 100cqh - 120em, 454em);
+  position: absolute;
+  top: 12em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(188em + 232em * var(--expand));
+  height: calc(60em + (var(--ranking-height) - 60em) * var(--expand));
+  border-radius: 40em;
+  overflow: hidden;
+  background: linear-gradient(
+    rgb(0 0 0 / calc(.15 + .4 * var(--fade))),
+    rgb(0 0 0 / calc(1 - .45 * var(--fade)))
+  );
+  box-shadow: inset 0 1em 1em #ffffff2b, inset 0 -1em 1em #ffffff24;
+  -webkit-backdrop-filter: blur(9em);
+  backdrop-filter: blur(9em);
 }
-.lapas-details p { margin: 0; font-size: 14em; line-height: 1.42857; letter-spacing: -.00571em; }
+.lapas-panel[data-expanded] { --expand: 1; --fade: 1; }
+.lapas-badge {
+  position: absolute;
+  left: calc(50% - 94em);
+  width: 188em;
+  height: 60em;
+  padding-top: 8em;
+  text-align: center;
+  border-radius: 40em;
+  background: url('../media/mmb/operations/badge-glow.svg') center bottom 1em / 166em 38em no-repeat;
+  opacity: calc(1 - var(--fade));
+}
+.lapas-badge > div { justify-content: center; gap: 4em; height: 29em; }
+.lapas-badge img { width: 18.333em; height: 20em; }
+.lapas-badge b {
+  font: 600 24em/1.2 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  background: linear-gradient(126deg, #f5e49f -14%, #ba8426 78%);
+  background-clip: text;
+  color: transparent;
+}
+.lapas-badge span { position: absolute; inset: calc(34em / 13) 0 auto; font-size: 13em; line-height: 1.38462; }
 
 .lapas-ranking {
   position: absolute;
-  inset: auto 10em 10em;
-  min-height: 454em;
+  left: calc(50% - 210em);
+  width: 420em;
+  height: var(--ranking-height);
   color: #fffffff0;
-  background: rgb(0 0 0 / 55%);
-  box-shadow: inset 0 1em 1em #ffffff2b, inset 0 -1em 1em #ffffff24;
-  border-radius: 40em;
-  -webkit-backdrop-filter: blur(9em);
-  backdrop-filter: blur(9em);
-  transform-origin: 17% 65%;
+  opacity: var(--fade);
 }
 .lapas-ranking header {
   padding: calc(24em / 17) calc(24em / 17) calc(12em / 17);
@@ -108,7 +170,15 @@ lapas-card {
   line-height: 1.17647;
   letter-spacing: .006em;
 }
-.lapas-ranking ol { margin: 0; padding: 0; list-style: none; }
+.lapas-ranking ol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100% - 58em);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .lapas-ranking li {
   position: relative;
   display: grid;
@@ -117,15 +187,15 @@ lapas-card {
   gap: 12em;
   padding: 8em 16em;
 }
-.lapas-ranking li + li { margin-top: 17em; }
 .lapas-ranking li + li::before {
   content: '';
   position: absolute;
-  inset: -9em 24em auto;
+  /* Half of one of the four gaps between rows. */
+  inset: calc((386em - var(--ranking-height)) / 8) 24em auto;
   height: 1em;
   background: #d6d6e512;
 }
-.lapas-ranking li > img { width: 48em; }
+.lapas-ranking li > img { width: 48em; height: 48em; }
 .lapas-company { display: grid; gap: 2em; }
 .lapas-company span, .lapas-score span {
   font-size: 15em;
