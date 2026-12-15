@@ -173,8 +173,9 @@ lapas-card {
 .lapas-ranking ol {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: calc(100% - 58em);
+  /* Five single-line rows and the header leave four equal gaps. */
+  --row-gap: calc((var(--ranking-height) - 386em) / 4);
+  gap: var(--row-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -190,8 +191,7 @@ lapas-card {
 .lapas-ranking li + li::before {
   content: '';
   position: absolute;
-  /* Half of one of the four gaps between rows. */
-  inset: calc((386em - var(--ranking-height)) / 8) 24em auto;
+  inset: calc(var(--row-gap) / -2) 24em auto;
   height: 1em;
   background: #d6d6e512;
 }

@@ -52,7 +52,8 @@ try {
     media + 'mmb/operations/lapas.webm',
     media + 'mmb/operations/lapas.mp4',
     ...['badge-cup.svg', 'badge-glow.svg', 'brand.png', 'brand-line.svg', 'laurel-left.svg',
-      'laurel-right.svg', 'arrow.svg', 'stats-line.svg', 'person.png'].map(file => media + 'mmb/operations/' + file),
+      'laurel-right.svg', 'arrow.svg', 'stats-line.svg', 'person.png', 'lapas-close.svg']
+      .map(file => media + 'mmb/operations/' + file),
     media + 'mmb/operations/poster.jpg',
     media + 'mmb/operations/feed/styrenealc-bold.woff2',
     ...['login', 'intro', 'dashboard', 'accountant', 'dashboard-tour', 'role-transition',

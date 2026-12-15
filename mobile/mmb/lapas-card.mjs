@@ -15,7 +15,7 @@ const companies = [
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>Вы в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
+  const hint = index === 0 ? '<small>Вы в топ-14% магазинов для животных</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
@@ -104,7 +104,7 @@ export function createCard(showRanking = false) {
   card.innerHTML = `
     <section class="lapas-sheet">
       <div class="lapas-film"></div>
-      <div class="lapas-close" aria-label="Закрыть"><img src="${art}close.svg" alt=""></div>
+      <div class="lapas-close" aria-label="Закрыть"><img src="${art}lapas-close.svg" alt=""></div>
       <div class="lapas-details">
         <div class="lapas-identity">
           <h2><img src="${art}brand.png" alt=""><span>LAPA’S</span></h2>
@@ -127,7 +127,7 @@ export function createCard(showRanking = false) {
           <span>товары для животных</span>
         </div>
         <section class="lapas-ranking" aria-label="Рейтинг магазинов" aria-hidden="${!showRanking}">
-          <header>Москва</header>
+          <header>Москва · товары для животных</header>
           <ol>${companies.map(rankingRow).join('')}</ol>
         </section>
       </div>
