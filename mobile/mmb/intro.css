@@ -143,13 +143,6 @@
   .mmb-intro-copy h2 { font-size: 6.5cqw; }
   .mmb-intro-copy p { font-size: 3.86cqw; margin-top: 1.2cqw; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mmb-orb-surface { animation: none; transform: rotate(-90deg); }
-  .mmb-intro [data-in] { transition: none; }
-  .mmb-intro-rig { left: 50%; top: 54%; width: 85cqw; transform: translate(-50%, -50%); }
-  .mmb-intro-rig[data-pose="dock"] { left: 24.55cqw; top: 21.82cqw; width: 10.91cqw; }
-  .mmb-intro-rig[data-pose="setup"] { left: 50%; top: 44%; width: 43cqw; }
-}
 
 .mmb-privacy-eyes, .mmb-privacy-eyes > svg {
   position: absolute;

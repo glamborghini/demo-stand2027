@@ -78,11 +78,10 @@ function createThinkingLoop() {
     visibleCount = strokes.length;
   }
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let started;
   function tick(now) {
     if (!svg.isConnected) return;
-    if (reduced.matches || document.hidden) {
+    if (document.hidden) {
       if (started !== undefined) draw(0);
       started = undefined;
     } else {

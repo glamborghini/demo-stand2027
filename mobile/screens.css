@@ -193,13 +193,6 @@
   to { opacity: 1; visibility: visible; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .segment-color, .segment-portrait, .segment-edge { transition: none; }
-  .finish-screen, .finish-sphere, .finish-screen .title-line,
-  .is-returning, .is-returning .title-line, .is-returning .segment-portraits,
-  .segment-cards.is-entering { animation: none; }
-}
-
 #app:is([data-mode="opening"], [data-mode="closing"]) #slide {
   visibility: visible;
   z-index: 2;

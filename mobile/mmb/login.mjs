@@ -1,7 +1,6 @@
 import { createButtonMotion } from '../button-motion.mjs';
 
 const artwork = name => new URL('../media/mmb/login/' + name + '.svg', import.meta.url).href;
-const motionPreference = () => matchMedia('(prefers-reduced-motion: reduce)');
 
 const methods = [
   ['passcode', 'Быстрый вход'],
@@ -47,23 +46,18 @@ export async function enterLogin(root, signal) {
   const tile = root.querySelector('.mmb-login-tile');
   tile.querySelector('.mmb-login-scan')?.remove();
   tile.querySelector('img').hidden = false;
-  const preference = motionPreference();
-  if (preference.matches) return;
   const gradient = root.querySelector('.mmb-login-gradient');
   const animation = gradient.animate([
     { offset: 0, opacity: 0, transform: 'translateY(360em) scale(.88)' },
     { offset: .45, opacity: 1 },
     { offset: 1, opacity: 1, transform: 'none' },
   ], { duration: 1900, delay: 200, fill: 'backwards', easing: 'cubic-bezier(.16,1,.3,1)' });
-  const finish = () => animation.finish();
   const cancel = () => animation.cancel();
   signal.addEventListener('abort', cancel, { once: true });
-  preference.addEventListener('change', finish);
   try {
     await animation.finished;
   } finally {
     signal.removeEventListener('abort', cancel);
-    preference.removeEventListener('change', finish);
   }
 }
 
@@ -71,8 +65,6 @@ export async function enterLogin(root, signal) {
 // Its release stays visible above the incoming state until the 1300 ms mark.
 export function playTapRing(target, signal, { stationaryRelease = false, ringOnly = false, fitToTarget = false } = {}) {
   signal.throwIfAborted();
-  const preference = motionPreference();
-  if (preference.matches) return Promise.resolve();
   const overlay = document.createElement('div');
   overlay.className = 'mmb-tap-ring';
   overlay.setAttribute('aria-hidden', 'true');
@@ -154,7 +146,7 @@ export function playTapRing(target, signal, { stationaryRelease = false, ringOnl
       reject(signal.reason);
     };
     const frame = now => {
-      if (now - start >= total || preference.matches) {
+      if (now - start >= total) {
         teardown();
         resolve();
         return;
@@ -304,17 +296,15 @@ export async function playLogin(root, signal) {
   signal.throwIfAborted();
   const tile = root.querySelector('.mmb-login-tile');
   const parts = mountScan(tile);
-  const preference = motionPreference();
   await new Promise((resolve, reject) => {
     let raf;
     let hold;
     let paintedAt;
     let checkShownAt;
-    let start = performance.now();
+    const start = performance.now();
     const cleanup = () => {
       cancelAnimationFrame(raf);
       clearTimeout(hold);
-      preference.removeEventListener('change', sync);
       signal.removeEventListener('abort', abort);
     };
     const abort = () => {
@@ -325,8 +315,6 @@ export async function playLogin(root, signal) {
       reject(signal.reason);
     };
     function tick(now) {
-      // Jump to the resting pose, even if motion is enabled again during the hold.
-      if (preference.matches) start = Math.min(start, now - rippleEndsAt);
       const sceneTime = Math.min(now - start, rippleEndsAt);
       if (sceneTime !== paintedAt) {
         renderScan(parts, sceneTime);
@@ -347,13 +335,7 @@ export async function playLogin(root, signal) {
         hold = setTimeout(() => { raf = requestAnimationFrame(tick); }, remaining - 32);
       }
     }
-    function sync() {
-      clearTimeout(hold);
-      cancelAnimationFrame(raf);
-      tick(performance.now());
-    }
     signal.addEventListener('abort', abort, { once: true });
-    preference.addEventListener('change', sync);
     tick(start);
   });
 }

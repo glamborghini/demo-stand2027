@@ -10,7 +10,6 @@ export function createAccountant() {
 
 function scrollDashboard(viewport, toBottom, signal) {
   signal.throwIfAborted();
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const distance = viewport.scrollHeight - viewport.clientHeight;
   const duration = Math.min(5200, Math.max(2200, 1700 + 1000 * distance / viewport.clientHeight));
   const started = performance.now();
@@ -26,7 +25,7 @@ function scrollDashboard(viewport, toBottom, signal) {
       reject(signal.reason);
     }
     function draw(now) {
-      const t = preference.matches || distance <= 0 ? 1 : Math.min(1, (now - started) / duration);
+      const t = distance <= 0 ? 1 : Math.min(1, (now - started) / duration);
       const progress = (1 - Math.cos(Math.PI * Math.max(0, t))) / 2;
       // Read the current limit so a resize still lands at the true end of the page.
       viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) * (toBottom ? progress : 1 - progress);
@@ -43,7 +42,6 @@ function scrollDashboard(viewport, toBottom, signal) {
 
 async function showSwipe(page, direction, signal) {
   signal.throwIfAborted();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cue = document.createElement('img');
   cue.src = new URL('../media/mmb/login/tap-ring.svg', import.meta.url).href;
   cue.alt = '';
@@ -57,15 +55,12 @@ async function showSwipe(page, direction, signal) {
     { offset: .76, opacity: 1, transform: `translate(-50%, ${sign * 105}%) scale(.8)`, easing: 'ease-out' },
     { offset: 1, opacity: 0, transform: `translate(-50%, ${sign * 125}%) scale(1)` },
   ], { duration: 720 });
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const cancel = () => animation.cancel();
   signal.addEventListener('abort', cancel, { once: true });
-  preference.addEventListener('change', cancel);
   try {
     await animation.finished.catch(() => signal.throwIfAborted());
   } finally {
     signal.removeEventListener('abort', cancel);
-    preference.removeEventListener('change', cancel);
     cue.remove();
   }
 }

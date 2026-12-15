@@ -30,7 +30,6 @@ function splitWords(block) {
 // Schedule all of its parts before the first paint, in transcript order.
 export async function revealChatReply(parts, signal, groupInterval = 150, startDelay = 0) {
   signal.throwIfAborted();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let delay = startDelay;
   const blocks = [];
   const animations = [];

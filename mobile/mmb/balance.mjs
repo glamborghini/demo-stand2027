@@ -19,8 +19,7 @@ class BalanceRoll extends HTMLElement {
 customElements.define('balance-roll', BalanceRoll);
 
 export async function playBalance(heading, kopecks, signal, revealDuration = 0, fromKopecks) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (signal.aborted || reduced.matches) return;
+  if (signal.aborted) return;
 
   const roll = document.createElement('balance-roll');
   roll.style.display = 'contents';
@@ -39,11 +38,9 @@ export async function playBalance(heading, kopecks, signal, revealDuration = 0, 
     for (const animation of animations) animation.finish();
   };
   signal.addEventListener('abort', settle, { once: true });
-  reduced.addEventListener('change', settle, { once: true });
   try {
     await Promise.allSettled(animations.map(animation => animation.finished));
   } finally {
     signal.removeEventListener('abort', settle);
-    reduced.removeEventListener('change', settle);
   }
 }

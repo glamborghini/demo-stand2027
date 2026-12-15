@@ -164,8 +164,7 @@ export function questionCard({ step, total, prompt, options }) {
 }
 
 export async function typeText(field, text, signal) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (let i = 1; i < text.length && !reduced.matches; i++) {
+  for (let i = 1; i < text.length; i++) {
     field.textContent = text.slice(0, i);
     await waitFor(34, signal);
   }

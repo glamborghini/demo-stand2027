@@ -48,7 +48,7 @@ lapas-card {
   inset: 0 0 123em;
   mask: url('../media/mmb/operations/video-mask.svg') center / 100% 100% no-repeat;
 }
-.lapas-film :is(video, .lapas-poster) {
+.lapas-film video {
   position: absolute;
   top: -33em;
   left: -5em;

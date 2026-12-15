@@ -97,9 +97,7 @@
     radial-gradient(ellipse at 72% 45%, #ff83b1 0%, #ff83b180 24%, transparent 58%);
   background-size: 90% 150%, 95% 160%; opacity: .36;
   filter: blur(30em) saturate(.95);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rewards-modal-content::before { animation: rewards-aurora 5.6s ease-in-out infinite; }
+  animation: rewards-aurora 5.6s ease-in-out infinite;
 }
 @keyframes rewards-aurora {
   0%, 100% { background-position: -45% 80%, 135% 10%; transform: rotate(-5deg) scaleY(.9); }

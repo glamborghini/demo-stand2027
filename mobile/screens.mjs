@@ -54,7 +54,6 @@ export function createScreens(root, { onSelect }) {
   const portraits = intro.querySelector('.segment-portraits');
   const cards = intro.querySelector('.segment-cards');
   const entries = new Map();
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visibleRole = null;
   let presentation = 0;
 
@@ -142,10 +141,6 @@ export function createScreens(root, { onSelect }) {
     for (const entry of entries.values()) entry.scaleAnimation?.cancel();
   }
 
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) stopPortraitAnimations();
-  });
-
   function selectRole(id, immediate = false) {
     const version = ++presentation;
     const present = () => {
@@ -156,7 +151,7 @@ export function createScreens(root, { onSelect }) {
         entry.card.setAttribute('aria-pressed', String(active));
         entry.background.classList.toggle('is-selected', active);
         const { portrait, scaleAnimation } = entry;
-        const switching = previous && previous !== id && !immediate && !reducedMotion.matches;
+        const switching = previous && previous !== id && !immediate;
         const style = switching && scaleAnimation?.playState === 'running' && getComputedStyle(portrait);
         const from = style && Number(style.opacity) > 0
           ? style.transform
@@ -197,7 +192,6 @@ export function createScreens(root, { onSelect }) {
     intro.classList.remove('is-returning');
     cards.classList.remove('is-entering');
     intro.hidden = false;
-    if (reducedMotion.matches) return;
     const { surface } = entries.get(id);
     const geometry = measureCardReveal(surface, slide);
     const { start, end } = geometry;
@@ -232,7 +226,7 @@ export function createScreens(root, { onSelect }) {
       await new Promise(resolve => {
         function advance(now) {
           const progress = cardRevealProgress(now - started);
-          if (progress === 1 || reducedMotion.matches || slide.clientWidth !== Math.round(end.width)
+          if (progress === 1 || slide.clientWidth !== Math.round(end.width)
               || slide.clientHeight !== Math.round(end.height)) return resolve();
           draw(closing ? 1 - progress : progress);
           requestAnimationFrame(advance);
@@ -253,9 +247,8 @@ export function createScreens(root, { onSelect }) {
     selectRole,
     prepareFinal,
     updateViewed,
-    showIntro(id, viewed, animate) {
+    showIntro(id, viewed, returning) {
       // Keep the outgoing finish behind the fading intro until its backdrop is opaque.
-      const returning = animate && !reducedMotion.matches;
       intro.classList.toggle('is-returning', returning);
       if (!returning) finish.hidden = true;
       finish.inert = true;

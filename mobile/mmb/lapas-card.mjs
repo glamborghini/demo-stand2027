@@ -29,10 +29,6 @@ const films = [
 let cachedFilm;
 let download;
 
-function canWarmFilm() {
-  return !navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 function createFilm() {
   const film = document.createElement('video');
   film.defaultMuted = true;
@@ -41,7 +37,7 @@ function createFilm() {
   film.loop = true;
   film.disablePictureInPicture = true;
   film.setAttribute('aria-hidden', 'true');
-  film.preload = canWarmFilm() ? 'auto' : 'none';
+  film.preload = 'auto';
   film.poster = new URL('poster.jpg', art).href;
   for (const [file, type] of films) {
     const source = document.createElement('source');
@@ -53,7 +49,7 @@ function createFilm() {
 }
 
 export async function warmLapasVideo() {
-  if (cachedFilm || download || !canWarmFilm()) return;
+  if (cachedFilm || download) return;
   const probe = document.createElement('video');
   const supported = films.find(([, type]) => probe.canPlayType(type));
   if (!supported) return;
@@ -84,26 +80,12 @@ class LapasCard extends HTMLElement {
       video = createFilm();
       this.querySelector('.lapas-film').prepend(video);
     }
-    const poster = this.querySelector('.lapas-poster');
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const playback = this.#playback = new AbortController();
     video.muted = true;
-    const syncMotion = () => {
-      const reduced = preference.matches;
-      if (reduced) {
-        video.autoplay = false;
-        video.pause();
-        if (!poster.src) poster.src = video.poster;
-      }
-      video.hidden = reduced;
-      poster.hidden = !reduced;
-      if (!reduced) void video.play().catch(() => {
-        // Keep the poster visible and let the browser start when it becomes eligible.
-        if (!playback.signal.aborted && !preference.matches) video.autoplay = true;
-      });
-    };
-    preference.addEventListener('change', syncMotion, { signal: playback.signal });
-    syncMotion();
+    void video.play().catch(() => {
+      // Keep the native poster visible until the browser allows playback.
+      if (!playback.signal.aborted) video.autoplay = true;
+    });
   }
 
   disconnectedCallback() {
@@ -122,14 +104,12 @@ export function createCard(showRanking = false) {
   card.innerHTML = `
     <div class="lapas-backdrop"><img src="${art}sheet-back.svg" alt=""></div>
     <div class="lapas-window"><section class="lapas-sheet">
-      <div class="lapas-film">
-        <img class="lapas-poster" alt="" data-optional-art hidden>
-      </div>
+      <div class="lapas-film"></div>
       <div class="lapas-close" aria-label="Закрыть" data-card><img src="${art}close.svg" alt=""></div>
       <div class="lapas-details">
         <div class="lapas-badge" data-card>
           <picture>
-            <source media="(prefers-reduced-motion: no-preference)" srcset="${art}lapas-trophy.webp">
+            <source type="image/webp" srcset="${art}lapas-trophy.webp">
             <img src="${art}lapas-trophy.png" width="120" height="168" alt="LAPA’S, первое место">
           </picture>
         </div>
@@ -156,8 +136,6 @@ export async function showCard(page, card, logo, signal) {
   signal.throwIfAborted();
   page.firstElementChild.inert = true;
   page.append(card);
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  if (preference.matches) return;
 
   const mask = card.querySelector('.lapas-window');
   const sheet = card.querySelector('.lapas-sheet');
@@ -186,7 +164,7 @@ export async function showCard(page, card, logo, signal) {
       function draw(now) {
         const resized = mask.clientWidth !== Math.round(geometry.end.width)
           || mask.clientHeight !== Math.round(geometry.end.height);
-        const p = preference.matches || resized ? 1 : cardRevealProgress(now - start);
+        const p = resized ? 1 : cardRevealProgress(now - start);
         drawCardReveal(geometry, p, mask, sheet, cover);
         backdrop.style.opacity = sheet.style.opacity = String(p);
         if (p < 1) frame = requestAnimationFrame(draw);

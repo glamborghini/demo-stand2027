@@ -136,14 +136,12 @@ function orbFrames(dockArrival) {
 
 export async function playIntro(page, signal) {
   signal.throwIfAborted();
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const rig = page.querySelector('.mmb-intro-rig');
   const dockArrival = dockArrivalTime(page);
   const characterHost = rig.querySelector('.mmb-character');
   const timed = Array.from(page.querySelectorAll('[data-in]'));
   delete page.dataset.finished;
   rig.dataset.introLogo = '';
-  rig.dataset.pose = 'welcome';
   characterHost.replaceChildren();
   for (const el of timed) setVisible(el, false);
   const character = mountIntroCharacter(rig);
@@ -179,8 +177,7 @@ export async function playIntro(page, signal) {
     }, .55);
   }
   // One clock drives the logo contour and the orb position through their shared endpoints.
-  events.push({ time: eyesEnd, action: () => character.revealEyes() },
-    { time: dockArrival, action: () => { rig.dataset.pose = 'dock'; } });
+  events.push({ time: eyesEnd, action: () => character.revealEyes() });
   // Acknowledge the prompt, then close and turn before the first value
   // appears. Keep both eyes closed until the confirmation beat.
   for (const [index, fill] of [8.1, 11.9, 16].entries()) {
@@ -191,10 +188,7 @@ export async function playIntro(page, signal) {
   for (const [i, step] of steps.entries()) {
     cue(step.replyAt, () => character.agree(i + 1, timeAt(step.replyAt)));
   }
-  cue(23.85, () => {
-    rig.dataset.pose = 'setup';
-    character.prepareSetup();
-  });
+  cue(23.85, () => character.prepareSetup());
   cue(logoReturn, () => character.returnToLogo());
   events.sort((a, b) => a.time - b.time);
   let frame = 0;
@@ -207,40 +201,26 @@ export async function playIntro(page, signal) {
       const stop = () => local.abort(signal.reason);
       signal.addEventListener('abort', stop, { once: true, signal: local.signal });
       const start = Number(document.timeline.currentTime ?? performance.now());
-      function syncMotion() {
-        try {
-          movement?.cancel();
-          movement = null;
-          if (!preference.matches) {
-            movement = rig.animate(orbFrames(dockArrival), { duration: duration * 1000, fill: 'both' });
-            movement.startTime = start;
-          }
-          clearTimeout(wake);
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(tick);
-        } catch (error) {
-          reject(error);
-        }
-      }
-      preference.addEventListener('change', syncMotion, { signal: local.signal });
-      syncMotion();
+      movement = rig.animate(orbFrames(dockArrival), { duration: duration * 1000, fill: 'both' });
+      movement.startTime = start;
+      frame = requestAnimationFrame(tick);
       let next = 0;
       function tick(now) {
         try {
           const sec = Math.max(0, (now - start) / 1000);
           while (next < events.length && events[next].time <= sec) events[next++].action(sec);
           const duringOpening = sec >= flyInEnd && sec < eyesEnd;
-          if (duringOpening) character.showOpeningEyes(preference.matches ? 1 : (sec - flyInEnd) / (eyesEnd - flyInEnd));
-          character.updatePrivacyEyes(sec, preference.matches);
+          if (duringOpening) character.showOpeningEyes((sec - flyInEnd) / (eyesEnd - flyInEnd));
+          character.updatePrivacyEyes(sec);
           const duringWink = sec >= winkStart && sec < winkEnd;
           if (duringWink) {
-            character.showSetupEyes(preference.matches ? 0 : (sec - winkStart) / (winkEnd - winkStart));
+            character.showSetupEyes((sec - winkStart) / (winkEnd - winkStart));
           }
           if (sec >= duration) return resolve();
           const nextMotion = sec < flyInEnd ? flyInEnd : sec < winkStart ? winkStart : duration;
           const nextCue = Math.min(events[next]?.time ?? duration, nextMotion);
           const delay = start + nextCue * 1000 - performance.now();
-          const animating = !preference.matches && (duringOpening || duringWink || rig.hasAttribute('data-private-eyes'));
+          const animating = duringOpening || duringWink || rig.hasAttribute('data-private-eyes');
           // Wake ahead of the next cue and use the frame clock for the exact beat.
           if (animating || delay <= 32) frame = requestAnimationFrame(tick);
           else wake = setTimeout(() => { frame = requestAnimationFrame(tick); }, delay - 32);

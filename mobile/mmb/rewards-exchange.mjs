@@ -4,11 +4,10 @@ import { afterExchange, beforeExchange, displayAccount, exchangeAmount } from '.
 import { playBalance } from './character/player.min.mjs';
 import { playTapRing } from './login.mjs';
 import { clearRewardsChat, setAnsweredChat } from './rewards-chat.mjs';
-import { waitFor } from './scene-time.mjs';
+import { motion, waitFor } from './scene-time.mjs';
 
 const art = new URL('../media/mmb/rewards-exchange/', import.meta.url);
 const prepared = new WeakMap();
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
 
 function image(name, className = '') {
   return `<img class="${className}" src="${new URL(name, art).href}" alt="" draggable="false">`;
@@ -49,7 +48,7 @@ function exchangeForm() {
     <div class="rx-form-scroll"><div class="rx-status"><b><scenario-date kind="clock"></scenario-date></b><div>${image('signal.svg')}${image('wifi.svg')}${image('battery.svg')}</div></div>
     <header class="rx-form-nav">${back}</header>
     <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}
-      <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="${reducedMotion().matches || navigator.connection?.saveData ? 'none' : 'auto'}" disablepictureinpicture aria-hidden="true"></video>
+      <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
     </div><h2>Получить рубли</h2><p>Деньги поступят на основной счёт. Сумма обмена облагается налогом как доход</p></div>
     <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В <scenario-date kind="current-month-in"></scenario-date> можно получить ещё <strong>${exchangeAmount} ₽</strong></p>
       <div class="rx-field"><span>${exchangeAmount}</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
@@ -73,7 +72,6 @@ function resultView() {
 
 // The web reference launches two 24-piece fans from behind the checkmark.
 async function playSuccessConfetti(badge, signal) {
-  if (reducedMotion().matches) return;
   const colors = ['#f888ac', '#c293ef', '#f7de8c', '#8ddcd7', '#759df2'];
   const burst = document.createElement('span');
   burst.className = 'rx-confetti';
@@ -115,19 +113,8 @@ export function warmExchange(page) {
   return layer;
 }
 
-async function animate(element, frames, duration, signal, easing = 'cubic-bezier(.33,0,.2,1)', delay = 0) {
-  signal.throwIfAborted();
-  const preference = reducedMotion();
-  if (preference.matches) return;
-  const track = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
-  const stop = () => track.cancel();
-  const finish = () => track.finish();
-  signal.addEventListener('abort', stop, { once: true });
-  preference.addEventListener('change', finish, { once: true });
-  try { await track.finished; } finally {
-    signal.removeEventListener('abort', stop);
-    preference.removeEventListener('change', finish);
-  }
+function animate(element, frames, duration, signal, easing = 'cubic-bezier(.33,0,.2,1)', delay = 0) {
+  return motion(element, frames, duration, signal, easing, delay);
 }
 
 async function unfoldWidget(layer, signal) {
@@ -143,14 +130,13 @@ async function unfoldWidget(layer, signal) {
   mask.append(cover);
   layer.querySelector('.rx-catalog').inert = true;
   mask.hidden = false;
-  const preference = reducedMotion();
   const start = performance.now();
   await new Promise((resolve, reject) => {
     let raf;
     function abort() { cancelAnimationFrame(raf); reject(signal.reason); }
     function draw(now) {
       const resized = layer.clientWidth !== Math.round(geometry.end.width) || layer.clientHeight !== Math.round(geometry.end.height);
-      const p = preference.matches || resized ? 1 : cardRevealProgress(now - start);
+      const p = resized ? 1 : cardRevealProgress(now - start);
       drawCardReveal(geometry, p, mask, form, cover);
       if (p < 1) raf = requestAnimationFrame(draw);
       else { signal.removeEventListener('abort', abort); resolve(); }
@@ -183,22 +169,12 @@ async function dismissChatToCatalog(page, layer, signal) {
 function playExchangeHero(layer, signal) {
   const hero = layer.querySelector('.rx-hero');
   const video = hero.querySelector('video');
-  const preference = reducedMotion();
-  const showVideo = () => hero.toggleAttribute('data-playing', !signal.aborted && !video.paused && !preference.matches);
+  const showVideo = () => hero.toggleAttribute('data-playing', !signal.aborted && !video.paused);
   const showPoster = () => hero.removeAttribute('data-playing');
-  const syncMotion = () => {
-    if (preference.matches) {
-      video.pause();
-      showPoster();
-    } else {
-      void video.play().catch(showPoster);
-    }
-  };
   video.addEventListener('playing', showVideo, { signal });
   video.addEventListener('error', showPoster, { signal });
-  preference.addEventListener('change', syncMotion, { signal });
   signal.addEventListener('abort', () => video.pause(), { once: true });
-  syncMotion();
+  void video.play().catch(showPoster);
 }
 
 export async function playExchange(page, signal) {

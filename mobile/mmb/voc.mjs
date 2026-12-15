@@ -193,7 +193,7 @@ export async function rateSurvey(page, signal) {
   player.agree(1, performance.now() / 1000);
   await Promise.all([
     rateStars(row, signal),
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? undefined : waitFor(1350, signal),
+    waitFor(1350, signal),
   ]);
   const form = await expandPoll(card, row, signal);
   await waitFor(600, signal);

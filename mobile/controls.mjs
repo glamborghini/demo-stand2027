@@ -109,7 +109,6 @@ function rect(button, left, width, rowWidth) {
 export function bindPress(button, onScale = value => {
   if (button.firstElementChild) button.firstElementChild.style.scale = String(value);
 }, wakeToolbar, accentPress) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motion = createButtonMotion();
   let frame = 0;
   let animating = false;
@@ -124,7 +123,7 @@ export function bindPress(button, onScale = value => {
 
   function advance(now) {
     if (!animating) return false;
-    animating = motion.advance(now, reduced.matches);
+    animating = motion.advance(now);
     onScale(motion.scale, motion.appearance, accented);
     button.style.setProperty('--press-appearance', String(motion.appearance));
     return animating;
@@ -136,13 +135,6 @@ export function bindPress(button, onScale = value => {
     const now = performance.now();
     if (!motion.set(held, now, accented)) return;
     animating = true;
-    if (reduced.matches) {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      advance(now);
-      wakeToolbar?.();
-      return;
-    }
     if (wakeToolbar) wakeToolbar();
     else if (!frame) frame = requestAnimationFrame(tick);
   }
@@ -248,7 +240,6 @@ export function createControls(root, {onNext, onBack, onHome}) {
   root.setAttribute('role', 'group');
   root.setAttribute('aria-label', 'Управление показом');
   const id = 'player-glass-' + ++nextId;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const glass = document.createElement('div');
   glass.className = 'player-controls__glass';
   glass.setAttribute('aria-hidden', 'true');
@@ -395,7 +386,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     if (mode === 'opening' || mode === 'closing') return;
     let moving = advancePress(now);
     if (morphStart !== null) {
-      const elapsed = reduced.matches ? MORPH_MS : Math.max(0, now - morphStart);
+      const elapsed = Math.max(0, now - morphStart);
       const time = clamp(elapsed / MORPH_MS);
       const state = morphSpring.next(elapsed);
       const returning = mode === 'intro';
@@ -430,13 +421,12 @@ export function createControls(root, {onNext, onBack, onHome}) {
     draw();
   }
   new ResizeObserver(resize).observe(root);
-  reduced.addEventListener('change', wake);
   function setMode(nextMode) {
     if (mode === nextMode) return;
     const leavingCard = mode === 'opening' || mode === 'closing';
     const returning = mode === 'final' && nextMode === 'intro';
     const expanding = mode === 'playing' && nextMode === 'final';
-    const morph = (returning || expanding) && !reduced.matches;
+    const morph = returning || expanding;
     mode = nextMode;
     badge.hidden = mode === 'intro' || !badge.textContent;
     badge.setAttribute('aria-hidden', String(mode !== 'playing'));

@@ -48,7 +48,7 @@ function playback(t, reduced = false) {
   };
   const rig = {
     dataset: {}, player, hasAttribute: () => player.private,
-    animate: () => ({ cancel() {} }),
+    animate: t.mock.fn(() => ({ cancel: t.mock.fn() })),
   };
   const phone = {};
   const page = {
@@ -72,7 +72,7 @@ function playback(t, reduced = false) {
     for (const tick of pending) tick(ms);
     return pending.length;
   }
-  return { advance, done, stop, page, taps, player, phone, preference };
+  return { advance, done, stop, page, taps, player, phone, preference, rig };
 }
 
 test('KSB wakes for taps and eye motion and ends on the original timeline', async t => {
@@ -102,12 +102,14 @@ test('resuming after phone entry restores the face and skips obsolete taps', asy
   assert.deepEqual(taps, []);
 });
 
-test('reduced motion uses still poses and abort cancels the next wake-up', async t => {
-  const { advance, done, stop, preference, player } = playback(t, true);
+test('motion preferences never interrupt the orb or eyes, but abort stops both', async t => {
+  const { advance, done, stop, preference, player, rig } = playback(t, true);
+  const movement = rig.animate.mock.calls[0];
+  assert.equal(movement.arguments[1].duration, 28550);
   advance(1600);
-  assert.equal(player.opening, 1);
+  assert.ok(player.opening > 0 && player.opening < 1);
   advance(22000);
-  assert.equal(player.setup, 0);
+  assert.equal(player.setup, 1.25 / 7);
   preference.matches = false;
   preference.dispatchEvent(new Event('change'));
   advance(22500);
@@ -115,10 +117,13 @@ test('reduced motion uses still poses and abort cancels the next wake-up', async
   preference.matches = true;
   preference.dispatchEvent(new Event('change'));
   advance(23000);
-  assert.equal(player.setup, 0);
+  assert.equal(player.setup, 2.25 / 7);
+  assert.equal(rig.animate.mock.callCount(), 1);
+  assert.equal(movement.result.cancel.mock.callCount(), 0);
   stop.abort();
   await assert.rejects(done, { name: 'AbortError' });
   assert.equal(player.destroyed, true);
+  assert.equal(movement.result.cancel.mock.callCount(), 1);
   preference.dispatchEvent(new Event('change'));
   assert.equal(advance(29000), 0);
 });

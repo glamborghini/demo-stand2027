@@ -76,7 +76,6 @@ function rigFrames(dockTime) {
 
 export async function playOnboarding(page, signal) {
   signal.throwIfAborted();
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const rig = page.querySelector('.mmb-intro-rig');
   const character = mountIntroCharacter(rig);
   const role = page.querySelector('[data-role="boss"]');
@@ -97,7 +96,7 @@ export async function playOnboarding(page, signal) {
   }
   const cues = [
     [eyesEnd, () => character.revealEyes()],
-    [dockTime, () => { rig.dataset.pose = 'dock'; character.lookAt(role); }],
+    [dockTime, () => character.lookAt(role)],
     tap(5.45, role),
     [6, () => { role.classList.add('selected'); character.agree(1, 6); }],
     tap(7.3, page.querySelector('[data-continue]')),
@@ -107,7 +106,7 @@ export async function playOnboarding(page, signal) {
     [12.5, () => { character.agree(2, 12.5); page.querySelector('[data-phone-send]').textContent = '✓'; }],
     [15.3, () => character.lookAt(page.querySelector('.ksb-enter'))],
     [18.3, () => page.querySelector('.ksb-enter').classList.add('swiping')],
-    [19.8, () => { rig.dataset.pose = 'setup'; character.prepareSetup(); }],
+    [19.8, () => character.prepareSetup()],
     [logoAt, () => character.returnToLogo()],
   ];
   for (const field of fields) {
@@ -131,46 +130,31 @@ export async function playOnboarding(page, signal) {
       const start = Number(document.timeline.currentTime ?? performance.now());
       local.signal.addEventListener('abort', () => reject(local.signal.reason), { once: true });
       signal.addEventListener('abort', () => local.abort(signal.reason), { once: true, signal: local.signal });
-      function syncMotion() {
-        try {
-          movement?.cancel();
-          movement = null;
-          if (!preference.matches) {
-            movement = rig.animate(rigFrames(dockTime), { duration: endTime * 1000, fill: 'both' });
-            movement.startTime = start;
-          }
-          clearTimeout(wake);
-          cancelAnimationFrame(frameId);
-          frameId = requestAnimationFrame(tick);
-        } catch (error) {
-          reject(error);
-        }
-      }
+      movement = rig.animate(rigFrames(dockTime), { duration: endTime * 1000, fill: 'both' });
+      movement.startTime = start;
+      frameId = requestAnimationFrame(tick);
       function tick(now) {
         try {
           const sec = (now - start) / 1000;
           while (next < cues.length && cues[next][0] <= sec) cues[next++][1](sec);
           const opening = sec >= openingEyesAt && sec < eyesEnd;
           const setup = sec >= setupAt && sec < logoAt;
-          const reduced = preference.matches;
-          if (opening) character.showOpeningEyes(reduced ? 1 : (sec - openingEyesAt) / (eyesEnd - openingEyesAt));
-          character.updatePrivacyEyes(sec, reduced);
-          if (setup) character.showSetupEyes(reduced ? 0 : (sec - setupAt) / setupDuration);
+          if (opening) character.showOpeningEyes((sec - openingEyesAt) / (eyesEnd - openingEyesAt));
+          character.updatePrivacyEyes(sec);
+          if (setup) character.showSetupEyes((sec - setupAt) / setupDuration);
           if (sec >= endTime) return resolve();
 
           // The orb moves on its own timeline. Wake just before the next cue or eye animation.
           const nextMotion = sec < openingEyesAt ? openingEyesAt : sec < setupAt ? setupAt : endTime;
           const nextCue = Math.min(cues[next]?.[0] ?? endTime, nextMotion);
           const delay = start + nextCue * 1000 - performance.now();
-          const animating = !reduced && (opening || setup || rig.hasAttribute('data-private-eyes'));
+          const animating = opening || setup || rig.hasAttribute('data-private-eyes');
           if (animating || delay <= 32) frameId = requestAnimationFrame(tick);
           else wake = setTimeout(() => { frameId = requestAnimationFrame(tick); }, delay - 32);
         } catch (error) {
           reject(error);
         }
       }
-      preference.addEventListener('change', syncMotion, { signal: local.signal });
-      syncMotion();
     });
     completed = true;
   } finally {
@@ -182,7 +166,6 @@ export async function playOnboarding(page, signal) {
     if (completed) {
       page.dataset.finished = '';
       rig.dataset.introLogo = '';
-      delete rig.dataset.pose;
     }
   }
 }

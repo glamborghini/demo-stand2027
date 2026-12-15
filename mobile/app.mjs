@@ -182,24 +182,16 @@ async function reveal(layer, page, signal, transition) {
     }
     return;
   }
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches) {
-    previous.remove();
-    return;
-  }
   const fade = layer.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 450, easing: 'cubic-bezier(.33,0,.2,1)',
   });
   const cancel = () => fade.cancel();
-  const skip = () => { if (reduced.matches) fade.finish(); };
   signal.addEventListener('abort', cancel, { once: true });
-  reduced.addEventListener('change', skip);
   try {
     await fade.finished;
   } finally {
     previous.remove();
     signal.removeEventListener('abort', cancel);
-    reduced.removeEventListener('change', skip);
   }
 }
 

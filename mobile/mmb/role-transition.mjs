@@ -170,21 +170,17 @@ async function openMenu(overlay, menu, source, signal) {
     wash.hidden = false;
     transition(wash, [{ opacity: 0 }, { opacity: 1 }]);
   }
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const cancel = () => tracks.forEach(track => track.cancel());
   const settle = () => tracks.forEach(track => track.finish());
   const originalWidth = overlay.clientWidth;
   const resize = new ResizeObserver(() => { if (overlay.clientWidth !== originalWidth) settle(); });
   resize.observe(overlay);
-  preference.addEventListener('change', settle, { once: true });
   signal.addEventListener('abort', cancel, { once: true });
   try {
-    if (preference.matches) settle();
     await Promise.all(tracks.map(track => track.finished));
     if (isCompany) source.parentElement.classList.add('mmb-menu-source-hidden');
   } finally {
     signal.removeEventListener('abort', cancel);
-    preference.removeEventListener('change', settle);
     resize.disconnect();
     cancel();
     surface.remove();
@@ -194,7 +190,6 @@ async function openMenu(overlay, menu, source, signal) {
 function revealDashboard(row, layer, incoming, signal, amountSelector) {
   signal.throwIfAborted();
   const geometry = measureCardReveal(row, layer);
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const menus = row.closest('.mmb-role-menus');
   // Keep the cover in the picker typography while the live dashboard opens underneath.
   const coverLayer = document.createElement('div');
@@ -227,7 +222,7 @@ function revealDashboard(row, layer, incoming, signal, amountSelector) {
     function draw(now) {
       const resized = layer.clientHeight !== Math.round(geometry.end.height)
         || layer.clientWidth !== Math.round(geometry.end.width);
-      const p = preference.matches || resized ? 1 : cardRevealProgress(now - started);
+      const p = resized ? 1 : cardRevealProgress(now - started);
       drawCardReveal(geometry, p, layer, incoming, cover);
       menus.style.opacity = String(1 - p);
       if (p < 1) frame = requestAnimationFrame(draw);

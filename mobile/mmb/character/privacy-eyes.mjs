@@ -55,11 +55,11 @@ export function createPrivacyEyes(rig) {
     confirm(at) {
       if (state?.kind === 'close') state = { kind: 'release', at, from: lastPose ?? privatePose };
     },
-    update(now, reduced) {
+    update(now) {
       if (!state) return;
       const elapsed = Math.max(0, now - state.at);
       if (state.kind === 'release') {
-        if (reduced || elapsed >= releaseTime) return hide();
+        if (elapsed >= releaseTime) return hide();
         const t = ease(elapsed / releaseTime);
         const to = livePose();
         paint({
@@ -69,7 +69,7 @@ export function createPrivacyEyes(rig) {
         });
         return;
       }
-      if (reduced || elapsed >= closeTime + turnTime) return paint(privatePose);
+      if (elapsed >= closeTime + turnTime) return paint(privatePose);
       const closing = ease(elapsed / closeTime);
       const turning = ease((elapsed - closeTime) / turnTime);
       paint({

@@ -48,8 +48,3 @@
 .ksb-intro .mmb-intro-setup { top: calc(var(--ksb-setup-y) + (125 + 47) * 100cqw / 440); }
 .ksb-intro .mmb-intro-setup h2 { font-size: calc(34 * 100cqw / 440); }
 .ksb-intro .mmb-character, .ksb-intro .mmb-opening-eyes, .ksb-intro .mmb-wink-eyes, .ksb-intro .mmb-privacy-eyes { filter: brightness(0) invert(1); }
-@media (prefers-reduced-motion: reduce) {
-  .ksb-enter i, .ksb-enter span { transition-duration: 0s; }
-  .ksb-intro .mmb-intro-rig[data-pose="dock"] { left: 27.48cqw; top: var(--ksb-dock-y); width: 12.21cqw; }
-  .ksb-intro .mmb-intro-rig[data-pose="setup"] { top: var(--ksb-setup-y); width: calc(250 * 100cqw / 440); }
-}

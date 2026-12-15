@@ -60,7 +60,6 @@ function animateForecast(chart, signal) {
 
 export function scrollToThreadEnd(feed, signal, duration = 800) {
   signal.throwIfAborted();
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const from = feed.scrollTop;
   const start = performance.now();
   return new Promise((resolve, reject) => {
@@ -71,7 +70,7 @@ export function scrollToThreadEnd(feed, signal, duration = 800) {
     }
     function step(now) {
       const end = feed.scrollHeight - feed.clientHeight;
-      const t = preference.matches || duration <= 0
+      const t = duration <= 0
         ? 1 : Math.min(1, (now - start) / duration);
       feed.scrollTop = from + (end - from) * (1 - Math.cos(Math.PI * t)) / 2;
       if (t < 1) frame = requestAnimationFrame(step);

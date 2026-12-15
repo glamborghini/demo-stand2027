@@ -16,12 +16,12 @@ export function createButtonMotion() {
   const motion = {
     scale: 1,
     appearance: 0,
-    advance(now, immediate = false) {
+    advance(now) {
       if (!scaleSpring) return false;
       const elapsed = Math.max(0, now - start);
       const scale = scaleSpring.next(elapsed);
       const appearance = colorSpring.next(elapsed);
-      if (immediate || (scale.done && appearance.done)) {
+      if (scale.done && appearance.done) {
         scaleSpring = colorSpring = null;
         motion.scale = targetScale;
         motion.appearance = targetAppearance;
