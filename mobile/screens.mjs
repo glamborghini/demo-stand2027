@@ -46,7 +46,7 @@ export function createScreens(root, { onSelect }) {
       </div>
     </section>
     <section class="finish-screen" aria-labelledby="finish-heading" hidden>
-      <h1 id="finish-heading" aria-label="Продолжите знакомство с Альфа-Бизнес"></h1>
+      <h1 id="finish-heading" aria-label="Продолжите знакомство с Альфа-Бизнес"></h1>
     </section>`;
   const intro = root.querySelector('.segment-screen');
   const finish = root.querySelector('.finish-screen');

@@ -21,7 +21,7 @@ function mountOffer(page) {
           <span class="ksb-sber-logo"><img src="${asset('sber-sign.svg')}" alt=""></span>
           <img class="ksb-vtb-logo" src="${asset('vtb-tile.svg')}" alt="">
         </div>
-        <h2>Все счета в одном банке</h2>
+        <h2>Все счета в одном банке</h2>
         <p>Покажем остатки, обороты<br>и историю платежей</p>
       </div>
       <div class="ksb-bank-connect"><span>Подключить</span></div>

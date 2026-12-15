@@ -3,10 +3,10 @@ const scene = () => import('./forecast.mjs');
 export function forecastSlides(previous, createConnectedDashboard) {
   const styles = [...new Set([...previous.styles, './mmb/login.css', './ksb/chat.css', './ksb/forecast.css'])];
   const definitions = [
-    ['Дашборд финансового эксперта после выписки', 'dashboard', 'showNotice'],
-    ['Сообщение о возврате депозита', 'notice', 'openForecast'],
+    ['Дашборд финансового эксперта после выписки', 'dashboard', 'showNotice'],
+    ['Сообщение о возврате депозита', 'notice', 'openForecast'],
     ['Прогноз и график платежей', 'answer', 'chooseReminder'],
-    ['Напоминание о платеже создано', 'ready'],
+    ['Напоминание о платеже создано', 'ready'],
   ];
   let continues = previous;
   return definitions.map(([alt, state, action]) => {

@@ -55,8 +55,8 @@ export function warmRoleTransition(page) {
       <section class="mmb-role-menu" aria-label="Режим главной" hidden>
         <div class="mmb-mode-title"><span class="menu-body menu-secondary">Режим главной</span>${image('role-down.svg', 'menu-icon')}</div>
         <div class="mmb-role-options">
-          ${roleRow('Предприниматель', 'Для ведения бизнеса', 'entrepreneur.png', false)}
-          ${roleRow('Бухгалтер', 'Для работы с финансами', 'accountant.png', true)}
+          ${roleRow('Предприниматель', 'Для ведения бизнеса', 'entrepreneur.png', false)}
+          ${roleRow('Бухгалтер', 'Для работы с финансами', 'accountant.png', true)}
         </div>
       </section>
     </div>`;

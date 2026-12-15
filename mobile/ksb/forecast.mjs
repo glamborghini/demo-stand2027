@@ -4,15 +4,15 @@ import {
   replaceQuestion, showThinking, tap, userMessage,
 } from './chat-shell.mjs';
 
-const question = 'Как подготовиться к платежу по кредиту с учётом автопродления депозита?';
-const suggestion = 'Напомни позднее, когда депозит вернётся';
+const question = 'Как подготовиться к платежу по кредиту с учётом автопродления депозита?';
+const suggestion = 'Напомните позднее, когда депозит вернётся';
 const steps = [
-  { prompt: 'Что нужно сделать после возврата депозита',
-    options: ['Отложить 4,5 млн ₽ на кредит', 'Разместить 18,5 млн ₽', 'Оба действия'], pick: 0 },
+  { prompt: 'Что нужно сделать после возврата депозита',
+    options: ['Отложить 4,5 млн ₽ на кредит', 'Разместить 18,5 млн ₽', 'Оба действия'], pick: 0 },
   { prompt: 'Когда вам напомнить',
-    options: ['Завтра', '28 декабря', 'В конце срока депозита'], pick: 2 },
+    options: ['Завтра', '28 декабря', 'В конце срока депозита'], pick: 2 },
   { prompt: 'Как вам напомнить',
-    options: ['В этом чате', 'Пуш-уведомлением', 'По электронной почте'], pick: 0 },
+    options: ['В этом чате', 'Пуш-уведомлением', 'По электронной почте'], pick: 0 },
 ];
 
 const art = name => new URL('../media/ksb/forecast/' + name + '.svg', import.meta.url).href;
@@ -23,8 +23,8 @@ export function addNotice(page) {
   notice.className = 'ksb-forecast-notice';
   notice.innerHTML = `<div class="ksb-forecast-avatar" aria-hidden="true">
       <img src="${art('character-gradient')}" alt=""><img src="${sharedArt('ai-character')}" alt="">
-    </div><strong>Депозит на 23 млн ₽ продлится 19 декабря</strong>
-    <p>Покажу, как отложить 4,5 млн ₽ на платёж по кредиту</p>`;
+    </div><strong>Депозит на 23 млн ₽ продлится 19 декабря</strong>
+    <p>Покажу, как отложить 4,5 млн ₽ на платёж по кредиту</p>`;
   page.querySelector('[data-ksb-depth]').append(notice);
   return notice;
 }
@@ -39,11 +39,11 @@ export async function showNotice(page, signal) {
 function answer() {
   const reply = document.createElement('article');
   reply.className = 'ksb-forecast-answer';
-  reply.innerHTML = `<div><h2>Сверил депозит с графиком платежей</h2>
-      <p>Если ничего не менять, 19 декабря снова разместятся все 23 млн ₽, а 30 декабря на погашение кредита нужны 4,5 млн ₽.</p></div>
-    <p>Я уже подготовил уведомление об отключении автопродления. Останется подписать его не позднее 18 декабря.</p>
-    <div><p>Когда деньги вернутся, оставьте на счёте 4,5 млн ₽ на кредит. Остальные 18,5 млн ₽ можно снова разместить, если они не нужны на другие платежи.</p>
-      <div class="ksb-forecast-suggestions">${[suggestion, 'Составь план размещения 18,5 млн ₽'].map(text =>
+  reply.innerHTML = `<div><h2>Сверил депозит с графиком платежей</h2>
+      <p>Если ничего не менять, 19 декабря снова разместятся все 23 млн ₽, а 30 декабря на погашение кредита нужны 4,5 млн ₽</p></div>
+    <p>Я уже подготовил уведомление об отключении автопродления. Останется подписать его не позднее 18 декабря</p>
+    <div><p>Когда деньги вернутся, оставьте на счёте 4,5 млн ₽ на кредит. Остальные 18,5 млн ₽ можно снова разместить, если они не нужны на другие платежи</p>
+      <div class="ksb-forecast-suggestions">${[suggestion, 'Составьте план размещения 18,5 млн ₽'].map(text =>
         `<div><img src="${sharedArt('arrow-right-desc')}" alt=""><span>${text}</span></div>`).join('')}</div></div>`;
   reply.querySelector('.ksb-forecast-suggestions').before(actions());
   return reply;
@@ -97,7 +97,7 @@ function reminderResult() {
   result.setAttribute('aria-label', 'Напоминание создано');
   result.innerHTML = `<strong>Напоминание создано</strong>
     <div class="ksb-forecast-reminder"><span class="ksb-forecast-clock" aria-hidden="true"></span>
-      <div><b>${steps[0].options[0]}</b><span>19 декабря · В этом чате</span></div>
+      <div><b>${steps[0].options[0]}</b><span>19 декабря · В этом чате</span></div>
       <span class="ksb-forecast-open">Открыть</span>
     </div>`;
   return result;

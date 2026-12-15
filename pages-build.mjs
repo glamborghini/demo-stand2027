@@ -85,6 +85,6 @@ export async function buildPages(directory, sourceRoot, {
 <style>body{background:#111;color:white;font:16px system-ui}button{font:inherit}</style>
 ${inlineCheck(null)}
 </head><body><button id="retry" hidden>Повторить загрузку</button>
-<noscript>Для просмотра включите JavaScript в браузере.</noscript></body></html>\n`),
+<noscript>Для просмотра включите JavaScript в браузере</noscript></body></html>\n`),
   ]);
 }

@@ -29,13 +29,13 @@ const winkStart = timeAt(setupArrival);
 const winkEnd = timeAt(logoReturn);
 const steps = [
   { title: 'Введите код', from: 6.82, until: 10.16, promptAt: 7.16,
-    prompt: 'Отправил код в сообщении на +7\u00a0···\u00a0···\u00a082\u201131', replyAt: 8.88, reply: 'Отлично, код подходит' },
+    prompt: 'Отправил код в сообщении на +7\u00a0···\u00a0···\u00a082\u201131', replyAt: 8.88, reply: '👌 Отлично, код подходит' },
   { title: 'Установите пароль', from: 10.8, until: 14.48, promptAt: 11.14,
-    prompt: 'Замените временный пароль на постоянный', replyAt: 13.28, reply: 'Принято, спасибо' },
+    prompt: 'Замените временный пароль на постоянный', replyAt: 13.28, reply: '🔒 Пароль сохранён' },
   { title: 'Установите кодовое слово', from: 15.18, until: 17.78, promptAt: 15.33,
-    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт', replyAt: 16.78, reply: 'Супер, сохранил' },
+    prompt: 'Лучше не писать фамилию или другие персональные данные. А вот имя котика вполне подойдёт', replyAt: 16.78, reply: '✅ Кодовое слово сохранено' },
   { title: 'Помогу настроить главный экран', from: 18.23, until: 23.24, promptAt: 18.63,
-    prompt: 'Выберите один из вариантов. Потом можно будет поменять', replyAt: 22.41, reply: 'Отличный выбор' },
+    prompt: 'Выберите один из вариантов. Потом можно будет поменять', replyAt: 22.41, reply: '👍 Отличный выбор' },
 ];
 
 function sceneText(step, index) {
@@ -70,8 +70,8 @@ export function createIntro() {
       ${steps.map(sceneText).join('')}
       <div class="mmb-intro-form" data-in="7.8" data-out="${steps[0].until}">
         ${replyBubble(steps[0])}
-        <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="8.1">0</span></i>').join('')}</div>
-        <p>Запросить код повторно через <span data-resend-countdown>00:58</span></p>
+        <div class="mmb-code" aria-label="Код из шести цифр">${Array.from({ length: 6 }, () => '<i><span data-in="8.1">0</span></i>').join('')}</div>
+        <p>Запросить код повторно через <span data-resend-countdown>00:58</span></p>
       </div>
       <div class="mmb-intro-form" data-in="11.6" data-out="${steps[1].until}">
         ${replyBubble(steps[1])}
@@ -85,8 +85,8 @@ export function createIntro() {
       </div>
       <div class="mmb-persona-cards" data-in="18.32" data-out="${steps[3].until}">
         ${replyBubble(steps[3])}
-        ${card('accountant', 'Бухгалтер', 'Продвинутый интерфейс для работы с финансами')}
-        ${card('entrepreneur', 'Предприниматель', 'Лёгкий интерфейс для ведения бизнеса')}
+        ${card('accountant', 'Бухгалтер', 'Продвинутый интерфейс для работы с финансами')}
+        ${card('entrepreneur', 'Предприниматель', 'Лёгкий интерфейс для ведения бизнеса')}
       </div>
       <div class="mmb-intro-setup" data-in="25.3" data-out="26.55"><h2>Настраиваю главный экран…</h2></div>
       <div class="mmb-intro-setup" data-in="26.73" data-out="29.21"><h2>Готовлю приятные бонусы…</h2></div>

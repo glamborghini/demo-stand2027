@@ -150,7 +150,7 @@ export function questionCard({ step, total, prompt, options }) {
   const progress = element('div', 'ksb-chat-progress');
   const ring = element('i', 'ksb-progress-ring');
   ring.style.setProperty('--sweep', (step / total * 100) + '%');
-  progress.append(ring, document.createTextNode('Уточняю данные. Шаг ' + step + ' из ' + total));
+  progress.append(ring, document.createTextNode('Уточняю данные. Шаг ' + step + ' из ' + total));
   const title = element('strong', 'ksb-question-title', prompt);
   const choices = element('div', 'ksb-chat-choices');
   for (const option of options) {

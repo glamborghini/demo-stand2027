@@ -3,14 +3,14 @@ import { motion, waitFor } from '../mmb/scene-time.mjs';
 import { rateStars, revealSurvey, surveyTitle } from '../mmb/voc.mjs';
 import { element, revealGroups, tap, typeText } from './chat-shell.mjs';
 
-const surveyQuestion = 'Насколько удобно было получить выписку по всем счетам?';
-const comment = 'Не смогла найти в выписке операции по депозитному счёту';
-const helpText = 'Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку';
+const surveyQuestion = 'Насколько удобно было получить выписку по всем счетам?';
+const comment = 'Не смогла найти в выписке операции по депозитному счёту';
+const helpText = 'Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку';
 
 function starRow(answered) {
   const row = element('div', 'voc-stars');
   row.setAttribute('role', 'img');
-  row.setAttribute('aria-label', answered ? 'Оценка 3 из 5' : 'Оценка не выбрана');
+  row.setAttribute('aria-label', answered ? 'Оценка 3 из 5' : 'Оценка не выбрана');
   for (let i = 1; i <= 5; i++) {
     const slot = element('div', 'voc-slot');
     const star = element('span', 'voc-star');
@@ -41,7 +41,7 @@ function cardContent(stage) {
   lines.append(element('p', '', help ? helpText : surveyQuestion));
   copy.append(element('strong', '', help ? 'Альфа-Интеллект готов помочь' : surveyTitle), lines);
   content.append(copy);
-  if (help) content.append(element('span', 'ksb-voc-action', 'Перейти в чат'));
+  if (help) content.append(element('span', 'ksb-voc-action', 'Перейти в чат'));
   else {
     content.append(starRow(stage === 'comment'));
     if (stage === 'comment') content.append(form());

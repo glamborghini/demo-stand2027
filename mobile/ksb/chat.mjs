@@ -5,9 +5,9 @@ import {
   enterFeed, fadeOut, replaceQuestion, showThinking, tap, typeText, userMessage,
 } from './chat-shell.mjs';
 
-const balancesRequest = 'Сколько денег на всех счетах?';
-const statementRequest = 'Скачать выписку за месяц по всем счетам';
-const depositRequest = 'Помоги сформировать выписку с операциями по депозитному счёту.';
+const balancesRequest = 'Сколько денег на всех счетах?';
+const statementRequest = 'Скачать выписку за месяц по всем счетам';
+const depositRequest = 'Помогите сформировать выписку с операциями по депозитному счёту';
 const account = 'Депозитный счёт ••9090 — 405 550,25 ₽';
 const period = '1–16 декабря';
 const depositSummary = 'Счёт\n' + account + '\n\nПериод\nЭтот месяц (' + period + ')\n\nФормат\nPDF';
@@ -22,7 +22,7 @@ const bankNames = { alfa: 'Альфа-Банк', vtb: 'ВТБ', sber: 'Сбер'
 
 function accountTable() {
   const table = element('table', 'ksb-balances');
-  table.setAttribute('aria-label', 'Остатки на рублёвых счетах');
+  table.setAttribute('aria-label', 'Остатки на рублёвых счетах');
   table.innerHTML = '<thead><tr><th scope="col">Счёт</th><th scope="col">Остаток</th></tr></thead>';
   const preview = table.createTBody();
   const rest = table.createTBody();
@@ -70,7 +70,7 @@ function accountTable() {
 function balancesAnswer(withSuggestion = true) {
   const box = element('section', 'ksb-chat-answer ksb-balances-answer');
   const summary = element('div', 'ksb-balances-summary');
-  summary.append(element('strong', '', 'Всего на ' + balanceRows.length + ' рублёвых счетах'),
+  summary.append(element('strong', '', 'Всего на ' + balanceRows.length + ' рублёвых счетах'),
     element('strong', '', formatBalance(connectedBalance)));
   const footer = element('div', 'ksb-balances-footer');
   footer.append(actions());
@@ -85,7 +85,7 @@ function balancesAnswer(withSuggestion = true) {
 
 function formatQuestion() {
   const box = element('section', 'ksb-chat-answer ksb-format-question');
-  const prompt = element('p', '', 'Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее');
+  const prompt = element('p', '', 'Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее');
   const title = element('strong', 'ksb-question-title', 'Остался только формат');
   const choices = element('div', 'ksb-chat-choices');
   for (const text of ['PDF', 'Excel', '1С']) choices.append(element('span', 'ksb-chat-chip', text));
@@ -197,13 +197,13 @@ async function nextQuestion(feed, index, pick, signal) {
 
 function statementResult(type) {
   const deposit = type === 'deposit';
-  const subject = deposit ? 'по депозитному счёту ••9090' : 'по всем счетам';
-  const title = deposit ? 'Выписка по депозиту за декабрь.pdf' : 'Выписка по всем счетам за декабрь.pdf';
+  const subject = deposit ? 'по депозитному счёту ••9090' : 'по всем счетам';
+  const title = deposit ? 'Выписка по депозиту за декабрь.pdf' : 'Выписка по всем счетам за декабрь.pdf';
   const answer = element('section', 'ksb-chat-answer');
-  const copy = element('p', '', 'Выписка ' + subject + ' за ' + period + ' готова.');
+  const copy = element('p', '', 'Выписка ' + subject + ' за ' + period + ' готова');
   const file = element('a', 'ksb-chat-file');
   file.href = new URL('../media/ksb/chat/' + type + '-december.pdf', import.meta.url).href;
-  file.download = title;
+  file.download = title.replaceAll('\u00a0', ' ');
   const badge = element('i', '');
   badge.append(icon('pdf'));
   file.append(badge, element('span', '', title));

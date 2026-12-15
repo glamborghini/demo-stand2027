@@ -24,7 +24,7 @@ export const balanceRows = [
 export const connectedBalance = balanceRows.reduce((total, row) => total + row.balance, 0);
 
 const companyNames = ['ООО «АНАЛИТИК РЕСЕЧ ГРУП»', 'ООО «АУДИТОРСКИЕ РЕШЕНИЯ»',
-  'ООО «ПРАВОВАЯ ПОДДЕРЖКА»', 'ООО «УЧЕТ И ОТЧЕТНОСТЬ»'];
+  'ООО «ПРАВОВАЯ ПОДДЕРЖКА»', 'ООО «УЧЁТ И ОТЧЁТНОСТЬ»'];
 export const openingCompanies = accountsByBank.alfa.map(([, balance], index) => ({
   name: companyNames[index], balance, count: 1, bankCount: 1,
 }));

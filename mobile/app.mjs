@@ -108,7 +108,7 @@ function showError(message, action) {
   void window.getPlayerUpdateUrl?.().then(url => {
     if (!url || retryAction !== action) return;
     updateUrl = url;
-    loadText.textContent = 'Доступна новая версия демостенда.';
+    loadText.textContent = 'Доступна новая версия демостенда';
     retryText.textContent = 'Открыть новую версию';
   });
 }
@@ -135,7 +135,7 @@ async function prepareSelection(selected, returning) {
   loading = false;
   if (!available) {
     failedSelection = true;
-    showError('Не удалось загрузить оформление сегмента.', () => prepareSelection(selected));
+    showError('Не удалось загрузить оформление сегмента', () => prepareSelection(selected));
     return;
   }
   loadStatus.hidden = true;
@@ -277,7 +277,7 @@ async function showStep(target, playCurrent = false) {
           setMode('playing');
         })
         : undefined;
-      progress.textContent = `Кадр ${step + 1} из ${route.length}. ${frame.alt}`;
+      progress.textContent = `Кадр ${step + 1} из ${route.length}. ${frame.alt}`;
       // Skip an entrance with the same action as Next on its settled frame.
       const enter = samePage ? undefined : frame.enter;
       const skip = enter ? () => showStep(step + 1, Boolean(frame.onNext)) : null;
@@ -295,7 +295,7 @@ async function showStep(target, playCurrent = false) {
     if (signal.aborted) return;
     stopMusic();
     console.error('Unable to play scene', retryStep, error);
-    showError('Не удалось показать кадр.', () => showStep(retryStep, retryPress));
+    showError('Не удалось показать кадр', () => showStep(retryStep, retryPress));
   } finally {
     if (token === revision) {
       clearTimeout(loadingTimer);

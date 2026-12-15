@@ -7,13 +7,13 @@ import { beforeExchange, exchangeAmount } from './account-balance.mjs';
 export { motion };
 
 const media = new URL('../media/mmb/rewards-chat/', import.meta.url);
-const question = 'У меня накопились баллы, давай переведем их в рубли';
-const rewardTitle = `У тебя накопилось ${beforeExchange.pointsText} баллов`;
-const rewardOffer = `${exchangeAmount} из них можно обменять на ${exchangeAmount} ₽`;
+const question = 'У меня накопились баллы, давайте переведём их в рубли';
+const rewardTitle = `У вас накопилось ${beforeExchange.pointsText} баллов`;
+const rewardOffer = `${exchangeAmount} из них можно обменять на ${exchangeAmount} ₽`;
 const suggestions = [
-  'Как обменять баллы на предложения партнёров?',
+  'Как обменять баллы на предложения партнёров?',
   'Сколько баллов я могу обменять?',
-  'Когда рубли поступят на счёт?',
+  'Когда рубли поступят на счёт?',
 ];
 
 function art(name, className = '') {
@@ -30,7 +30,7 @@ function compactContent() {
     <span class="rewards-expand" data-card="expand" aria-label="Развернуть чат">${art('expand')}</span>
     <div class="rewards-compact-copy"><strong>${rewardTitle}</strong>
       <p>${rewardOffer}</p>
-      <span data-rewards-cta>Обменять на рубли</span></div>
+      <span data-rewards-cta>Обменять на рубли</span></div>
     <div class="rewards-compact-input"><span>Спросите меня</span><i>${art('compact-mic')}</i></div>
   </div>`;
 }
@@ -47,10 +47,10 @@ function modalContent() {
         <div class="rewards-chat-date">Сегодня</div><div class="rewards-user-message">${question}</div>
         <div class="rewards-thinking-status" role="status" hidden></div>
         <div data-answer-step="chips" hidden><h2>Это может пригодиться:</h2>
-          <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
+          <div class="rewards-chip-row">${['Получить рубли за баллы','Обменять баллы на услуги банка'].map(chip =>
             `<div>${art('points')}<span>${chip}</span></div>`).join('')}</div></div>
-        <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
-          <p>Да, у тебя уже есть ${beforeExchange.pointsText.replaceAll(' ', '')} баллов, их можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейди в раздел — <span data-rewards-link>Получить рубли за баллы</span> → выбери сумму кратную 1000 → получить рубли.</p>
+        <div data-answer-step="message" hidden><h2>Обмен баллов на рубли</h2>
+          <p>У вас ${beforeExchange.pointsText.replaceAll(' ', ' ')} баллов. Их можно обменять на рубли по курсу 1 балл = 1 рубль. Перейдите в раздел «<span data-rewards-link>Получить рубли за баллы</span>», выберите сумму, кратную 1 000, и нажмите «Получить»</p>
           <div class="rewards-message-actions">${art('thumb-up')}${art('thumb-down')}${art('copy')}</div></div>
         <div data-answer-step="suggestions" hidden>${suggestions.map(text => `<div class="rewards-suggestion">${art('arrow-dark')}<span>${text}</span></div>`).join('')}</div>
       </div>

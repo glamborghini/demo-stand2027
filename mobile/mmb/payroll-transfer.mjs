@@ -10,8 +10,8 @@ const banks = ['Альфа-Банк', 'Банк ВТБ', 'Совкомбанк']
 const accounts = ['Счёт ••9090 — 1 340 005,10 ₽', 'Счёт ••4723 — 405 550,25 ₽', 'Счёт ••5678 — 540 500,38 ₽'];
 const sourceBank = 1;
 const questions = [
-  { prompt: 'Выберите, из какого банка переведём\nсредства', options: banks, pick: sourceBank },
-  { prompt: 'С какого счёта перевести средства?', options: accounts },
+  { prompt: 'Выберите, из какого банка переведём\nсредства', options: banks, pick: sourceBank },
+  { prompt: 'С какого счёта перевести средства?', options: accounts },
   { prompt: 'Перевести всю сумму сразу?', options: ['Да, перевести сразу ' + amount, 'Нет, перевести только часть'] },
 ];
 
@@ -74,7 +74,7 @@ function transferSummary() {
 export async function playPayrollTransfer(chat, signal) {
   const thread = chat.querySelector('.mmb-assistant-thread');
   const field = chat.querySelector('.ksb-chat-field');
-  const proposal = userMessage('Перевести деньги из другого банка');
+  const proposal = userMessage('Перевести деньги из другого банка');
   proposal.classList.add('mmb-transfer-proposal');
   await appendMessage(thread, proposal, signal);
 
@@ -93,14 +93,14 @@ export async function playPayrollTransfer(chat, signal) {
   const summary = transferSummary();
   await appendMessage(thread, summary, signal, [summary], [card]);
 
-  const thinking = element('div', 'mmb-transfer-thinking', 'Думаю...');
+  const thinking = element('div', 'mmb-transfer-thinking', 'Думаю…');
   thinking.setAttribute('role', 'status');
   await Promise.all([
     appendMessage(thread, thinking, signal), waitFor(1500, signal),
   ]);
 
   const result = element('article', 'ksb-chat-answer mmb-transfer-result');
-  result.append(element('p', '', 'Поступило ' + amount + ' из ВТБ.\nНа зарплату в четверг теперь хватает!'), actions());
+  result.append(element('p', '', 'Поступило ' + amount + ' из ВТБ\nНа зарплату в четверг теперь хватает!'), actions());
   await appendMessage(thread, result, signal, result.children, [thinking]);
   await waitFor(1500, signal);
 }

@@ -29,8 +29,8 @@ export function createOperationsFeed() {
   const feed = document.createElement('section');
   feed.className = 'operations-feed';
   feed.setAttribute('aria-label', 'Лента операций');
-  const flowers = 'ООО «Ландыш и партнеры»';
-  const arrangement = 'Оплата услуг по подготовке флористических композиций';
+  const flowers = 'ООО «Ландыш и партнёры»';
+  const arrangement = 'Оплата услуг по подготовке флористических композиций';
   feed.innerHTML = `
     <div class="operations-feed-content">
       <header>${image('alfa.png')}<h1>Лента операций</h1></header>
@@ -45,12 +45,12 @@ export function createOperationsFeed() {
           <div><span>Компания</span>${image('chevron.svg')}</div>
         </div>
         <h2 class="db-title">Сегодня, <scenario-date kind="today"></scenario-date></h2>
-        ${transaction('vtb', 'Банк ВТБ', '+' + payrollAmount, 'Перевод между своими счетами', 'Исполнено')}
-        ${transaction('alfa', 'Альфа-Банк', '+' + exchangeAmount, 'Рубли за баллы', 'Исполнено')}
-        ${transaction('lapas', 'LAPA’S · ИП Царева Кристина Дмитриевна', '–1 234 567', 'Оплата товаров по договору', 'Исполнено')}
+        ${transaction('vtb', 'Банк ВТБ', '+' + payrollAmount, 'Перевод между своими счетами', 'Исполнено')}
+        ${transaction('alfa', 'Альфа-Банк', '+' + exchangeAmount, 'Рубли за баллы', 'Исполнено')}
+        ${transaction('lapas', 'LAPA’S · ИП Царёва Кристина Дмитриевна', '–1 234 567', 'Оплата товаров по договору', 'Исполнено')}
         ${transaction('flowers', flowers, '+1 491 180', arrangement, 'Исполнено')}
         <h2 class="db-title"><scenario-date kind="prior-operations"></scenario-date></h2>
-        ${transaction('berthold', 'ООО «Бертгольд»', '–200 500', arrangement, 'К отправке')}
+        ${transaction('berthold', 'ООО «Бертгольд»', '–200 500', arrangement, 'К отправке')}
       </div>
     </div>`;
   return feed;

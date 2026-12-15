@@ -7,7 +7,7 @@ import { motion } from './rewards-chat.mjs';
 const art = new URL('../media/mmb/operations/', import.meta.url);
 
 const companies = [
-  ['lapas', 'ИП Царева Кристина Дмитриевна', '92,4'],
+  ['lapas', 'ИП Царёва Кристина Дмитриевна', '92,4'],
   ['staya', 'ООО «Стая»', '91,7'],
   ['temp', 'ООО «ТЕМП»', '90,8'],
   ['strelka', 'ООО «Стрелка»', '87,9'],
@@ -15,7 +15,7 @@ const companies = [
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>LAPA’S в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
+  const hint = index === 0 ? '<small>LAPA’S в топ-14% магазинов<br>для животных в&nbsp;Москве</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
@@ -133,8 +133,8 @@ export function createCard(showRanking = false) {
             <img src="${art}lapas-trophy.png" width="120" height="168" alt="LAPA’S, первое место">
           </picture>
         </div>
-        <h2 class="lapas-category">Товары для животных</h2>
-        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем<br>сезонные коллекции небольшими тиражами.</p>
+        <h2 class="lapas-category">Товары для животных</h2>
+        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем<br>сезонные коллекции небольшими тиражами</p>
       </div>
       <section class="lapas-ranking" aria-label="Рейтинг магазинов" ${showRanking ? '' : 'hidden'}>
         <header>Москва</header>

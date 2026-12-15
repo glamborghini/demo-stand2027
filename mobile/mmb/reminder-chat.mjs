@@ -10,7 +10,7 @@ import { waitFor } from './scene-time.mjs';
 import { actions, dateMarker, dismissChat, element, enterChat, icon, mountChat,
   revealGroups, tap, userMessage } from '../ksb/chat-shell.mjs';
 
-const request = 'Настроить автоматический обмен баллов на рубли';
+const request = 'Настроить автоматический обмен баллов на рубли';
 const threshold = 'Когда накопится 3 000 баллов';
 
 function mountReminder(page) {
@@ -27,7 +27,7 @@ function mountReminder(page) {
 function quickLinks() {
   const box = element('section', 'mmb-reminder-links');
   const chips = element('div', 'mmb-reminder-links-row');
-  for (const text of ['Обмен баллов на рубли', 'Предложения партнёров']) {
+  for (const text of ['Обмен баллов на рубли', 'Предложения партнёров']) {
     const chip = element('span', 'mmb-reminder-chip', text);
     const points = element('img', '');
     points.alt = '';
@@ -50,11 +50,11 @@ function reminderOptions() {
 
 function explanation() {
   const answer = element('section', 'mmb-reminder-answer');
-  const exchange = element('p', '', 'Пока такой возможности нет. Баллы можно обменять на рубли или потратить на ');
-  exchange.append(element('span', 'mmb-reminder-link', 'подписки'), ', сервисы банка и предложения партнёров.');
+  const exchange = element('p', '', 'Пока такой возможности нет. Баллы можно обменять на рубли или потратить на ');
+  exchange.append(element('span', 'mmb-reminder-link', 'подписки'), ', сервисы банка и предложения партнёров');
   answer.append(quickLinks(),
-    element('p', '', 'Вы писали в комментарии к отзыву, что хотели бы обменивать баллы автоматически.'),
-    exchange, element('p', '', 'Могу следить за балансом и напоминать вам, когда накопится нужная сумма.'));
+    element('p', '', 'Вы писали в комментарии к отзыву, что хотели бы обменивать баллы автоматически'),
+    exchange, element('p', '', 'Могу следить за балансом и напоминать вам, когда накопится нужная сумма'));
   return answer;
 }
 
@@ -65,8 +65,8 @@ function confirmation() {
   const footer = element('div', 'mmb-reminder-footer');
   footer.append(actions(), suggestion);
   answer.append(element('h2', '', 'Напоминание настроено'),
-    element('p', '', 'Как только накопится 3 000 баллов, я напишу вам и предложу варианты, на что их потратить.'),
-    element('p', '', 'Я заметил, что на счёте не хватает денег, чтобы завтра выплатить заработную плату.'),
+    element('p', '', 'Как только накопится 3 000 баллов, я напишу вам и предложу варианты, на что их потратить'),
+    element('p', '', 'Я заметил, что на счёте не хватает денег, чтобы завтра выплатить заработную плату'),
     element('p', '', 'Хотите, составим план, чтобы выплатить всё вовремя?'),
     footer);
   return answer;

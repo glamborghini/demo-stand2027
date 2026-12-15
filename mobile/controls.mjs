@@ -289,7 +289,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   let nextAccented = false;
   const pressSprings = [];
   const handlers = {home:onHome, back:onBack, next:() => mode === 'final' ? onHome() : onNext()};
-  const labels = {home:'На главную', back:'Назад', next:'Начать'};
+  const labels = {home:'На главную', back:'Назад', next:'Начать'};
 
   function wake() {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -323,7 +323,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
   caption.classList.add('player-controls__caption--forward');
   const finalCaption = document.createElement('span');
   finalCaption.className = 'player-controls__caption';
-  finalCaption.textContent = 'На главную';
+  finalCaption.textContent = 'На главную';
   buttons.next.append(caption, finalCaption);
 
   function draw() {
@@ -445,7 +445,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     const startsWide = morph ? returning : mode === 'final';
     progress = morphTime = startsWide ? 1 : 0;
     word.textContent = mode === 'intro' || mode === 'closing' ? 'Начать' : 'Далее';
-    buttons.next.setAttribute('aria-label', mode === 'final' ? 'На главную' : word.textContent);
+    buttons.next.setAttribute('aria-label', mode === 'final' ? 'На главную' : word.textContent);
     updateInput();
     resize();
     if (morph || leavingCard) wake();
@@ -455,7 +455,7 @@ export function createControls(root, {onNext, onBack, onHome}) {
     setMode,
     setStatus(status) {
       badge.dataset.status = status ?? '';
-      badge.textContent = status === 'done' ? 'Сделано' : status === 'planned' ? 'В 2027' : '';
+      badge.textContent = status === 'done' ? 'Сделано' : status === 'planned' ? 'В 2027' : '';
       badge.hidden = mode === 'intro' || !badge.textContent;
     },
     setCardProgress(value) {

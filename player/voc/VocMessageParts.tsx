@@ -37,7 +37,7 @@ function Star({ value, rated, animateStar, glyph }: { value: number; rated: bool
 }
 
 export function StarPicker({ rated, play, glyph }: { rated: boolean; play: boolean; glyph: StarGlyph }) {
-  return <div className={styles.stars} data-voc-stars role="img" aria-label={rated ? 'Оценка 4 из 5' : 'Оценка не выбрана'}>
+  return <div className={styles.stars} data-voc-stars role="img" aria-label={rated ? 'Оценка 4 из 5' : 'Оценка не выбрана'}>
     {ratings.map(value => <span className={styles.starSlot} key={value}>
       <Star value={value} rated={rated} animateStar={play} glyph={glyph} />
       {play && value === RATING ? <span className={styles.sparks} aria-hidden="true">
@@ -120,7 +120,7 @@ export function UserMessage({ origin, sendProgress, onFlightComplete, mobile, ..
   }, [origin, sendProgress, onFlightComplete]);
 
   return <div className={`${styles.userMessage} ${mobile ? styles.mobileBubble : ''}`} data-voc-message={content.kind} ref={message}>
-    {content.kind === 'rating' ? <span className={styles.miniStars} role="img" aria-label="Оценка 4 из 5">
+    {content.kind === 'rating' ? <span className={styles.miniStars} role="img" aria-label="Оценка 4 из 5">
       {ratings.map(value => <span key={value} data-filled={value <= RATING}>
         {content.ratingGlyph(value <= RATING)}
       </span>)}

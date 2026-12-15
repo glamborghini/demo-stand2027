@@ -28,7 +28,7 @@ function Arrow() {
 function CommentField({ value }: { value: string }) {
   return <>
     <div className={styles.fieldWrap} data-voc-field>
-      <span className={styles.field} data-voc-draft data-placeholder={!value}>{value || 'Расскажите, что повлияло на оценку'}</span>
+      <span className={styles.field} data-voc-draft data-placeholder={!value}>{value || 'Расскажите, что повлияло на оценку'}</span>
     </div>
     <div className={styles.commentActions}>
       <span className={styles.callback}><span className={styles.check} aria-hidden="true">✓</span>Перезвоните мне</span>

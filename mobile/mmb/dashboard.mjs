@@ -103,8 +103,8 @@ export function createDashboard(account = beforeExchange) {
         <div><h2 class="db-title">115-ФЗ</h2><p class="db-caption db-secondary">Низкий риск блокировки</p>
           <div class="mmb-risk-meter" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
         </div>
-        <div><h2 class="db-title">20 000 ₽ <span class="db-secondary">из 100 000 ₽</span></h2>
-          <p class="db-caption db-secondary">Себе без комиссии</p><div class="mmb-transfer-meter"></div>
+        <div><h2 class="db-title">20 000 ₽ <span class="db-secondary">из 100 000 ₽</span></h2>
+          <p class="db-caption db-secondary">Себе без комиссии</p><div class="mmb-transfer-meter"></div>
         </div>
       </section>
       <section class="mmb-offers" aria-label="Предложения">
@@ -117,10 +117,10 @@ export function createDashboard(account = beforeExchange) {
               <source src="${artwork}business-foundation.mp4" type="video/mp4">
             </video>
           </span>
-          <h2 class="db-title">Фонд немалого<br>бизнеса</h2><p>Поддержка бизнеса<br>по всей стране</p>
+          <h2 class="db-title">Фонд немалого<br>бизнеса</h2><p>Поддержка бизнеса<br>по всей стране</p>
         </foundation-card></div>
         <div class="mmb-guarantee"><div class="mmb-guarantee-art">${image('guarantee.webp')}</div>
-          <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10 лет</p>
+          <h2 class="db-title">До 300 000 000 ₽</h2><p class="db-body">Онлайн-гарантия<br>до 10 лет</p>
         </div>
       </section>
       <section class="mmb-shortcuts" aria-label="Быстрые действия">
@@ -143,9 +143,9 @@ export function createDashboard(account = beforeExchange) {
           ${task('Выберите дополнительный способ…', 'task-extra.webp', artwork)}
         </ul>
         <div class="mmb-work-items">
-          <div class="mmb-loan-item"><i>${image('tax.svg')}</i><b>3</b><div><em>Завтра платёж</em><strong>Кредит</strong><small>от <scenario-date kind="loan-issued"></scenario-date></small></div></div>
+          <div class="mmb-loan-item"><i>${image('tax.svg')}</i><b>3</b><div><em>Завтра платёж</em><strong>Кредит</strong><small>от <scenario-date kind="loan-issued"></scenario-date></small></div></div>
           <div><strong>Подписать<br>и отправить</strong><small>Платежи</small><b>2</b></div>
-          <div><strong>В работе<br>у банка</strong><small>Платежи</small><b>4</b></div>
+          <div><strong>В работе<br>у банка</strong><small>Платежи</small><b>4</b></div>
           <div><strong>Черновики</strong><small>Платежи, заявки</small><b>2</b></div>
           <div><strong>Отклонённые</strong><small>Реестры, платежи, заявки</small><b>2</b></div>
         </div>
@@ -153,26 +153,26 @@ export function createDashboard(account = beforeExchange) {
       <div class="mmb-insights">
         <section class="mmb-accounting">
           <h2>Бухгалтерия${image('chevron.svg', '', sharedArtwork)}</h2>
-          <p class="db-caption db-secondary">К оплате</p><strong class="mmb-insight-amount">58 305,00 ₽</strong>
+          <p class="db-caption db-secondary">К оплате</p><strong class="mmb-insight-amount">58 305,00 ₽</strong>
           <div class="mmb-tax-meter"></div>
-          <div class="mmb-tax-row"><span>Налог УСН</span><span class="db-secondary">до <scenario-date kind="tax-due"></scenario-date></span><strong>45 610,00 ₽</strong></div>
-          <div class="mmb-tax-row"><span>Страховой взнос</span><span class="db-secondary">до <scenario-date kind="contribution-due"></scenario-date></span><strong>12 695,00 ₽</strong></div>
+          <div class="mmb-tax-row"><span>Налог УСН</span><span class="db-secondary">до <scenario-date kind="tax-due"></scenario-date></span><strong>45 610,00 ₽</strong></div>
+          <div class="mmb-tax-row"><span>Страховой взнос</span><span class="db-secondary">до <scenario-date kind="contribution-due"></scenario-date></span><strong>12 695,00 ₽</strong></div>
         </section>
         <section class="mmb-orders">
           <div><h2>Доля онлайн-заказов</h2>
-            <p><strong class="mmb-insight-amount">9%</strong><span class="db-caption">у вас</span></p><div class="mmb-orders-meter"></div>
-            <p><strong class="mmb-insight-amount">27%</strong><span class="db-caption">в среднем по отрасли</span></p><div class="mmb-orders-meter industry"></div>
+            <p><strong class="mmb-insight-amount">9%</strong><span class="db-caption">у вас</span></p><div class="mmb-orders-meter"></div>
+            <p><strong class="mmb-insight-amount">27%</strong><span class="db-caption">в среднем по отрасли</span></p><div class="mmb-orders-meter industry"></div>
           </div>
-          <footer><span class="db-caption">Есть потенциал роста. Посмотрите, как увеличить долю онлайн-заказов до 27%</span>${image('chevron.svg', '', sharedArtwork)}</footer>
+          <footer><span class="db-caption">Есть потенциал роста. Посмотрите, как увеличить долю онлайн-заказов до 27%</span>${image('chevron.svg', '', sharedArtwork)}</footer>
         </section>
         <section class="mmb-recommend">
-          <h2>Платим за рекомендации${image('chevron.svg', '', sharedArtwork)}</h2>
+          <h2>Платим за рекомендации${image('chevron.svg', '', sharedArtwork)}</h2>
           <ul>
             ${recommendation('Регистрация бизнеса', '4 000', 'refer-business.webp')}
             ${recommendation('Расчётный счёт', '1 500', 'refer-account.webp')}
             ${recommendation('Alfa Only', '7 000', 'refer-only.webp')}
             ${recommendation('Интернет-эквайринг', '3 000', 'refer-acquiring.webp')}
-            ${recommendation('Карта для бизнеса', '1 500', 'refer-card.webp')}
+            ${recommendation('Карта для бизнеса', '1 500', 'refer-card.webp')}
           </ul>
         </section>
       </div>

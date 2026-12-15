@@ -2,7 +2,7 @@ export const roles = [
   {
     id: 'predp',
     title: 'Предприниматель',
-    description: 'Быстрый доступ ко всему, что требует внимания',
+    description: 'Быстрый доступ ко всему, что требует внимания',
     color: '#0cc49c',
     portrait: 'media/role-entrepreneur-card.webp',
     hero: 'media/role-entrepreneur.webp',
@@ -12,7 +12,7 @@ export const roles = [
   {
     id: 'buh',
     title: 'Бухгалтер',
-    description: 'Всё для работы с платежами и отчётностью',
+    description: 'Всё для работы с платежами и отчётностью',
     color: '#0cb5c4',
     portrait: 'media/role-accountant-card.webp',
     hero: 'media/accountant.webp',
@@ -22,7 +22,7 @@ export const roles = [
   {
     id: 'fin',
     title: 'Финансовый эксперт',
-    description: 'Управление финансами в холдинге и ежедневные задачи',
+    description: 'Управление финансами в холдинге и ежедневные задачи',
     color: '#486be9',
     portrait: 'media/role-financial-expert-card.webp',
     hero: 'media/role-financial-expert.webp',
@@ -32,7 +32,7 @@ export const roles = [
   {
     id: 'boss',
     title: 'Альфа-Босс',
-    description: 'Финансы группы компаний и чат с менеджером',
+    description: 'Финансы группы компаний и чат с менеджером',
     color: '#ef3124',
     portrait: 'media/role-boss-card.webp',
     hero: 'media/role-boss.webp',

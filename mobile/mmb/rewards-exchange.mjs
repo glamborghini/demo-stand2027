@@ -19,8 +19,8 @@ const back = `<div class="rx-back rx-glass">${image('back.svg')}</div>`;
 function catalog() {
   const types = [
     ['Потратить<br>баллы', 'Выгодные<br>предложения', 'spend'],
-    ['Получить<br>баллы', 'Кэшбэк<br>до 50%', 'earn'],
-    ['Получить<br>скидки', 'До 100%', 'discount'],
+    ['Получить<br>баллы', 'Кэшбэк<br>до 50%', 'earn'],
+    ['Получить<br>скидки', 'До 100%', 'discount'],
   ];
   const categories = [
     ['Все', 'categories'], ['Транспорт<br>и доставка', 'transport'],
@@ -28,18 +28,18 @@ function catalog() {
   ];
   return `<section class="rx-catalog rx-screen" aria-label="Альфа-Выгодно">
     <header class="rx-nav">${back}<div class="rx-level rx-glass">${image('silver.webp', 'rx-medal')}
-      <div><small>Уровень в <scenario-date kind="current-month-in"></scenario-date></small><span class="rx-level-name"><b>Серебряный</b>${image('level-expand.svg')}</span></div>
+      <div><small>Уровень в <scenario-date kind="current-month-in"></scenario-date></small><span class="rx-level-name"><b>Серебряный</b>${image('level-expand.svg')}</span></div>
       <div class="rx-total"><b>${beforeExchange.pointsText}</b>${image('points.svg')}</div></div></header>
     <div class="rx-heading"><h2>Альфа-Выгодно</h2>${image('help.svg')}</div>
     <div class="rx-offers"><div class="rx-widget" data-rx-widget>
-      <b>Рубли за баллы</b><span>1 балл = 1 ₽</span><div class="rx-get" data-rx-get data-card><b>Получить</b></div></div>
-      <div class="rx-widget"><b>Кэшбэк<br>в <scenario-date kind="current-month-in"></scenario-date></b><span>3 категории</span><div class="rx-partners">${image('cafe.webp')}${image('shop.webp')}${image('delivery.svg')}</div></div>
-      <div class="rx-mini-offers"><div><b>Баллы<br>за друга</b>${image('friend.webp')}</div><div><b>Игры<br>с призами</b>${image('prizes.webp')}</div></div>
+      <b>Рубли за баллы</b><span>1 балл = 1 ₽</span><div class="rx-get" data-rx-get data-card><b>Получить</b></div></div>
+      <div class="rx-widget"><b>Кэшбэк<br>в <scenario-date kind="current-month-in"></scenario-date></b><span>3 категории</span><div class="rx-partners">${image('cafe.webp')}${image('shop.webp')}${image('delivery.svg')}</div></div>
+      <div class="rx-mini-offers"><div><b>Баллы<br>за друга</b>${image('friend.webp')}</div><div><b>Игры<br>с призами</b>${image('prizes.webp')}</div></div>
     </div>
     <div class="rx-list"><h3>Тип предложения</h3>
       <div class="rx-types">${types.map(([title, subtitle, icon]) => `<div><b>${title}</b><span>${subtitle}</span>${image(icon + '.webp')}</div>`).join('')}</div>
       <h3>Категории</h3><div class="rx-categories">${categories.map(([label, icon]) => `<div>${image(icon + '.webp')}<span>${label}</span></div>`).join('')}</div>
-      <div class="rx-industry"><b>Для вашей отрасли</b><div class="rx-industry-icons">${image('industry-payment.webp')}${image('industry-shop.webp')}${image('industry-cart.svg')}<b>+8</b></div>${image('briefcase.webp', 'rx-briefcase')}</div>
+      <div class="rx-industry"><b>Для вашей отрасли</b><div class="rx-industry-icons">${image('industry-payment.webp')}${image('industry-shop.webp')}${image('industry-cart.svg')}<b>+8</b></div>${image('briefcase.webp', 'rx-briefcase')}</div>
       <h3>Получить скидки</h3>
     </div></section>`;
 }
@@ -50,12 +50,12 @@ function exchangeForm() {
     <header class="rx-form-nav">${back}</header>
     <div class="rx-intro"><div class="rx-hero">${image('rubles.webp')}
       <video src="${new URL('rubles-loop.mp4', art).href}" muted loop playsinline preload="${reducedMotion().matches || navigator.connection?.saveData ? 'none' : 'auto'}" disablepictureinpicture aria-hidden="true"></video>
-    </div><h2>Получить рубли</h2><p>Деньги поступят на основной счёт. Сумма обмена облагается налогом как доход</p></div>
-    <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В <scenario-date kind="current-month-in"></scenario-date> можно получить ещё <strong>${exchangeAmount} ₽</strong></p>
+    </div><h2>Получить рубли</h2><p>Деньги поступят на основной счёт. Сумма обмена облагается налогом как доход</p></div>
+    <div class="rx-form-cards"><div class="rx-amount"><b>Сумма</b><p>В <scenario-date kind="current-month-in"></scenario-date> можно получить ещё <strong>${exchangeAmount} ₽</strong></p>
       <div class="rx-field"><span>${exchangeAmount}</span><div>${image('minus.svg')}${image('separator.svg')}${image('plus.svg')}</div></div>
-      <small>От 3 000, кратно 1 000. 1 балл = 1 ₽</small></div>
+      <small>От 3 000, кратно 1 000. 1 балл = 1 ₽</small></div>
       <div class="rx-how"><b>Как это работает</b>${image('expand.svg')}</div>
-      <div class="rx-store">${image('coin.webp')}<span>Баллы можно потратить<br>ещё и на витрине</span>${image('chevron.svg')}</div></div></div>
+      <div class="rx-store">${image('coin.webp')}<span>Баллы можно потратить<br>ещё и на витрине</span>${image('chevron.svg')}</div></div></div>
     <div class="rx-footer"><div class="rx-action" data-rx-submit><b>Получить</b></div></div>
     </section></div>`;
 }
@@ -67,8 +67,8 @@ function resultView() {
       <svg class="rx-tick" viewBox="0 0 48 48" aria-hidden="true"><defs><mask id="rewards-tick-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
         <path d="M8 23 L20 35 L40 13" fill="none" stroke="white" stroke-width="12" />
       </mask></defs><image href="${new URL('check.svg', art).href}" width="48" height="48" mask="url(#rewards-tick-mask)" /></svg></div>
-      <b>Получено ${exchangeAmount} ₽</b><p>Деньги зачислены на основной счёт</p></div></div>
-    <div class="rx-footer"><div class="rx-action"><b>Ко всем предложениям</b></div></div></section>`;
+      <b>Получено ${exchangeAmount} ₽</b><p>Деньги зачислены на основной счёт</p></div></div>
+    <div class="rx-footer"><div class="rx-action"><b>Ко всем предложениям</b></div></div></section>`;
 }
 
 // The web reference launches two 24-piece fans from behind the checkmark.

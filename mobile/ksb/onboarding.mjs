@@ -10,10 +10,10 @@ const logoAt = setupAt + setupDuration;
 const endTime = logoAt + .8;
 
 const benefits = [
-  ['Управляйте группой компаний', 'Подписывайте документы и платежи, узнавайте всё о тарифах подключённых продуктов.'],
-  ['Следите за статусами ваших заявок', 'Актуальный статус сделки — без звонков и визитов в офис.'],
-  ['Индивидуальные предложения', 'Только те продукты, которые подходят вашему бизнесу.'],
-  ['Чат с вашим менеджером', 'Решайте любые вопросы в чате с личным менеджером.'],
+  ['Управляйте группой компаний', 'Подписывайте документы и платежи, узнавайте всё о тарифах подключённых продуктов'],
+  ['Следите за статусами ваших заявок', 'Актуальный статус сделки — без звонков и визитов в офис'],
+  ['Индивидуальные предложения', 'Только те продукты, которые подходят вашему бизнесу'],
+  ['Чат с вашим менеджером', 'Решайте любые вопросы в чате с личным менеджером'],
 ];
 
 function roleCard(type, title, copy) {
@@ -32,25 +32,25 @@ export function createOnboarding() {
     <strong class="ksb-intro-mode" data-in="19.9">Альфа-Босс</strong>
     <section class="ksb-intro-heading" data-in=".55" data-out="3.3"><h2>Добро пожаловать,<br>Анна</h2></section>
     <section class="ksb-intro-heading" data-in="3.5" data-out="8.05">
-      <h2>Для кого настроить<br>интернет-банк?</h2>
-      <p>Настроим интерфейс под ваши задачи.<br>Выбор можно изменить позднее</p>
+      <h2>Для кого настроить<br>интернет-банк?</h2>
+      <p>Настроим интерфейс под ваши задачи<br>Выбор можно изменить позднее</p>
     </section>
     <section class="ksb-role-cards" data-in="3.95" data-out="8.05">
-      ${roleCard('boss', 'Для руководителя', 'Делегируйте задачи, следите за финансами и решайте любые вопросы в чате с менеджером')}
-      ${roleCard('expert', 'Для эксперта', 'Ведите операционный учёт, готовьте документы, отправляйте ведомости и платежи')}
+      ${roleCard('boss', 'Для руководителя', 'Делегируйте задачи, следите за финансами и решайте любые вопросы в чате с менеджером')}
+      ${roleCard('expert', 'Для эксперта', 'Ведите операционный учёт, готовьте документы, отправляйте ведомости и платежи')}
     </section>
     <div class="ksb-intro-submit" data-in="4.25" data-out="8.05" data-continue>Продолжить</div>
     <section class="ksb-intro-heading" data-in="8.4" data-out="14.8">
-      <h2>Повысьте защиту</h2><p>Надёжнее и безопаснее, когда у сотрудника есть свой доступ. Укажите телефон — отправлю ему приглашение.</p>
+      <h2>Повысьте защиту</h2><p>Надёжнее и безопаснее, когда у сотрудника есть свой доступ. Укажите телефон — отправлю ему приглашение</p>
     </section>
     <section class="ksb-phone-form" data-in="9.05" data-out="14.8">
-      <div class="intro-chat-reply" data-in="12.6" role="status">Я отправил приглашение. После того, как сотрудник его примет, добавлю его в систему.</div>
+      <div class="intro-chat-reply" data-in="12.6" role="status">✅ Приглашение отправлено. Добавлю сотрудника в систему, когда он его примет</div>
       <label>Телефон<strong data-phone></strong></label><div data-phone-send aria-label="Отправить">→</div>
     </section>
     <section class="ksb-benefits" data-in="15.1" data-out="19.8"><h2>Встречайте,<br>Альфа-Босс</h2>
       <div>${benefits.map(([title, copy]) => `<article><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
     </section>
-    <div class="ksb-intro-submit ksb-enter" data-in="15.7" data-out="19.8"><span>Перейти в Альфа-Босс</span><i>→</i></div>
+    <div class="ksb-intro-submit ksb-enter" data-in="15.7" data-out="19.8"><span>Перейти в Альфа-Босс</span><i>→</i></div>
     <section class="mmb-intro-setup" data-in="20.7" data-out="${logoAt + .1}"><h2>Настраиваю главный<br>экран…</h2></section>
     <div class="mmb-intro-rig" data-intro-logo aria-hidden="true">
       <div class="ksb-orb-surface"><img src="${art('orb-light.svg')}" alt=""><img src="${art('orb-reflection.svg')}" alt=""></div>

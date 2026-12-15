@@ -12,7 +12,7 @@ export function ksbSlides(login) {
     continues: expert, create: expert.create,
     styles: [...expert.styles, './ksb/multibank.css'],
     status: 'done',
-    alt: 'Главная финансового эксперта после прокрутки',
+    alt: 'Главная финансового эксперта после прокрутки',
     warm: banks,
     onNext: async (page, signal) => (await banks()).showOffer(page, signal),
   };

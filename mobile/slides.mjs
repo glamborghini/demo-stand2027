@@ -6,7 +6,7 @@ const characterStyle = './mmb/character/player.min.css';
 const login = {
   styles: [loginStyle],
   status: 'done',
-  alt: 'Вход по биометрии',
+  alt: 'Вход по биометрии',
   create: async () => (await import('./mmb/login.mjs')).createLogin(),
   enter: async (page, signal) => (await import('./mmb/login.mjs')).enterLogin(page, signal),
   onNext: async (page, signal) => (await import('./mmb/login.mjs')).playLogin(page, signal),
@@ -33,7 +33,7 @@ const roleChoice = {
   create: accountant.create,
   styles: accountant.styles,
   status: 'done',
-  alt: 'Выбор роли на дашборде бухгалтера',
+  alt: 'Выбор роли на дашборде бухгалтера',
   onNext: async (page, signal) => (await import('./mmb/role-transition.mjs')).playRoleTransition(page, signal),
 };
 const entrepreneur = {
@@ -51,7 +51,7 @@ const entrepreneurAfterTour = {
   create: entrepreneur.create,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Дашборд предпринимателя после прокрутки',
+  alt: 'Дашборд предпринимателя после прокрутки',
   warm: async page => (await import('./mmb/rewards-chat.mjs')).warmRewardsChat(page),
   onNext: async (page, signal) => (await import('./mmb/rewards-chat.mjs')).openCompactChat(page, signal),
 };
@@ -59,7 +59,7 @@ const compactChat = {
   continues: entrepreneurAfterTour,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Компактный чат с Альфа-Интеллектом',
+  alt: 'Компактный чат с Альфа-Интеллектом',
   create: async () => {
     const page = await entrepreneur.create();
     (await import('./mmb/rewards-chat.mjs')).setCompactChat(page);
@@ -71,7 +71,7 @@ const answeredChat = {
   continues: compactChat,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Ответ помощника об обмене баллов на рубли',
+  alt: 'Ответ помощника об обмене баллов на рубли',
   warm: page => Promise.all([
     import('./mmb/rewards-exchange.mjs').then(scene => scene.warmExchange(page)),
     import('./mmb/lapas-card.mjs').then(scene => scene.warmLapasVideo()),
@@ -89,7 +89,7 @@ const surveyQuestion = {
   continues: answeredChat,
   styles: assistantStyles,
   status: 'done',
-  alt: 'Опрос об обмене баллов на рубли',
+  alt: 'Опрос об обмене баллов на рубли',
   create: async () => {
     const { afterExchange } = await import('./mmb/account-balance.mjs');
     return (await import('./mmb/dashboard.mjs')).createDashboard(afterExchange);
@@ -102,7 +102,7 @@ const reminderOffer = {
   continues: surveyQuestion,
   styles: assistantStyles,
   status: 'done',
-  alt: 'Предложение настроить напоминание о баллах',
+  alt: 'Предложение настроить напоминание о баллах',
   create: async () => {
     const page = await surveyQuestion.create();
     (await import('./mmb/voc.mjs')).mountReminderOffer(page);
@@ -115,7 +115,7 @@ const reminderReady = {
   continues: reminderOffer,
   styles: assistantStyles,
   status: 'done',
-  alt: 'Напоминание о 3 000 баллах настроено',
+  alt: 'Напоминание о 3 000 баллах настроено',
   create: async () => (await import('./mmb/reminder-chat.mjs')).createReminderPage(),
   arrive: async page => (await import('./mmb/reminder-chat.mjs')).alignReminder(page),
   warm: async page => (await import('./mmb/operations.mjs')).warmOperations(page),
@@ -126,7 +126,7 @@ const operationsDashboard = {
   continues: reminderReady,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Дашборд предпринимателя с таббаром',
+  alt: 'Дашборд предпринимателя с таббаром',
   create: async () => (await import('./mmb/operations.mjs')).createOperationsDashboard(),
   prepareNext: async (page, signal) => (await import('./mmb/operations.mjs')).prepareOperations(page, signal),
   onNext: async (page, signal) => (await import('./mmb/operations.mjs')).playOperations(page, signal),
@@ -135,7 +135,7 @@ const companyCard = {
   continues: operationsDashboard,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Карточка LAPA’S с видео',
+  alt: 'Карточка LAPA’S с видео',
   create: async () => (await import('./mmb/lapas-card.mjs')).createCardPage(false),
   onNext: async (page, signal) => (await import('./mmb/lapas-card.mjs')).showRanking(page, signal),
   lockPlayback: true,
@@ -144,7 +144,7 @@ const companyRanking = {
   continues: companyCard,
   styles: entrepreneur.styles,
   status: 'done',
-  alt: 'Рейтинг магазинов товаров для животных',
+  alt: 'Рейтинг магазинов товаров для животных',
   create: async () => (await import('./mmb/lapas-card.mjs')).createCardPage(true),
 };
 export const slides = {

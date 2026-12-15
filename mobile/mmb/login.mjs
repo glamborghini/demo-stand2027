@@ -24,7 +24,7 @@ const ellipses = [
 export function createLogin() {
   const page = document.createElement('section');
   page.className = 'mmb-login';
-  page.setAttribute('aria-label', 'Альфа ID. Вход по биометрии');
+  page.setAttribute('aria-label', 'Альфа ID. Вход по биометрии');
   page.innerHTML = `
     <div class="mmb-login-layout">
       <div class="mmb-login-gradient" aria-hidden="true">
@@ -34,7 +34,7 @@ export function createLogin() {
       <div class="mmb-login-main">
         <div class="mmb-login-tile"><img class="mmb-login-glyph" src="${artwork('face-id')}" alt=""></div>
         <h2>Альфа ID</h2>
-        <div class="mmb-login-action"><span>Войти по биометрии</span></div>
+        <div class="mmb-login-action"><span>Войти по биометрии</span></div>
       </div>
       <ul class="mmb-login-methods">${methods.map(([asset, label]) =>
         `<li><div><img src="${artwork(asset)}" alt=""></div><span>${label}</span></li>`).join('')}</ul>

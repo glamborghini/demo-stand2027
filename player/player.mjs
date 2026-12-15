@@ -102,7 +102,7 @@ function updateStep(session, index) {
   const isLast = index === vocSteps.length - 1;
   views.playback.dataset.step = String(index + 1);
   playbackTitle.textContent = title;
-  progress.textContent = `${title}, ${index + 1} из ${vocSteps.length}`;
+  progress.textContent = `${title}, ${index + 1} из ${vocSteps.length}`;
   nextButton.classList.toggle('nav-finish', isLast);
   nextButton.setAttribute('aria-label', isLast ? 'Завершить' : 'Далее');
 }

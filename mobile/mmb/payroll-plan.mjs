@@ -4,8 +4,8 @@ import { actions, dateMarker, element, icon, showThinking, tap, userMessage } fr
 import { motion } from './rewards-chat.mjs';
 import { waitFor } from './scene-time.mjs';
 
-export const payrollPrompt = 'Составь план, чтобы выплатить зарплату вовремя';
-const suggestions = ['Перевести деньги из другого банка', 'Воспользоваться овердрафтом', 'Оформить кредит'];
+export const payrollPrompt = 'Составьте план, чтобы выплатить зарплату вовремя';
+const suggestions = ['Перевести деньги из другого банка', 'Воспользоваться овердрафтом', 'Оформить кредит'];
 
 function plotImage(part) {
   const img = element('img', 'mmb-payroll-' + part);
@@ -26,7 +26,7 @@ function forecast() {
   const axis = element('div', 'mmb-payroll-axis');
   for (const day of ['ср', 'чт', 'пт', 'сб', 'вс', 'пн', 'вт']) axis.append(element('span', '', day));
   const result = element('div', 'mmb-payroll-result');
-  result.append(element('span', '', 'Четверг, после зарплаты'), element('strong', '', '−' + payrollAmount + ' ₽'));
+  result.append(element('span', '', 'Четверг, после зарплаты'), element('strong', '', '−' + payrollAmount + ' ₽'));
   const body = element('div', 'mmb-payroll-chart-body');
   body.append(period, plot, axis, result);
   chart.append(title, body);
@@ -102,9 +102,9 @@ export async function playPayrollPlan(chat, signal) {
   const thinking = await showThinking(feed, 'Составляю план выплаты', 1500, signal);
 
   const answer = element('article', 'mmb-payroll-answer');
-  const intro = element('p', '', `Завтра зарплата. На счёте не хватает ${payrollAmount.replace(' ', ' ')} ₽, а выплата маркетплейса ожидается в субботу. Есть план`);
+  const intro = element('p', '', `Завтра зарплата. На счёте не хватает ${payrollAmount.replace(' ', ' ')} ₽, а выплата маркетплейса ожидается в субботу. Есть план`);
   const chart = forecast();
-  const advice = element('p', '', 'Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка.');
+  const advice = element('p', '', 'Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка');
   const feedback = actions();
   const list = suggestionList();
   answer.append(intro, chart);

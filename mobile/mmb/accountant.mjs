@@ -53,8 +53,8 @@ function workItem(title, subtitle, count) {
 function workCards() {
   return `<div class="accountant-work">
     <div class="accountant-tariff"><div><i>${image('work-tile.svg')}${image('work-controls.svg')}</i>
-      <div><mark>Завтра</mark><strong>Платёж по тарифу</strong><small>Счёт ··5370</small></div></div></div>
-    <ul>${workItem('Подписать<br>и отправить', 'Ведомости', 6)}${workItem('В работе<br>у банка', 'Платежи и ещё 2', 5)}</ul>
+      <div><mark>Завтра</mark><strong>Платёж по тарифу</strong><small>Счёт ··5370</small></div></div></div>
+    <ul>${workItem('Подписать<br>и отправить', 'Ведомости', 6)}${workItem('В работе<br>у банка', 'Платежи и ещё 2', 5)}</ul>
     <ul>${workItem('Отклонённые', 'Реестры, платежи, заявки', 2)}${workItem('Черновики', 'Платежи, заявки', 2)}</ul>
   </div>`;
 }
@@ -62,7 +62,7 @@ function workCards() {
 function products() {
   return `${heading('Мои продукты')}<div class="accountant-products">
     <div><strong>115-ФЗ</strong><small>Низкий риск блокировки</small><div class="accountant-risk" aria-hidden="true">${'<i></i>'.repeat(12)}</div></div>
-    <div><strong>5 переводов <span>из 8</span></strong><small>Юрлицам без комиссии</small><div class="accountant-transfers" aria-hidden="true">${image('transfer-active.svg').repeat(5)}${image('transfer-unused.svg').repeat(3)}</div></div>
+    <div><strong>5 переводов <span>из 8</span></strong><small>Юрлицам без комиссии</small><div class="accountant-transfers" aria-hidden="true">${image('transfer-active.svg').repeat(5)}${image('transfer-unused.svg').repeat(3)}</div></div>
   </div>`;
 }
 
@@ -75,10 +75,10 @@ function partners() {
 
 function analytics() {
   return `${heading('Финансовая аналитика')}<div class="accountant-analytics">
-    <div><span class="accounts-text">Доходы и списания за <scenario-date kind="previous-month"></scenario-date></span>
+    <div><span class="accounts-text">Доходы и списания за <scenario-date kind="previous-month"></scenario-date></span>
       <div class="accountant-totals"><strong>158 970,22 ₽</strong><strong>72 309,13 ₽</strong></div>
       <div class="accountant-meter" aria-hidden="true">${'<i></i>'.repeat(20)}</div></div>
-    <div><strong>Комиссии за <scenario-date kind="previous-month"></scenario-date></strong><div class="accountant-chart">${image('fees-chart.svg')}<b>4 503</b></div></div>
+    <div><strong>Комиссии за <scenario-date kind="previous-month"></scenario-date></strong><div class="accountant-chart">${image('fees-chart.svg')}<b>4 503</b></div></div>
   </div>`;
 }
 

@@ -5,11 +5,11 @@ import { element, typeText } from '../ksb/chat-shell.mjs';
 import { motion, waitFor } from './scene-time.mjs';
 
 export const surveyTitle = 'Ваше мнение – это важно';
-export const surveyQuestion = 'Поделитесь, насколько вы довольны обменом баллов на рубли';
-const fullQuestion = surveyQuestion + '. Ваши отзывы помогают нам улучшать удобство и функциональность для вас';
+export const surveyQuestion = 'Поделитесь, насколько вы довольны обменом баллов на рубли';
+const fullQuestion = surveyQuestion + '. Ваши отзывы помогают нам улучшать удобство и функциональность для вас';
 const reasons = ['наличие нужных функций', 'стабильность', 'полнота информации', 'удобство использования'];
-const comment = 'Всё хорошо, но нет предела совершенству) Я вообще забыла про эти баллы. Было бы здорово, если бы они обменивались автоматически';
-const reminderTitle = 'Увидел ваш отзыв об обмене баллов';
+const comment = 'Всё хорошо, но нет предела совершенству) Я вообще забыла про эти баллы. Было бы здорово, если бы они обменивались автоматически';
+const reminderTitle = 'Увидел ваш отзыв об обмене баллов';
 const reminderText = 'Пока автоматического обмена нет, но я могу напоминать вам, когда накопится нужное количество баллов';
 const selected = 3;
 
@@ -59,7 +59,7 @@ function ratingContent() {
 function showCard(page, stage) {
   const card = element('section', 'voc-card mmb-voc');
   card.dataset.stage = stage;
-  card.setAttribute('aria-label', 'Опрос об обмене баллов');
+  card.setAttribute('aria-label', 'Опрос об обмене баллов');
   const character = document.createElement('voc-character');
   character.setAttribute('aria-hidden', 'true');
   card.append(character, stage === 'rating' ? ratingContent() : reminderContent());
@@ -114,7 +114,7 @@ export async function rateStars(row, signal) {
     );
     if (picked) tasks.push(...sparkle(slot, signal, delay));
   }
-  row.setAttribute('aria-label', 'Оценка 3 из 5');
+  row.setAttribute('aria-label', 'Оценка 3 из 5');
   await Promise.all(tasks);
 }
 

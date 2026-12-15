@@ -100,7 +100,7 @@ const menu = [
   ['Ваш продукт', '65-39828-imgNewPaymentSignBox', 'active'],
   ['Новый платёж', '65-39828-imgNewPaymentSignBox'],
   ['Лента операций', '65-39828-imgTransactionFeedSignBox'],
-  ['Платежи в работе', '65-39828-imgPaymentsInProgressSignBox'],
+  ['Платежи в работе', '65-39828-imgPaymentsInProgressSignBox'],
   ['Импорт реестров', '65-39828-imgImportPaymentsSignBox'],
   ['Выписка', '65-39828-imgStatementSignBox'],
   ['Счета', '65-39828-imgAccountsSignBox'],
@@ -112,11 +112,11 @@ const menu = [
 ] as const;
 const quick = ['Пополнить счёт', 'Скачать выписку', 'Создать платёж', 'Импорт платежей', 'Выставить счёт', 'Ещё'];
 const quickIcons = ['65-39993-imgFixer', '65-39993-imgFixer1', '65-39993-imgFixer2', '65-39993-imgFixer3', '65-39993-imgFixer4'] as const;
-const workRows = ['Оплатить', 'Подписать', 'Отправить', 'Доработать', 'Отклонённые', 'Черновики', 'В работе у банка'];
+const workRows = ['Оплатить', 'Подписать', 'Отправить', 'Доработать', 'Отклонённые', 'Черновики', 'В работе у банка'];
 const banners = [
   ['Зарплатный проект', 'Новые условия', 'онлайн-инкассации', '65-39998-imgSizeSCropCenterSegmentMmb'],
-  ['Умная карта для всех', 'Кэшбэк, бонусы', 'и удобные платежи', '65-39998-img'],
-  ['Кэшбек до 100%', 'За бизнес-расходы,', '1 балл = 1 ₽', '65-39998-img1'],
+  ['Умная карта для всех', 'Кэшбэк, бонусы', 'и удобные платежи', '65-39998-img'],
+  ['Кэшбек до 100%', 'За бизнес-расходы,', '1 балл = 1 ₽', '65-39998-img1'],
 ] as const;
 
 export function VocDashboard() {
@@ -155,7 +155,7 @@ export function VocDashboard() {
               <div className={styles.amount}>570 880,95 ₽</div>
               <div className={styles['balance-offer']}>
                 <span className={styles.plus}><Image name="65-39996-imgFixer" /></span>
-                <div><div className={styles['offer-top']}>500 000 ₽ <span className={styles['offer-tag']}>ДОСТУПНО К ПОДКЛЮЧЕНИЮ</span></div><div className={styles['offer-sub']}>Переводите себе бесплатно</div></div>
+                <div><div className={styles['offer-top']}>500 000 ₽ <span className={styles['offer-tag']}>ДОСТУПНО К ПОДКЛЮЧЕНИЮ</span></div><div className={styles['offer-sub']}>Переводите себе бесплатно</div></div>
                 <span className={styles['offer-cross']}><Image name="cross" size={12} /></span>
               </div>
               <div className={styles.accounts}>
@@ -167,7 +167,7 @@ export function VocDashboard() {
             </div>
             <div className={styles['balance-bottom']}><span>Реквизиты</span><span>Тарифы и подписки</span><span className={styles.bonus}>2570 <Image name="65-39996-imgCircleALetter" size={16} /></span></div>
           </section>
-          <section className={styles.work}><h2>Дела в работе</h2>{workRows.map((label, index) => {
+          <section className={styles.work}><h2>Дела в работе</h2>{workRows.map((label, index) => {
             const muted = [3, 4, 6].includes(index);
             return <div key={label} className={`${styles['work-row']} ${muted ? styles.muted : ''} ${index === 1 ? styles.alert : ''}`}><span>{label}</span><b>{muted ? 0 : 1}</b></div>;
           })}</section>
@@ -189,7 +189,7 @@ export function VocDashboard() {
     <section className={styles.bar} aria-label="Альфа-Интеллект">
       <div className={styles['bar-brand']}><span className={styles['bar-brand__glow']} aria-hidden="true" /><Image name="neural-assistant-sign-circle_m_color" size={28} /><strong>Альфа-Интеллект</strong></div>
       <div className={styles['search-form-spacer']} aria-hidden="true" />
-      <div className={styles['bank-contact']}><Image name="icon" size={20} /><span>Связь с банком</span></div>
+      <div className={styles['bank-contact']}><Image name="icon" size={20} /><span>Связь с банком</span></div>
     </section>
   </>;
 }

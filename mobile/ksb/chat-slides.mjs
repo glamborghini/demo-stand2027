@@ -34,16 +34,16 @@ export function chatSlides(connected, createConnectedDashboard) {
       onNext: async (page, signal) => (await scene())[action](page, signal) });
   }
   checkpoint('Подключены счета других банков', createConnectedDashboard, chat, 'openBalances', { warm: chat });
-  checkpoint('Ответ помощника об остатках на счетах', () => balances(false), chat, 'requestStatement');
-  checkpoint('Выбор формата выписки по всем счетам', () => balances(true), chat, 'finishStatement');
-  checkpoint('Готовая PDF-выписка по всем счетам', () => statementResult('restoreStatementResult'), chat, 'closeResult', { warm: survey });
-  checkpoint('Опрос после выписки по всем счетам', createConnectedDashboard, survey, 'rateSurvey', {
+  checkpoint('Ответ помощника об остатках на счетах', () => balances(false), chat, 'requestStatement');
+  checkpoint('Выбор формата выписки по всем счетам', () => balances(true), chat, 'finishStatement');
+  checkpoint('Готовая PDF-выписка по всем счетам', () => statementResult('restoreStatementResult'), chat, 'closeResult', { warm: survey });
+  checkpoint('Опрос после выписки по всем счетам', createConnectedDashboard, survey, 'rateSurvey', {
     arrive: async (page, signal) => (await survey()).openSurvey(page, signal),
     lockPlayback: true,
   });
-  checkpoint('Опрос о выписке и поле для комментария', () => feedback('comment'), survey, 'submitSurvey');
-  checkpoint('Предложение помочь с выпиской по депозиту', () => feedback('help'), chat, 'openDeposit');
-  checkpoint('Выбор депозитного счёта для выписки', guided, chat, 'finishDeposit');
-  checkpoint('Готовая PDF-выписка по депозиту', () => statementResult('restoreDepositResult'), chat, 'closeResult');
+  checkpoint('Опрос о выписке и поле для комментария', () => feedback('comment'), survey, 'submitSurvey');
+  checkpoint('Предложение помочь с выпиской по депозиту', () => feedback('help'), chat, 'openDeposit');
+  checkpoint('Выбор депозитного счёта для выписки', guided, chat, 'finishDeposit');
+  checkpoint('Готовая PDF-выписка по депозиту', () => statementResult('restoreDepositResult'), chat, 'closeResult');
   return frames;
 }

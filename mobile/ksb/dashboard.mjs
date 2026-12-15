@@ -38,7 +38,7 @@ function statusBar() {
 
 function bossContent() {
   const stories = [
-    ['story-business', 'Как получить деньги на бизнес'], ['story-april', 'Аналитика расходов в апреле'],
+    ['story-business', 'Как получить деньги на бизнес'], ['story-april', 'Аналитика расходов в апреле'],
     ['story-summit', ''], ['story-rate', 'Изменение ключевой ставки'],
   ];
   const actions = [
@@ -47,16 +47,16 @@ function bossContent() {
   ];
   return `<div class="ksb-stories">${stories.map(([art, title]) =>
     `<article>${image(art + '.webp')}<span>${title}</span></article>`).join('')}</div>
-    <div class="ksb-balance"><div>Остаток на 8 рублёвых счетах <i>${image('vtb-badge.svg', bankArt)}${image('alfa-badge.svg', bankArt)}</i></div>
+    <div class="ksb-balance"><div>Остаток на 8 рублёвых счетах <i>${image('vtb-badge.svg', bankArt)}${image('alfa-badge.svg', bankArt)}</i></div>
       <strong data-boss-total>49 870 321,50 ₽</strong><span aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="ksb-actions">${actions.map(([art, text]) => `<div><i>${image(art+'.svg')}</i><span>${text}</span></div>`).join('')}</div>
-    <div class="ksb-offers"><article><strong>Аккредитив</strong><small>Безопасные расчёты<br>по крупным сделкам</small>${image('letter-credit.webp')}</article>
-      <article><strong>Банковская гарантия</strong><small>Гарантия без залога<br>до 10 лет</small>${image('bank-guarantee.webp')}</article></div>
-    ${heading('5 дел в работе')}
+    <div class="ksb-offers"><article><strong>Аккредитив</strong><small>Безопасные расчёты<br>по крупным сделкам</small>${image('letter-credit.webp')}</article>
+      <article><strong>Банковская гарантия</strong><small>Гарантия без залога<br>до 10 лет</small>${image('bank-guarantee.webp')}</article></div>
+    ${heading('5 дел в работе')}
     <div class="ksb-work"><article><i>${image('add-user.svg')}</i><span>Подключить<br>сотрудника</span></article><div>
       <article><span>Подписать<br>и отправить</span><b>3</b><small>Сделки, ведомость</small></article>
       <article><span>Принять<br>предложение</span><b>1</b><small>Инкассация</small></article></div>
-      <article><i>${image('clock.svg')}</i><span>В работе<br>у банка</span><small>Сделки</small></article></div>
+      <article><i>${image('clock.svg')}</i><span>В работе<br>у банка</span><small>Сделки</small></article></div>
     ${heading('Показатели надёжности', false)}
     <div class="ksb-risk"><div>${image('risk-arc.svg')}<section>${image('risk-cup.svg')}<strong>Низкий риск</strong>
       <span>Действия компании не нарушают требования 115-ФЗ</span></section></div><b>Подробнее</b></div>`;
@@ -72,7 +72,7 @@ function prepareRoleMenu(page) {
   const options = overlay.querySelector('.mmb-role-options');
   const [expert, boss] = options.children;
   options.prepend(boss);
-  for (const [row, id, label, detail] of [[boss,'boss','Альфа-Босс','Для руководителя'],[expert,'expert','Финансовый эксперт','Для финансиста']]) {
+  for (const [row, id, label, detail] of [[boss,'boss','Альфа-Босс','Для руководителя'],[expert,'expert','Финансовый эксперт','Для финансиста']]) {
     row.dataset.card = id;
     row.querySelector('.mmb-role-portrait').src = new URL(id + '-role.png', media);
     row.querySelector('.menu-body').textContent = label;
@@ -124,7 +124,7 @@ function updateExpertServices(page) {
   actions.insertAdjacentHTML('beforeend', `<li><div class="accounts-action-icon">${image('settings.svg', accountant)}</div><span class="accounts-action-label">Настроить</span></li>`);
   const promos = [
     ['promo-payroll', 'Зарплатный проект — Новые условия онлайн-инкассации'],
-    ['promo-acquiring', 'Снижаем ставку по торговому эквайрингу'],
+    ['promo-acquiring', 'Снижаем ставку по торговому эквайрингу'],
     ['promo-plan', 'Вам — индивидуальный тариф'],
   ];
   for (const [index, cell] of [...page.querySelectorAll('.accounts-promos li')].entries()) {
@@ -145,21 +145,21 @@ function updateExpertServices(page) {
   partners.prepend(partners.lastElementChild);
   const analytics = page.querySelector('.accountant-analytics');
   const rewards = [
-    ['reward-refer.webp','За ваши рекомендации'], ['reward-account.webp','За открытие счёта'], ['reward-game.webp','В игре Акула бизнеса'],
+    ['reward-refer.webp','За ваши рекомендации'], ['reward-account.webp','За открытие счёта'], ['reward-game.webp','В игре Акула бизнеса'],
   ];
   analytics.previousElementSibling.insertAdjacentHTML('beforebegin', heading('Баллы вам и друзьям') +
     `<div class="ksb-rewards">${rewards.map(([file, label]) => `<article><span>${label}</span>${image(file)}${file === 'reward-account.webp' ? `<b>4000 ${image('points.svg', shared)}</b>` : ''}</article>`).join('')}</div>`);
   analytics.querySelector('.accountant-chart b').textContent = '40 503';
   analytics.querySelector('.accountant-totals').innerHTML = '<strong>10 158 970,22 ₽</strong><strong>572 309,13 ₽</strong>';
-  analytics.insertAdjacentHTML('afterend', heading('Для вашей отрасли') + `<div class="ksb-industry">
-    <div class="ksb-logistics"><span class="accounts-text">Расходы на логистику</span>
+  analytics.insertAdjacentHTML('afterend', heading('Для вашей отрасли') + `<div class="ksb-industry">
+    <div class="ksb-logistics"><span class="accounts-text">Расходы на логистику</span>
       <div class="ksb-logistics-values">
-        <div><strong>3,81 <span>млн ₽</span></strong><small>У вас</small></div>
-        <div><strong>2,25 <span>млн ₽</span></strong><small>В отрасли</small></div>
+        <div><strong>3,81 <span>млн ₽</span></strong><small>У вас</small></div>
+        <div><strong>2,25 <span>млн ₽</span></strong><small>В отрасли</small></div>
       </div>
       <figure>${image('industry-reference.svg')}${image('industry-line.svg')}</figure>
     </div>
-    <footer>Как экономить до 20% в месяц на доставке ${image('chevron.svg', shared)}</footer></div>`);
+    <footer>Как экономить до 20% в месяц на доставке ${image('chevron.svg', shared)}</footer></div>`);
 }
 
 function showCompanyGroups(page) {
@@ -179,7 +179,7 @@ function showCompanyGroups(page) {
     const [major, minor] = formatBalance(company.balance).split(',');
     amount.innerHTML = `<strong>${major}</strong>,${minor}`;
     if (index === 0) amount.classList.add('accounts-total');
-    row.querySelector('.accounts-text').textContent = `${company.count} счёт в ${company.bankCount} банке`;
+    row.querySelector('.accounts-text').textContent = `${company.count} счёт в ${company.bankCount} банке`;
     row.lastElementChild.remove();
     row.insertAdjacentHTML('beforeend', `<div class="ksb-card-stack" aria-hidden="true">${image('card-black.svg', shared)}</div>`);
     return row;
