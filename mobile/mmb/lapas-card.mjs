@@ -15,7 +15,7 @@ const companies = [
 ];
 
 function rankingRow([logo, name, score], index) {
-  const hint = index === 0 ? '<small>Вы в топ-14% магазинов для животных</small>' : '';
+  const hint = index === 0 ? '<small>Входит в топ магазинов по Москве</small>' : '';
   const medal = index < 3 ? `<div class="lapas-medal"><span>${index + 1}</span></div>` : '';
   return `<li><img src="${art}rank-${logo}.png" alt="">
     <div class="lapas-company"><span>${name}</span>${hint}</div>
@@ -114,20 +114,24 @@ export function createCard(showRanking = false) {
             <img src="${art}laurel-right.svg" alt="">
           </div>
         </div>
-        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами</p>
+        <p>Создаём удобную повседневную одежду для собак небольших пород</p>
         <div class="lapas-stats">
-          <div><b>Выручка за год</b><span><img src="${art}arrow.svg" alt="">486,2 млн ₽</span></div>
-          <div><b>Сотрудники</b><span><img src="${art}arrow.svg" alt="">124</span></div>
+          <div><b>Рейтинг контрагента</b><span><img src="${art}arrow.svg" alt="">Надёжный</span></div>
+          <div><b>Виды деятельности</b><span><img src="${art}receipt-info.svg" alt="">47.91.2 — Торговля розничная, осуществляемая непосредственно при помощи информационно-коммуникационной сети Интернет</span></div>
         </div>
       </div>
-      <div class="lapas-more"><img src="${art}person.png" alt=""><span>Подробнее о контрагенте</span></div>
+      <div class="lapas-actions">
+        <div><img src="${art}star.svg" alt=""><span>Шаблоны</span></div>
+        <div><img src="${art}phone.svg" alt=""><span>Контакты</span></div>
+        <div><img src="${art}dots-horizontal.svg" alt=""><span>Ещё</span></div>
+      </div>
       <div class="lapas-panel" ${showRanking ? 'data-expanded' : ''}>
         <div class="lapas-badge" data-card aria-hidden="${showRanking}">
           <div><img src="${art}badge-cup.svg" alt=""><b>1</b></div>
           <span>товары для животных</span>
         </div>
         <section class="lapas-ranking" aria-label="Рейтинг магазинов" aria-hidden="${!showRanking}">
-          <header>Москва · товары для животных</header>
+          <header>Москва<span> · товары для животных</span></header>
           <ol>${companies.map(rankingRow).join('')}</ol>
         </section>
       </div>
