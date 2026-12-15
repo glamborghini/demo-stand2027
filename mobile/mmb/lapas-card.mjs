@@ -113,10 +113,11 @@ export function createCard(showRanking = false) {
           </div>
         </div>
         <p>Создаём удобную повседневную одежду для собак небольших пород</p>
-        <div class="lapas-stats">
-          <div><b>Рейтинг контрагента</b><span><img src="${art}arrow.svg" alt="">Надёжный</span></div>
-          <div><b>Виды деятельности</b><span><img src="${art}receipt-info.svg" alt="">47.91.2 — Торговля розничная, осуществляемая непосредственно при помощи информационно-коммуникационной сети Интернет</span></div>
-        </div>
+      </div>
+      <div class="lapas-actions">
+        <div><img src="${art}star.svg" alt=""><span>Шаблоны</span></div>
+        <div><img src="${art}phone.svg" alt=""><span>Контакты</span></div>
+        <div><img src="${art}dots-horizontal.svg" alt=""><span>Ещё</span></div>
       </div>
       <div class="lapas-panel" ${showRanking ? 'data-expanded' : ''}>
         <div class="lapas-badge" data-card aria-hidden="${showRanking}">

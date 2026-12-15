@@ -51,8 +51,8 @@ try {
     media + 'mmb/rewards-exchange/rubles-loop.mp4',
     media + 'mmb/operations/lapas.webm',
     media + 'mmb/operations/lapas.mp4',
-    ...['badge-cup.svg', 'brand.png', 'laurel.png', 'arrow.svg', 'stats-line.svg',
-      'receipt-info.svg', 'lapas-close.svg']
+    ...['badge-cup.svg', 'brand.png', 'laurel.png', 'lapas-close.svg',
+      'star.svg', 'phone.svg', 'dots-horizontal.svg']
       .map(file => media + 'mmb/operations/' + file),
     media + 'mmb/operations/poster.jpg',
     media + 'mmb/operations/feed/styrenealc-bold.woff2',

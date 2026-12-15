@@ -33,7 +33,7 @@ lapas-card {
 .lapas-blur, .lapas-film::after {
   position: absolute;
   inset: auto 0 0;
-  height: 314em;
+  height: 277em;
   -webkit-backdrop-filter: blur(var(--radius));
   backdrop-filter: blur(var(--radius));
   mask-image: linear-gradient(transparent, #0002 15%, #0008 40%, #000e 65%, black 80%);
@@ -53,7 +53,7 @@ lapas-card {
   inset: 0;
   background:
     linear-gradient(#00000073, transparent 240em),
-    linear-gradient(transparent, black 68.471%) bottom / 100% 314em no-repeat;
+    linear-gradient(transparent, black 63.177%) bottom / 100% 277em no-repeat;
 }
 
 .lapas-close {
@@ -75,13 +75,13 @@ lapas-card {
 .lapas-details {
   position: absolute;
   inset: auto 24em 0;
-  height: 212em;
+  height: 206em;
 }
 .lapas-details::after {
   content: '';
   position: absolute;
   inset: auto -24em 0;
-  height: 111em;
+  height: 192em;
   background: linear-gradient(transparent, black);
 }
 .lapas-identity, .lapas-identity h2, .lapas-award, .lapas-badge > div {
@@ -111,17 +111,28 @@ lapas-card {
 .lapas-award b { display: block; font-size: 15em; font-weight: 500; line-height: 1.1; }
 .lapas-award small { display: block; font-size: 10.5em; line-height: 1.14; }
 .lapas-details p { padding-top: 1em; font-size: 17em; line-height: 1.29412; }
-.lapas-stats {
+.lapas-actions {
   position: absolute;
-  inset: 135em 0 auto;
-  height: 144em;
-  background: #ffffff1a url('../media/mmb/operations/stats-line.svg') center / 360em .5em no-repeat;
-  border-radius: 24em;
+  inset: auto 25em 24em;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6em;
 }
-.lapas-stats > div { display: grid; padding: 12em 16em; gap: 4em; }
-.lapas-stats :is(b, span) { font-size: 17em; line-height: 1.29412; }
-.lapas-stats span { display: flex; gap: .11765em; color: #fff9; }
-.lapas-stats img { width: 1.17647em; height: 1.17647em; margin-top: .05882em; }
+.lapas-actions > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4em;
+  height: 72em;
+  border-radius: 40em;
+  background: #ffffff26;
+  box-shadow: inset 0 1em 1.5em #fff5, inset 0 -1em 2em #fff2, inset 0 -4em 12em #fff1;
+  -webkit-backdrop-filter: blur(9em);
+  backdrop-filter: blur(9em);
+}
+.lapas-actions img { width: 24em; height: 24em; }
+.lapas-actions img[src$="/phone.svg"] { margin-right: 4em; }
+.lapas-actions span { font-size: 17em; line-height: 1.29412; letter-spacing: -.02824em; font-feature-settings: 'ss16'; }
 
 /* Only the glass changes dimensions. Both content layers keep their own layout. */
 .lapas-panel {
