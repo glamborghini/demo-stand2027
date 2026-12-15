@@ -103,15 +103,13 @@ export function createCard(showRanking = false) {
   card.setAttribute('role', 'dialog');
   card.innerHTML = `
     <section class="lapas-sheet">
-      <div class="lapas-film"></div>
+      <div class="lapas-film"><div class="lapas-blur"></div></div>
       <div class="lapas-close" aria-label="Закрыть"><img src="${art}lapas-close.svg" alt=""></div>
       <div class="lapas-details">
         <div class="lapas-identity">
           <h2><img src="${art}brand.png" alt=""><span>LAPA’S</span></h2>
           <div class="lapas-award">
-            <img src="${art}laurel-left.svg" alt="">
             <div><b>Победитель</b><small>фонда немалого бизнеса</small></div>
-            <img src="${art}laurel-right.svg" alt="">
           </div>
         </div>
         <p>Создаём удобную повседневную одежду для собак небольших пород</p>
