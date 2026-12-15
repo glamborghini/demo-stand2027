@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
-import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enterMobile } from './mobile-entry.mjs';
 import { buildPages } from './pages-build.mjs';
 import { slides } from './mobile/slides.mjs';
 
@@ -66,7 +68,23 @@ try {
     const file = statSync(join(staging, path), { throwIfNoEntry: false });
     if (!file?.isFile() || !file.size) throw new Error('Missing or empty player asset: ' + path);
   }
-  if (process.argv.includes('--pages')) await buildPages(staging, root);
+  if (process.argv.includes('--pages')) {
+    await buildPages(staging, root);
+  } else {
+    const entry = html.replace('</title>', '</title><script>(' + enterMobile.toString() + ')()</script>');
+    await writeFile(join(staging, 'index.html'), entry);
+    const worker = await readFile(join(root, 'mobile-worker.js'), 'utf8');
+    const hash = createHash('sha256').update(worker).update(entry);
+    const files = ['./'];
+    const paths = await readdir(join(staging, 'mobile'), { recursive: true, withFileTypes: true });
+    for (const path of paths.filter(item => item.isFile()).map(item => join(item.parentPath, item.name)).sort()) {
+      const file = relative(staging, path).replaceAll('\\', '/');
+      files.push(file);
+      hash.update(file).update(await readFile(path));
+    }
+    const manifest = `const revision = '${hash.digest('hex')}';\nconst files = ${JSON.stringify(files)};\n`;
+    await writeFile(join(staging, 'sw.js'), manifest + worker);
+  }
   await rm(destination, { recursive: true, force: true });
   await rename(staging, destination);
 } finally {

@@ -135,8 +135,6 @@ export function createScreens(root, { onSelect }) {
   function prepareRole(id) {
     const entry = entries.get(id);
     const { background, portrait, edge, glow } = entry;
-    // The card has a text fallback when its artwork is unavailable.
-    void prepareCard(entry).catch(() => {});
     return Promise.all([background, portrait, edge, glow].map(prepareImage)).then(() => true, () => false);
   }
 
@@ -174,6 +172,8 @@ export function createScreens(root, { onSelect }) {
     };
     if (immediate && (!visibleRole || visibleRole === id)) present();
     return prepareRole(id).then(ready => {
+      // Keep the text labels usable while the optional card images load.
+      for (const entry of entries.values()) void prepareCard(entry).catch(() => {});
       if (!ready || version !== presentation || intro.hidden) return false;
       present();
       return true;
@@ -263,10 +263,6 @@ export function createScreens(root, { onSelect }) {
       intro.hidden = false;
       updateViewed(viewed);
       const selection = selectRole(id, true);
-      // Both choices appear together with text while their artwork is decoding.
-      for (const [otherId, entry] of entries) {
-        if (otherId !== id) void prepareCard(entry).catch(() => {});
-      }
       cards.classList.add('is-entering');
       return selection;
     },
