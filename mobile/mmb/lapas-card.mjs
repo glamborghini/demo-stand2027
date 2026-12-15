@@ -118,11 +118,6 @@ export function createCard(showRanking = false) {
           <div><b>Виды деятельности</b><span><img src="${art}receipt-info.svg" alt="">47.91.2 — Торговля розничная, осуществляемая непосредственно при помощи информационно-коммуникационной сети Интернет</span></div>
         </div>
       </div>
-      <div class="lapas-actions">
-        <div><img src="${art}star.svg" alt=""><span>Шаблоны</span></div>
-        <div><img src="${art}phone.svg" alt=""><span>Контакты</span></div>
-        <div><img src="${art}dots-horizontal.svg" alt=""><span>Ещё</span></div>
-      </div>
       <div class="lapas-panel" ${showRanking ? 'data-expanded' : ''}>
         <div class="lapas-badge" data-card aria-hidden="${showRanking}">
           <div><img src="${art}badge-cup.svg" alt=""><b>1</b></div>

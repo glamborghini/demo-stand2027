@@ -52,8 +52,7 @@ try {
     media + 'mmb/operations/lapas.webm',
     media + 'mmb/operations/lapas.mp4',
     ...['badge-cup.svg', 'brand.png', 'laurel.png', 'arrow.svg', 'stats-line.svg',
-      'receipt-info.svg', 'lapas-close.svg',
-      'star.svg', 'phone.svg', 'dots-horizontal.svg']
+      'receipt-info.svg', 'lapas-close.svg']
       .map(file => media + 'mmb/operations/' + file),
     media + 'mmb/operations/poster.jpg',
     media + 'mmb/operations/feed/styrenealc-bold.woff2',
