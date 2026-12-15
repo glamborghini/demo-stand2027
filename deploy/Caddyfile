@@ -1,0 +1,5 @@
+alfadigitalcorp.ru {
+	root * /srv/alfadigitalcorp
+	header *.mjs Content-Type "text/javascript"
+	file_server
+}
