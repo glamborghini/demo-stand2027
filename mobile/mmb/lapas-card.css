@@ -12,6 +12,7 @@ lapas-card {
 .lapas-open > .rewards-dashboard-depth { opacity: 0; }
 
 .lapas-sheet {
+  --fade: 0;
   position: absolute;
   inset: 62em 0 0;
   container-type: size;
@@ -20,7 +21,13 @@ lapas-card {
   background: black;
 }
 
-.lapas-film { isolation: isolate; }
+.lapas-sheet:has(.lapas-panel[data-expanded]) { --fade: 1; }
+.lapas-film {
+  isolation: isolate;
+  /* The ranking darkens more of the video behind the list. */
+  --blur-height: calc(277em - 37em * var(--fade));
+  --blur-bottom: calc(192em * var(--fade));
+}
 .lapas-film, .lapas-film video {
   position: absolute;
   inset: 0;
@@ -32,8 +39,8 @@ lapas-card {
 /* Fade in each blur radius over the previous one, independently of the tint. */
 .lapas-blur, .lapas-film::after {
   position: absolute;
-  inset: auto 0 0;
-  height: 277em;
+  inset: auto 0 var(--blur-bottom);
+  height: var(--blur-height);
   -webkit-backdrop-filter: blur(var(--radius));
   backdrop-filter: blur(var(--radius));
   mask-image: linear-gradient(transparent, #0002 15%, #0008 40%, #000e 65%, black 80%);
@@ -53,7 +60,7 @@ lapas-card {
   inset: 0;
   background:
     linear-gradient(#00000073, transparent 240em),
-    linear-gradient(transparent, black 63.177%) bottom / 100% 277em no-repeat;
+    linear-gradient(to top, black calc(102em + 90em * var(--fade)), transparent calc(var(--blur-height) + var(--blur-bottom)));
 }
 
 .lapas-close {
@@ -137,9 +144,8 @@ lapas-card {
 /* Only the glass changes dimensions. Both content layers keep their own layout. */
 .lapas-panel {
   --expand: 0;
-  --fade: 0;
-  /* Reserve the company details and a gap below the open panel. */
-  --ranking-height: clamp(300em, 100cqh - 314em, 455em);
+  /* Leave room for the 206px company block and 10px on either side. */
+  --ranking-height: clamp(359em, 100cqh - 226em, 455em);
   position: absolute;
   top: calc(12em - 2em * var(--expand));
   left: 50%;
@@ -153,7 +159,7 @@ lapas-card {
   -webkit-backdrop-filter: blur(9em);
   backdrop-filter: blur(9em);
 }
-.lapas-panel[data-expanded] { --expand: 1; --fade: 1; }
+.lapas-panel[data-expanded] { --expand: 1; }
 .lapas-badge {
   position: absolute;
   left: calc(50% - 94em);
@@ -195,7 +201,7 @@ lapas-card {
   opacity: var(--fade);
 }
 .lapas-ranking header {
-  padding: calc(26em / 17) calc(24em / 17) calc(3em / 17);
+  padding: calc(26em / 17) calc(24em / 17) calc(12em / 17);
   font-size: 17em;
   font-weight: 500;
   line-height: 1.17647;
@@ -203,29 +209,30 @@ lapas-card {
 }
 .lapas-ranking header span { opacity: .3; }
 .lapas-ranking ol {
-  --row-height: calc((var(--ranking-height) - 47em) / 5);
-  --logo-size: min(48em, var(--row-height) - 12em);
+  /* 66px above the rows, 243px of content and 14px below. Only the gaps shrink. */
+  --row-gap: calc((var(--ranking-height) - 323em) / 4);
+  display: grid;
+  grid-template-rows: repeat(3, 49em) repeat(2, 48em);
+  gap: var(--row-gap);
   margin: 0;
-  padding: 0;
+  padding: 8em 16em 14em;
   list-style: none;
 }
 .lapas-ranking li {
   position: relative;
   display: grid;
   align-items: center;
-  height: var(--row-height);
-  grid-template-columns: var(--logo-size) 1fr auto;
+  grid-template-columns: 48em 1fr auto;
   gap: 12em;
-  padding-inline: 16em;
 }
 .lapas-ranking li + li::before {
   content: '';
   position: absolute;
-  inset: 0 24em auto;
+  inset: calc((var(--row-gap) + 1em) / -2) 8em auto;
   height: 1em;
   background: #d6d6e512;
 }
-.lapas-ranking li > img { width: var(--logo-size); height: var(--logo-size); }
+.lapas-ranking li > img { width: 48em; height: 48em; }
 .lapas-company { display: grid; gap: 2em; }
 .lapas-company span, .lapas-score span {
   font-size: 15em;
@@ -234,8 +241,8 @@ lapas-card {
   white-space: nowrap;
 }
 .lapas-company small { color: #eeeefb8c; font-size: 12em; line-height: 1.33333; letter-spacing: .005em; }
-.lapas-score { display: grid; justify-items: center; gap: clamp(0em, var(--row-height) - 56em, 4em); color: white; }
-.lapas-ranking li:nth-child(n+4) .lapas-score { padding-right: 6em; }
+.lapas-score { display: grid; justify-items: center; gap: 4em; color: white; }
+.lapas-ranking li:nth-child(n+4) .lapas-score { width: 40em; }
 .lapas-medal {
   display: flex;
   align-items: center;
@@ -244,12 +251,13 @@ lapas-card {
   width: 42em;
   height: 25em;
   border-radius: 10em;
-  background: var(--medal-art) 2em center / 24em 22em no-repeat, linear-gradient(110deg, var(--medal-color), #0005 72%);
-  box-shadow: inset 0 .6em .8em #fffa, inset 0 -.5em .8em #fffa;
+  background: linear-gradient(90deg, var(--medal-color) 10em, transparent 22em), var(--medal-tint, #0003);
+  box-shadow: inset 0 1em 1em #fff5, inset 0 -1em 1em #fff3;
 }
-.lapas-ranking li:nth-child(1) { --medal-color: #e5a700; --medal-art: url('../media/mmb/operations/medal-gold.svg'); }
-.lapas-ranking li:nth-child(2) { --medal-color: #bababa; --medal-art: url('../media/mmb/operations/medal-silver.svg'); }
-.lapas-ranking li:nth-child(3) { --medal-color: #85491c; --medal-art: url('../media/mmb/operations/medal-bronze.svg'); }
+.lapas-medal span { width: calc(10em / 15); letter-spacing: normal; }
+.lapas-ranking li:nth-child(1) { --medal-color: #e1a500; --medal-tint: transparent; }
+.lapas-ranking li:nth-child(2) { --medal-color: #9d9d9d; }
+.lapas-ranking li:nth-child(3) { --medal-color: #864921; }
 .lapas-medal::before {
   content: '';
   width: 11em;

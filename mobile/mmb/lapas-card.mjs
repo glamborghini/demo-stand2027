@@ -171,7 +171,8 @@ export async function showCard(page, card, signal) {
 }
 
 export async function showRanking(page, signal) {
-  const panel = page.querySelector('.lapas-panel');
+  const sheet = page.querySelector('.lapas-sheet');
+  const panel = sheet.querySelector('.lapas-panel');
   const badge = panel.querySelector('.lapas-badge');
   await playTapRing(badge, signal);
   signal.throwIfAborted();
@@ -191,14 +192,14 @@ export async function showRanking(page, signal) {
       if (elapsed < duration) {
         panel.style.setProperty('--expand', expansion.next(elapsed).value);
         // Keep the crossfade monotonic through the spring's overshoot.
-        panel.style.setProperty('--fade', Math.min(1, elapsed / 240));
+        sheet.style.setProperty('--fade', Math.min(1, elapsed / 240));
         frame = requestAnimationFrame(draw);
         return;
       }
       signal.removeEventListener('abort', abort);
       panel.setAttribute('data-expanded', '');
       panel.style.removeProperty('--expand');
-      panel.style.removeProperty('--fade');
+      sheet.style.removeProperty('--fade');
       badge.setAttribute('aria-hidden', 'true');
       panel.querySelector('.lapas-ranking').setAttribute('aria-hidden', 'false');
       resolve();
