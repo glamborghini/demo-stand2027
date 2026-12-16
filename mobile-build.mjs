@@ -43,7 +43,6 @@ try {
   const required = new Set([
     ...Array.from(html.matchAll(/<link rel="stylesheet" href="\.\/(mobile\/[^"]+)"/g), match => match[1]),
     ...Object.values(slides).flat().flatMap(frame => frame.styles ?? []).map(path => join('mobile', path)),
-    media + 'first-login.m4a',
     media + 'ksb/chat/accounts-december.pdf',
     media + 'ksb/chat/deposit-december.pdf',
     media + 'mmb/dashboard/business-foundation.webm',

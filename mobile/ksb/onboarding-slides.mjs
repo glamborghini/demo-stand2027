@@ -17,7 +17,6 @@ export function openingSlides(login) {
   return [
     login,
     {
-      firstLogin: true,
       status: 'done', alt: 'Первый вход и настройка Альфа-Босса',
       styles: ['./mmb/login.css', characterStyle, './mmb/intro.css', './ksb/onboarding.css'],
       autoAdvance: true,

@@ -12,7 +12,6 @@ const login = {
   onNext: async (page, signal) => (await import('./mmb/login.mjs')).playLogin(page, signal),
 };
 const firstLogin = {
-  firstLogin: true,
   styles: [loginStyle, characterStyle, './mmb/intro.css'],
   status: 'done',
   alt: 'Первый вход и выбор вида главной',
